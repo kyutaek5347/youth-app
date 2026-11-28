@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=289" />
+  <link rel="manifest" href="./manifest.json?v=290" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=289" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=289" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=290" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=290" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -3163,6 +3163,7 @@
     /* ==================== v10.51 관리 센터 긴 목록 아코디언(열고 닫기) 스타일 ==================== */
     .acc-section-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -3189,7 +3190,8 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
-      flex: 1;
+      flex: 1 0 auto;
+      max-width: 100%;
       flex-wrap: wrap;
     }
     .acc-section-title {
@@ -3199,12 +3201,15 @@
       line-height: 1.35;
       margin: 0;
       letter-spacing: -0.25px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
     .acc-section-right {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      margin-left: auto;
     }
     .acc-toggle-pill {
       display: inline-flex;
@@ -3227,9 +3232,10 @@
     }
     .acc-sub-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px 8px;
       background: #F8FAFC;
       border: 1px solid var(--border);
       border-radius: 11px;
@@ -5010,7 +5016,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=289" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=290" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6964,8 +6970,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 289;
-    const APP_CACHE_NAME = 'right-youth-app-v10.189';
+    const APP_CLIENT_BUILD = 290;
+    const APP_CACHE_NAME = 'right-youth-app-v10.190';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -7314,7 +7320,8 @@
 
     const MANAGE_SUBTAB_REGISTRY = [
       { id: 'content', labelKey: 'manageContent', defaultIcon: '🎨', defaultLabel: '화면·공지 관리', intro: '홈 상단 구글 캘린더 연동과 새가족 환영 카드, 캘린더 아래 통합 광고 목록을 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canManageNotices || p.canObserveManage) },
-      { id: 'quicklinks', labelKey: 'manageQuickLinks', defaultIcon: '🔗', defaultLabel: '사이트 바로가기 관리', intro: '하단 바로가기 메뉴의 외부 사이트 링크와 상단 QR 버튼 옆에 표시되는 셀장 전용 공유 링크를 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canObserveManage) },
+      { id: 'quicklinks', labelKey: 'manageQuickLinks', defaultIcon: '🔗', defaultLabel: '사이트 바로가기 관리', intro: '하단 바로가기 메뉴에 표시되는 인스타그램·유튜브·교회 홈페이지 등 외부 사이트 링크를 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canObserveManage) },
+      { id: 'celllinks', labelKey: 'manageCellLinks', defaultIcon: '🧭', defaultLabel: '셀장 전용', intro: '관리자가 셀장에게 공유하는 전용 링크를 관리합니다. 링크를 공유하면 셀장 화면의 상단 QR 버튼 옆에 바로가기 버튼이 자동으로 표시됩니다.', permCheck: p => !!p.canManageMembers },
       { id: 'videos', labelKey: 'manageVideos', defaultIcon: '🎬', defaultLabel: '영상 관리', intro: '게시(추천)된 설교·CCM 유튜브 영상을 검토·승인하고, 공식 채널 화이트리스트와 세부 탭을 관리합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
       { id: 'worship', labelKey: 'manageWorship', defaultIcon: '⛪', defaultLabel: '예배 관리', intro: '매주 일요일 정기 예배 출석체크 시간, 예배X(휴무) 지정 및 수련회·특별 행사 일정을 설정합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
       { id: 'attendance', labelKey: 'manageAttendance', defaultIcon: '✅', defaultLabel: '출석인원', intro: '날짜별 출석 현황을 확인·수정하고, 셀별 주간 출석부 시트 생성·A4 인쇄 및 무인 자동 생성을 예약합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
@@ -7423,6 +7430,10 @@
       manageQuickLinks: {
         outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.5 1.5"/><path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.5-1.5"/></svg>',
         solid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.5 1.5"/><path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.5-1.5"/></svg>'
+      },
+      manageCellLinks: {
+        outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="18.5" r="2.7"/><line x1="8.4" y1="10.7" x2="15.6" y2="6.8"/><line x1="8.4" y1="13.3" x2="15.6" y2="17.2"/></svg>',
+        solid: '<svg viewBox="0 0 24 24" fill="none"><line x1="8.4" y1="10.7" x2="15.6" y2="6.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="8.4" y1="13.3" x2="15.6" y2="17.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="18" cy="5.5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="18.5" r="3" fill="currentColor"/></svg>'
       },
       manageVideos: {
         outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.6"/><polygon points="10 8.8 16 12 10 15.2 10 8.8" fill="currentColor" stroke="none"/></svg>',
@@ -8270,7 +8281,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=289" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=290" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -8294,8 +8305,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=289', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=289', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=290', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=290', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -9553,7 +9564,9 @@
       });
       DEFAULT_MANAGE_SUBTAB_ORDER.forEach(id => {
         if (!valid.includes(id)) {
-          if (id === 'attendance' && valid.includes('worship')) {
+          if (id === 'celllinks' && valid.includes('quicklinks')) {
+            valid.splice(valid.indexOf('quicklinks') + 1, 0, 'celllinks');
+          } else if (id === 'attendance' && valid.includes('worship')) {
             valid.splice(valid.indexOf('worship') + 1, 0, 'attendance');
           } else if (id === 'sheet' && valid.includes('attendance')) {
             valid.splice(valid.indexOf('attendance') + 1, 0, 'sheet');
@@ -9701,8 +9714,8 @@
           renderCellLeaderLinksModalContent();
         }
         const curU = getCurrentUser();
-        if (curU && currentMainTab === 'manage' && currentManageSubTab === 'quicklinks') {
-          renderManageQuickLinks(document.getElementById('manageContent'), curU);
+        if (curU && currentMainTab === 'manage' && currentManageSubTab === 'celllinks') {
+          renderManageCellLinks(document.getElementById('manageContent'), curU);
         }
       }, err => {
         if (err && err.code === 'permission-denied') {
@@ -9711,8 +9724,8 @@
             renderCellLeaderLinksModalContent();
           }
           const curU = getCurrentUser();
-          if (curU && currentMainTab === 'manage' && currentManageSubTab === 'quicklinks') {
-            renderManageQuickLinks(document.getElementById('manageContent'), curU);
+          if (curU && currentMainTab === 'manage' && currentManageSubTab === 'celllinks') {
+            renderManageCellLinks(document.getElementById('manageContent'), curU);
           }
         }
       });
@@ -9927,8 +9940,8 @@
         cancelEditCellLeaderLink();
         renderCellLeaderLinksModalContent();
         renderHeaderActions(false);
-        if (currentMainTab === 'manage' && currentManageSubTab === 'quicklinks') {
-          renderManageQuickLinks(document.getElementById('manageContent'), user);
+        if (currentMainTab === 'manage' && currentManageSubTab === 'celllinks') {
+          renderManageCellLinks(document.getElementById('manageContent'), user);
         }
         showToast(editId ? '셀장 전용 링크가 수정되었습니다!' : '셀장에게 링크가 공유되었습니다! (상단 QR 옆에 버튼 표시됨)', 'ok');
       } catch (err) {
@@ -9972,8 +9985,8 @@
         });
         renderCellLeaderLinksModalContent();
         renderHeaderActions(false);
-        if (currentMainTab === 'manage' && currentManageSubTab === 'quicklinks') {
-          renderManageQuickLinks(document.getElementById('manageContent'), user);
+        if (currentMainTab === 'manage' && currentManageSubTab === 'celllinks') {
+          renderManageCellLinks(document.getElementById('manageContent'), user);
         }
         showToast(nextList.length === 0 ? '링크를 삭제했습니다. (상단 셀장 링크 버튼 숨김)' : '셀장 전용 링크를 삭제했습니다.');
       } catch (err) {
@@ -16575,6 +16588,7 @@
       const content = document.getElementById('manageContent');
       if (currentManageSubTab === 'content') renderManageContent(content, user);
       else if (currentManageSubTab === 'quicklinks') renderManageQuickLinks(content, user);
+      else if (currentManageSubTab === 'celllinks') renderManageCellLinks(content, user);
       else if (currentManageSubTab === 'videos') renderManageVideos(content, user);
       else if (currentManageSubTab === 'worship') renderManageWorship(content, user);
       else if (currentManageSubTab === 'attendance') renderManageAttendance(content, user);
@@ -16835,25 +16849,23 @@
       `;
     }
 
-    // (A-2) 사이트 바로가기 관리 (독립 탭)
-    function renderManageQuickLinks(el, user) {
-      const qlOpen = isManageSectionOpen('ql_main', true);
+    // (A-2-1) 셀장 전용 링크 관리 (독립 탭)
+    function renderManageCellLinks(el, user) {
       const cellOpen = isManageSectionOpen('ql_cell_links', true);
-      const canManageCell = canManageCellLeaderLinks(user);
-      const cellLinksHtml = canManageCell ? `
+      el.innerHTML = `
         ${buildManageAccordionBar({
           key: 'ql_cell_links',
-          titleHtml: '셀장 전용 링크 공유 (상단 QR 옆 표시)',
+          titleHtml: '셀장 전용 링크',
           badgeHtml: cellLeaderLinks.length > 0
             ? `<span class="tag green">${cellLeaderLinks.length}개 공유중</span>`
             : '<span class="tag slate">미공유</span>',
-          actionHtml: '<button class="btn-admin" type="button" style="padding:6px 10px; font-size:11.5px; background:#0F766E;" onclick="openCellLeaderLinksModal(true)">+ 셀장 링크 공유</button>',
+          actionHtml: '<button class="btn-admin" type="button" style="padding:6px 10px; font-size:11.5px; background:#0F766E;" onclick="openCellLeaderLinksModal(true)">+ 링크 공유</button>',
           defaultOpen: true
         })}
-        <div data-acc-body="ql_cell_links" class="${cellOpen ? '' : 'hidden'}" style="margin-bottom:14px;">
+        <div data-acc-body="ql_cell_links" class="${cellOpen ? '' : 'hidden'}">
           <div class="info-box" style="margin-top:0; margin-bottom:10px;">
-            • 여기서 링크를 공유하면 <b>셀장</b>(및 관리자) 화면의 <b>상단 QR 버튼 바로 옆</b>에 전용 링크 버튼이 자동으로 나타납니다.<br>
-            • 셀장 화면에는 <b>공유한 관리자 성명</b>이 함께 표시되어 누가 올린 링크인지 바로 확인할 수 있습니다. (링크를 모두 삭제하면 상단 버튼도 사라집니다.)
+            • 여기서 링크를 공유하면 <b>셀장</b>과 관리자 화면의 <b>상단 QR 버튼 바로 옆</b>에 전용 링크 버튼이 자동으로 생깁니다.<br>
+            • 셀장 화면에 <b>공유한 관리자 성명</b>이 함께 표시되어 누가 올린 링크인지 바로 확인할 수 있습니다. (링크를 모두 삭제하면 상단 버튼도 숨겨집니다.)
           </div>
           ${cellLeaderLinksPermError ? `
             <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
@@ -16861,9 +16873,10 @@
             </div>
           ` : ''}
           ${cellLeaderLinks.length === 0
-            ? `<div class="card" style="text-align:center; color:#64748B; font-size:13px; padding:18px 14px;">
+            ? `<div class="card" style="text-align:center; color:#64748B; font-size:13px; padding:22px 14px; line-height:1.58;">
                 현재 셀장에게 공유 중인 링크가 없습니다.<br>
-                오른쪽 위 <b>[+ 셀장 링크 공유]</b>를 눌러 링크를 등록하면 상단 QR 버튼 옆에 바로가기 버튼이 생깁니다.
+                오른쪽 위 <b>[+ 링크 공유]</b>를 눌러 등록하면<br>
+                상단 QR 버튼 옆에 바로가기 버튼이 자동으로 생깁니다.
               </div>`
             : cellLeaderLinks.map(item => {
                 const safeUrl = normalizeExternalUrl(item.url);
@@ -16895,9 +16908,13 @@
                 `;
               }).join('')}
         </div>
-      ` : '';
+      `;
+    }
+
+    // (A-2) 사이트 바로가기 관리 (독립 탭)
+    function renderManageQuickLinks(el, user) {
+      const qlOpen = isManageSectionOpen('ql_main', true);
       el.innerHTML = `
-        ${cellLinksHtml}
         ${buildManageAccordionBar({
           key: 'ql_main',
           titleHtml: `${escapeHtml(getTabIcon('manageQuickLinks'))} ${escapeHtml(getTabLabel('manageQuickLinks'))}`,
