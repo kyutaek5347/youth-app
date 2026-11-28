@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=290" />
+  <link rel="manifest" href="./manifest.json?v=291" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=290" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=290" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=291" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=291" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -4992,6 +4992,116 @@
       .home-notice-card { padding: 12px 13px; margin-bottom: 9px; }
     }
 
+    /* v10.191 관리 → 셀장 전용 화면 미리보기 스타일 */
+    .cell-preview-stage {
+      background: #F1F5F9;
+      border: 1.5px dashed #94A3B8;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .cell-preview-step-lbl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 7px 2px;
+    }
+    .cell-preview-phone-header {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .cell-preview-header-btn-hl {
+      box-shadow: 0 0 0 2.5px rgba(13, 148, 136, 0.34);
+      animation: cellPreviewPulse 2s ease-in-out infinite;
+    }
+    @keyframes cellPreviewPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.36); }
+      50% { box-shadow: 0 0 0 5px rgba(13, 148, 136, 0.14); }
+    }
+    .cell-preview-callout {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      color: #115E59;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.48;
+      word-break: keep-all;
+    }
+    .cell-preview-callout.muted {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+      color: #475569;
+    }
+    .cell-preview-modal-frame {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 13px 13px 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+    }
+    .cell-preview-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .cell-preview-mode-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .cell-preview-seg {
+      display: inline-flex;
+      background: #E2E8F0;
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .cell-preview-seg-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .cell-preview-seg-btn.active {
+      background: #111827;
+      color: #FDE68A;
+    }
+
   </style>
 </head>
 <body>
@@ -5016,7 +5126,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=290" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=291" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6131,6 +6241,9 @@
         <h3 class="modal-title"><span class="ui-svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.5 1.5"/><path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.5-1.5"/></svg></span><span>셀장 전용 링크</span></h3>
         <button class="close-btn" type="button" onclick="closeCellLeaderLinksModal()">✕</button>
       </div>
+      <div id="cellLeaderLinksPreviewBanner" class="cell-preview-mode-banner hidden">
+        <span>셀장 시점 미리보기 중 · 수정·삭제·등록칸 없이 실제 셀장에게 보이는 화면입니다.</span>
+      </div>
       <div id="cellLeaderLinksIntroBox" class="info-box" style="margin-top:0; margin-bottom:12px;">
         관리자가 셀장님께 공유한 전용 링크입니다. 관리에서 링크를 공유하면 상단 QR 버튼 옆에 바로가기 버튼이 자동으로 표시됩니다.
       </div>
@@ -6970,8 +7083,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 290;
-    const APP_CACHE_NAME = 'right-youth-app-v10.190';
+    const APP_CLIENT_BUILD = 291;
+    const APP_CACHE_NAME = 'right-youth-app-v10.191';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8281,7 +8394,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=290" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=291" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -8305,8 +8418,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=290', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=290', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=291', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=291', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -8634,6 +8747,8 @@
     let unsubCellLeaderLinks = null;
     let cellLeaderLinksSubMode = '';
     let cellLeaderLinksPermError = false;
+    let cellLeaderLinksPreviewMode = false;
+    let cellLinksPreviewUseSample = false;
     let lastSelfCellLinkEditTs = 0;
     let autoMarkReadTimerId = null;
     let pendingAutoMarkReadArea = '';
@@ -9737,18 +9852,82 @@
       return n.endsWith('관리자') ? n : `${n} 관리자`;
     }
 
+    function getSampleCellLeaderLinkItem(user = getCurrentUser()) {
+      const adminName = String((user && user.name) || currentAdminName || '관리자').trim().slice(0, 20);
+      return {
+        id: '__sample_cell_link__',
+        title: '이번 주 셀모임 나눔지 (미리보기 예시)',
+        url: 'https://docs.google.com/document/d/sample',
+        note: '셀원들과 함께 나눌 말씀 질문지입니다. 주일 셀모임 전까지 미리 확인해 주세요!',
+        authorName: adminName,
+        updatedBy: adminName,
+        createdAt: formatKstDateTime(),
+        isSample: true
+      };
+    }
+
+    function buildCellLeaderLinkCardForViewer(item, { showManageActions = false, forceNewBadge = false } = {}) {
+      const isSample = !!item.isSample;
+      const safeUrl = normalizeExternalUrl(item.url);
+      const isNewItem = forceNewBadge ? true : isCellLeaderLinkUnread(item);
+      const authorDisp = formatCellLinkAdminDisplay(item.authorName);
+      const editorNote = (item.updatedBy && item.updatedBy !== item.authorName)
+        ? ` <span style="color:#64748B; font-weight:600;">(수정: ${escapeHtml(formatCellLinkAdminDisplay(item.updatedBy))})</span>`
+        : '';
+      let hostLabel = item.url;
+      try { hostLabel = new URL(safeUrl).hostname.replace(/^www\./, ''); } catch {}
+      const openAction = isSample
+        ? `showToast('미리보기 예시 링크입니다. 실제 링크를 공유하면 해당 사이트가 열립니다.')`
+        : `openExternalLinkSafely('${escapeJsAttr(safeUrl || item.url)}', '${escapeJsAttr(item.title)}')`;
+      return `
+        <div class="cell-link-card">
+          <div class="card-top" style="margin-bottom:5px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${isNewItem ? '<span class="new-badge">NEW</span>' : ''}
+              <span class="tag" style="background:#CCFBF1; color:#0F766E;">셀장 전용</span>
+              ${isSample ? '<span class="tag warm">예시</span>' : ''}
+            </div>
+            <span class="card-date">${escapeHtml(item.createdAt || '')}</span>
+          </div>
+          <div class="cell-link-title">${escapeHtml(item.title)}</div>
+          <div class="cell-link-uploader">
+            ${renderMonoSvg('user', 13)}
+            <span>공유 관리자: <b>${escapeHtml(authorDisp)}</b>${editorNote}</span>
+          </div>
+          <div class="cell-link-url">${escapeHtml(hostLabel)}</div>
+          ${item.note ? `<div class="cell-link-note">${escapeHtml(item.note)}</div>` : ''}
+          <div class="card-footer" style="margin-top:8px; padding-top:8px;">
+            <button class="btn-sm primary" type="button" style="background:#0F766E; border-color:#0F766E;" onclick="${openAction}">링크 열기 ↗</button>
+            ${showManageActions && !isSample ? `
+              <div style="display:flex; gap:5px;">
+                <button class="btn-sm" type="button" onclick="startEditCellLeaderLink('${escapeJsAttr(item.id)}')">수정</button>
+                <button class="btn-sm danger" type="button" onclick="deleteCellLeaderLink('${escapeJsAttr(item.id)}')">삭제</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderCellLeaderLinksModalContent() {
       const user = getCurrentUser();
-      const canManage = canManageCellLeaderLinks(user);
+      const isPreview = !!cellLeaderLinksPreviewMode;
+      const canManage = !isPreview && canManageCellLeaderLinks(user);
       const listEl = document.getElementById('cellLeaderLinksListArea');
       const formBox = document.getElementById('cellLeaderLinkFormBox');
       const permBox = document.getElementById('cellLeaderLinksPermErrBox');
+      const previewBanner = document.getElementById('cellLeaderLinksPreviewBanner');
 
-      if (permBox) permBox.classList.toggle('hidden', !cellLeaderLinksPermError);
+      if (previewBanner) previewBanner.classList.toggle('hidden', !isPreview);
+      if (permBox) permBox.classList.toggle('hidden', isPreview || !cellLeaderLinksPermError);
       if (formBox) formBox.classList.toggle('hidden', !canManage);
 
+      const itemsToRender = (isPreview && cellLeaderLinks.length === 0)
+        ? [getSampleCellLeaderLinkItem(user)]
+        : cellLeaderLinks;
+
       if (listEl) {
-        if (cellLeaderLinks.length === 0) {
+        if (itemsToRender.length === 0) {
           listEl.innerHTML = `
             <div class="card" style="text-align:center; padding:24px 14px; color:#64748B; margin-bottom:0;">
               <div class="empty-state-svg">${renderUiIconHtml('manageQuickLinks', { forceOutline: true })}</div>
@@ -9757,43 +9936,12 @@
             </div>
           `;
         } else {
-          listEl.innerHTML = cellLeaderLinks.map(item => {
-            const safeUrl = normalizeExternalUrl(item.url);
-            const isNewItem = isCellLeaderLinkUnread(item);
-            const authorDisp = formatCellLinkAdminDisplay(item.authorName);
-            const editorNote = (item.updatedBy && item.updatedBy !== item.authorName)
-              ? ` <span style="color:#64748B; font-weight:600;">(수정: ${escapeHtml(formatCellLinkAdminDisplay(item.updatedBy))})</span>`
-              : '';
-            let hostLabel = item.url;
-            try { hostLabel = new URL(safeUrl).hostname.replace(/^www\./, ''); } catch {}
-            return `
-              <div class="cell-link-card">
-                <div class="card-top" style="margin-bottom:5px;">
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    ${isNewItem ? '<span class="new-badge">NEW</span>' : ''}
-                    <span class="tag" style="background:#CCFBF1; color:#0F766E;">셀장 전용</span>
-                  </div>
-                  <span class="card-date">${escapeHtml(item.createdAt || '')}</span>
-                </div>
-                <div class="cell-link-title">${escapeHtml(item.title)}</div>
-                <div class="cell-link-uploader">
-                  ${renderMonoSvg('user', 13)}
-                  <span>공유 관리자: <b>${escapeHtml(authorDisp)}</b>${editorNote}</span>
-                </div>
-                <div class="cell-link-url">${escapeHtml(hostLabel)}</div>
-                ${item.note ? `<div class="cell-link-note">${escapeHtml(item.note)}</div>` : ''}
-                <div class="card-footer" style="margin-top:8px; padding-top:8px;">
-                  <button class="btn-sm primary" type="button" style="background:#0F766E; border-color:#0F766E;" onclick="openExternalLinkSafely('${escapeJsAttr(safeUrl || item.url)}', '${escapeJsAttr(item.title)}')">링크 열기 ↗</button>
-                  ${canManage ? `
-                    <div style="display:flex; gap:5px;">
-                      <button class="btn-sm" type="button" onclick="startEditCellLeaderLink('${escapeJsAttr(item.id)}')">수정</button>
-                      <button class="btn-sm danger" type="button" onclick="deleteCellLeaderLink('${escapeJsAttr(item.id)}')">삭제</button>
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
-            `;
-          }).join('');
+          listEl.innerHTML = itemsToRender.map(item =>
+            buildCellLeaderLinkCardForViewer(item, {
+              showManageActions: canManage,
+              forceNewBadge: isPreview
+            })
+          ).join('');
         }
       }
     }
@@ -9803,6 +9951,7 @@
       if (!canViewCellLeaderLinks(user)) {
         return showToast('셀장 전용 링크는 셀장과 관리자만 확인할 수 있습니다.');
       }
+      cellLeaderLinksPreviewMode = false;
       cancelEditCellLeaderLink();
       renderCellLeaderLinksModalContent();
       document.getElementById('cellLeaderLinksModal').classList.add('open');
@@ -9817,18 +9966,37 @@
       }
     };
 
+    window.openCellLeaderPreviewModal = () => {
+      const user = getCurrentUser();
+      if (!canManageCellLeaderLinks(user)) return;
+      cellLeaderLinksPreviewMode = true;
+      cancelEditCellLeaderLink();
+      renderCellLeaderLinksModalContent();
+      document.getElementById('cellLeaderLinksModal').classList.add('open');
+    };
+
+    window.toggleCellLinksPreviewSample = (useSample) => {
+      cellLinksPreviewUseSample = !!useSample;
+      const user = getCurrentUser();
+      if (user && currentMainTab === 'manage' && currentManageSubTab === 'celllinks') {
+        renderManageCellLinks(document.getElementById('manageContent'), user);
+      }
+    };
+
     window.openEditCellLeaderLinkFromManage = (id) => {
       const user = getCurrentUser();
       if (!canManageCellLeaderLinks(user)) return;
+      cellLeaderLinksPreviewMode = false;
       renderCellLeaderLinksModalContent();
       document.getElementById('cellLeaderLinksModal').classList.add('open');
       startEditCellLeaderLink(id);
     };
 
     window.closeCellLeaderLinksModal = () => {
-      if (pendingAutoMarkReadArea === 'cellLeaderLinks') {
+      if (!cellLeaderLinksPreviewMode && pendingAutoMarkReadArea === 'cellLeaderLinks') {
         flushPendingAutoMarkSeen();
       }
+      cellLeaderLinksPreviewMode = false;
       document.getElementById('cellLeaderLinksModal').classList.remove('open');
     };
 
@@ -16849,22 +17017,33 @@
       `;
     }
 
-    // (A-2-1) 셀장 전용 링크 관리 (독립 탭)
+    // (A-2-1) 셀장 전용 링크 관리 (독립 탭 + 셀장 화면 미리보기)
     function renderManageCellLinks(el, user) {
       const cellOpen = isManageSectionOpen('ql_cell_links', true);
+      const prevOpen = isManageSectionOpen('ql_cell_preview', true);
+      const cellRoleObj = (roles || []).find(r => String(r.id) === 'role_cell_leader' || String(r.name || '').includes('셀장'));
+      const cellRoleColor = (cellRoleObj && cellRoleObj.color) ? cellRoleObj.color : '#0D9488';
+      const cellRoleName = (cellRoleObj && cellRoleObj.name) ? cellRoleObj.name : '셀장';
+      const hasRealLinks = cellLeaderLinks.length > 0;
+      const showSample = !hasRealLinks && !!cellLinksPreviewUseSample;
+      const previewItems = hasRealLinks
+        ? cellLeaderLinks
+        : (showSample ? [getSampleCellLeaderLinkItem(user)] : []);
+      const showHeaderBtnInPreview = previewItems.length > 0;
+
       el.innerHTML = `
         ${buildManageAccordionBar({
           key: 'ql_cell_links',
           titleHtml: '셀장 전용 링크',
-          badgeHtml: cellLeaderLinks.length > 0
+          badgeHtml: hasRealLinks
             ? `<span class="tag green">${cellLeaderLinks.length}개 공유중</span>`
             : '<span class="tag slate">미공유</span>',
           actionHtml: '<button class="btn-admin" type="button" style="padding:6px 10px; font-size:11.5px; background:#0F766E;" onclick="openCellLeaderLinksModal(true)">+ 링크 공유</button>',
           defaultOpen: true
         })}
-        <div data-acc-body="ql_cell_links" class="${cellOpen ? '' : 'hidden'}">
+        <div data-acc-body="ql_cell_links" class="${cellOpen ? '' : 'hidden'}" style="margin-bottom:14px;">
           <div class="info-box" style="margin-top:0; margin-bottom:10px;">
-            • 여기서 링크를 공유하면 <b>셀장</b>과 관리자 화면의 <b>상단 QR 버튼 바로 옆</b>에 전용 링크 버튼이 자동으로 생깁니다.<br>
+            • 여기서 링크를 공유하면 <b>${escapeHtml(cellRoleName)}</b>과 관리자 화면의 <b>상단 QR 버튼 바로 옆</b>에 전용 링크 버튼이 자동으로 생깁니다.<br>
             • 셀장 화면에 <b>공유한 관리자 성명</b>이 함께 표시되어 누가 올린 링크인지 바로 확인할 수 있습니다. (링크를 모두 삭제하면 상단 버튼도 숨겨집니다.)
           </div>
           ${cellLeaderLinksPermError ? `
@@ -16872,7 +17051,7 @@
               <b>Firestore 보안 규칙 게시 필요:</b> <code>cellLeaderLinks</code> 권한을 최신 전체 규칙으로 게시해 주세요.
             </div>
           ` : ''}
-          ${cellLeaderLinks.length === 0
+          ${!hasRealLinks
             ? `<div class="card" style="text-align:center; color:#64748B; font-size:13px; padding:22px 14px; line-height:1.58;">
                 현재 셀장에게 공유 중인 링크가 없습니다.<br>
                 오른쪽 위 <b>[+ 링크 공유]</b>를 눌러 등록하면<br>
@@ -16907,6 +17086,88 @@
                   </div>
                 `;
               }).join('')}
+        </div>
+
+        ${buildManageAccordionBar({
+          key: 'ql_cell_preview',
+          titleHtml: '셀장 화면 미리보기',
+          badgeHtml: hasRealLinks
+            ? '<span class="tag green">실제 반영</span>'
+            : (showSample ? '<span class="tag warm">예시 표시</span>' : '<span class="tag slate">버튼 숨김 상태</span>'),
+          actionHtml: '<button class="btn-sm primary" type="button" style="padding:5px 9px; font-size:11.5px;" onclick="openCellLeaderPreviewModal()">팝업 미리보기</button>',
+          defaultOpen: true
+        })}
+        <div data-acc-body="ql_cell_preview" class="${prevOpen ? '' : 'hidden'}">
+          <div class="cell-preview-stage">
+            <div class="cell-preview-step-lbl">
+              <span>1. 셀장 앱 상단 바 모습</span>
+              ${!hasRealLinks ? `
+                <span class="cell-preview-seg">
+                  <button class="cell-preview-seg-btn ${!showSample ? 'active' : ''}" type="button" onclick="toggleCellLinksPreviewSample(false)">현재 (0개)</button>
+                  <button class="cell-preview-seg-btn ${showSample ? 'active' : ''}" type="button" onclick="toggleCellLinksPreviewSample(true)">예시 보기</button>
+                </span>
+              ` : '<span style="font-size:11px; color:#0F766E;">버튼을 눌러 팝업을 확인해 보세요</span>'}
+            </div>
+
+            <div class="cell-preview-phone-header">
+              <div class="brand">
+                <img src="./icon-192.png?v=291" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <div class="brand-info">
+                  <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
+                  <div class="brand-meta">
+                    <span class="role-pill" style="background:${escapeHtml(cellRoleColor)};">${escapeHtml(cellRoleName)}</span>
+                    <span class="brand-sub">셀장님 화면</span>
+                  </div>
+                </div>
+              </div>
+              <div class="header-actions" style="gap:5px;">
+                ${showHeaderBtnInPreview ? `
+                  <button class="icon-btn cell-link-accent light cell-preview-header-btn-hl" type="button" title="셀장 전용 링크 미리보기 열기" onclick="openCellLeaderPreviewModal()">
+                    ${renderUiIconHtml('manageQuickLinks')}
+                    <span class="notif-dot cell-new"></span>
+                  </button>
+                ` : ''}
+                <span class="icon-btn light" style="pointer-events:none; opacity:0.75;" aria-hidden="true">${renderUiIconHtml('setQr')}</span>
+                <span class="icon-btn light" style="pointer-events:none; opacity:0.75;" aria-hidden="true">${renderUiIconHtml('setNotif')}</span>
+              </div>
+            </div>
+
+            <div class="cell-preview-callout ${showHeaderBtnInPreview ? '' : 'muted'}">
+              ${showHeaderBtnInPreview
+                ? `QR 버튼 바로 왼쪽에 <b>청록색 링크 버튼(새 링크 빨간 점 포함)</b>이 표시됩니다. 위 링크 버튼을 눌러 실제 팝업을 체험해 볼 수 있습니다.`
+                : `현재 공유된 링크가 0개이므로 셀장 화면 상단 버튼이 숨겨져 있습니다. 오른쪽 위 <b>[예시 보기]</b>를 누르면 링크 공유 시 모습을 미리 확인할 수 있습니다.`}
+            </div>
+
+            <div class="cell-preview-step-lbl" style="margin-top:13px;">
+              <span>2. 셀장이 링크 버튼을 눌렀을 때 보이는 창</span>
+              <span style="font-size:10.5px; color:#64748B;">수정·삭제·등록칸 없음</span>
+            </div>
+
+            <div class="cell-preview-modal-frame">
+              <div class="cell-preview-modal-head">
+                <span class="modal-title" style="font-size:15px;">
+                  ${renderUiIconHtml('manageQuickLinks', { forceOutline: true })}
+                  <span>셀장 전용 링크</span>
+                </span>
+                <span class="tag slate" style="font-size:10.5px;">셀장 전용 화면</span>
+              </div>
+              <div class="info-box" style="margin-top:0; margin-bottom:10px; font-size:11.5px; padding:9px 11px;">
+                관리자가 셀장님께 공유한 전용 링크입니다. 관리에서 링크를 공유하면 상단 QR 버튼 옆에 바로가기 버튼이 자동으로 표시됩니다.
+              </div>
+              ${previewItems.length === 0
+                ? `<div style="text-align:center; padding:18px 12px; color:#64748B; font-size:12.5px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:12px;">
+                    공유된 링크가 없어 셀장에게는 상단 버튼 자체가 보이지 않습니다.<br>
+                    위 <b>[예시 보기]</b>를 누르면 카드 표시 모양을 바로 확인할 수 있습니다.
+                  </div>`
+                : previewItems.map(item =>
+                    buildCellLeaderLinkCardForViewer(item, { showManageActions: false, forceNewBadge: true })
+                  ).join('')}
+            </div>
+
+            <button class="btn-full btn-dark" type="button" style="margin-top:10px; padding:11px; font-size:13px; background:#0F766E;" onclick="openCellLeaderPreviewModal()">
+              셀장 팝업창으로 직접 열어보기
+            </button>
+          </div>
         </div>
       `;
     }
