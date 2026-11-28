@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=288" />
+  <link rel="manifest" href="./manifest.json?v=289" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=288" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=288" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=289" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=289" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -4928,6 +4928,64 @@
       transform: scale(0.988);
     }
 
+    /* v10.189 홈 화면 영역별 테두리 · 그림자 구분 강화 */
+    #viewHome .home-block {
+      margin-bottom: 18px;
+    }
+    #viewHome .home-block:last-child {
+      margin-bottom: 0;
+    }
+    #viewHome .attendance-home-card {
+      border: 1.5px solid rgba(6, 78, 59, 0.34);
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.24), 0 3px 8px rgba(15, 23, 42, 0.12);
+    }
+    #viewHome .newcomer-auto-banner {
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 10px 24px rgba(147, 51, 234, 0.22), 0 3px 8px rgba(15, 23, 42, 0.12);
+    }
+    #viewHome .home-cal-card {
+      border: 1.5px solid #CBD5E1;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .home-section-panel {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .home-section-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .home-section-panel-body {
+      padding: 12px;
+      background: #FFFFFF;
+    }
+    .home-notice-card {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .home-notice-card:last-child {
+      margin-bottom: 0;
+    }
+    @media (max-width: 440px) {
+      #viewHome .home-block { margin-bottom: 16px; }
+      .home-section-panel-head { padding: 11px 13px; }
+      .home-section-panel-body { padding: 11px; }
+      .home-notice-card { padding: 12px 13px; margin-bottom: 9px; }
+    }
+
   </style>
 </head>
 <body>
@@ -4952,7 +5010,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=288" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=289" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6906,8 +6964,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 288;
-    const APP_CACHE_NAME = 'right-youth-app-v10.188';
+    const APP_CLIENT_BUILD = 289;
+    const APP_CACHE_NAME = 'right-youth-app-v10.189';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8212,7 +8270,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=288" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=289" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -8236,8 +8294,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=288', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=288', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=289', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=289', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -16137,13 +16195,20 @@
 
       if (homeContentPermError && !homeBlocksLoaded) {
         container.innerHTML = attendanceHtml + newcomerHtml + homeCalendarHtml + `
-          <div class="card" style="text-align:center; padding:30px 18px; border-color:#FECACA; background:#FEF2F2;">
-            <div class="empty-state-svg" style="color:#991B1B;">${renderMonoSvg('lock', 28)}</div>
-            <div style="font-size:14.5px; font-weight:800; color:#991B1B; margin-bottom:6px;">광고를 불러올 권한이 필요합니다</div>
-            <div style="font-size:12.5px; color:#7F1D1D; line-height:1.55; margin-bottom:14px;">
-              관리자에게 Firebase Firestore 보안 규칙을 최신 버전으로 게시해 달라고 요청해 주세요.
+          <div class="home-block">
+            <div class="home-section-panel" style="border-color:#FCA5A5;">
+              <div class="home-section-panel-head" style="background:#FEF2F2; border-bottom-color:#FECACA;">
+                <h2 class="section-title" style="color:#991B1B;"><span class="section-title-with-icon">${renderUiIconHtml('notice', { forceOutline: true })}<span>광고</span></span></h2>
+              </div>
+              <div class="home-section-panel-body" style="text-align:center; padding:26px 16px; background:#FFF5F5;">
+                <div class="empty-state-svg" style="color:#991B1B;">${renderMonoSvg('lock', 28)}</div>
+                <div style="font-size:14.5px; font-weight:800; color:#991B1B; margin-bottom:6px;">광고를 불러올 권한이 필요합니다</div>
+                <div style="font-size:12.5px; color:#7F1D1D; line-height:1.55; margin-bottom:14px;">
+                  관리자에게 Firebase Firestore 보안 규칙을 최신 버전으로 게시해 달라고 요청해 주세요.
+                </div>
+                <button class="btn-sm primary" type="button" style="padding:9px 14px;" onclick="retryLoadHomeContent()">다시 불러오기</button>
+              </div>
             </div>
-            <button class="btn-sm primary" type="button" style="padding:9px 14px;" onclick="retryLoadHomeContent()">다시 불러오기</button>
           </div>
         `;
         return;
@@ -16151,9 +16216,16 @@
 
       if (!homeNoticesLoaded) {
         container.innerHTML = attendanceHtml + newcomerHtml + homeCalendarHtml + `
-          <div class="card" style="text-align:center; padding:34px 20px; color:#64748B;">
-            <div class="spinner" style="margin:0 auto 12px; border-color:#E2E8F0; border-top-color:#111827;"></div>
-            <div style="font-size:13.5px; font-weight:700; color:#334155;">광고를 불러오는 중입니다...</div>
+          <div class="home-block">
+            <div class="home-section-panel">
+              <div class="home-section-panel-head">
+                <h2 class="section-title"><span class="section-title-with-icon">${renderUiIconHtml('notice', { forceOutline: true })}<span>광고</span></span></h2>
+              </div>
+              <div class="home-section-panel-body" style="text-align:center; padding:30px 18px; color:#64748B;">
+                <div class="spinner" style="margin:0 auto 12px; border-color:#E2E8F0; border-top-color:#111827;"></div>
+                <div style="font-size:13.5px; font-weight:700; color:#334155;">광고를 불러오는 중입니다...</div>
+              </div>
+            </div>
           </div>
         `;
         return;
@@ -16164,31 +16236,33 @@
 
       const noticeListHtml = `
         <div class="home-block">
-          <div class="section-head">
-            <h2 class="section-title"><span class="section-title-with-icon">${renderUiIconHtml('notice', { forceOutline: true })}<span>광고</span>${buildSubTabBadgeHtml(totalUnreadNotices)}</span></h2>
-            ${perms.canManageNotices ? `<button class="btn-sm primary" onclick="openAddNoticeModal()">+ 글쓰기</button>` : ''}
-          </div>
-          <div>
-            ${visibleNotices.length === 0
-              ? '<div class="card" style="text-align:center;color:#64748B;font-size:13px;padding:24px 14px;">등록된 광고가 없습니다.</div>'
-              : visibleNotices.map(n => {
-                  const isNewN = isNoticeUnread(n, user);
-                  return `
-                    <div class="card clickable" onclick="openDetail('${escapeJsAttr(n.id)}')">
-                      <div class="card-top">
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                          ${isNewN ? '<span class="new-badge">NEW</span>' : ''}
-                          <span class="tag warm">광고</span>
-                          ${getPublishState(n) === 'scheduled' ? getPublishStateBadgeHtml(n) : ''}
-                          ${getAudienceBadgeHtml(n)}
+          <div class="home-section-panel">
+            <div class="home-section-panel-head">
+              <h2 class="section-title"><span class="section-title-with-icon">${renderUiIconHtml('notice', { forceOutline: true })}<span>광고</span>${buildSubTabBadgeHtml(totalUnreadNotices)}</span></h2>
+              ${perms.canManageNotices ? `<button class="btn-sm primary" onclick="openAddNoticeModal()">+ 글쓰기</button>` : ''}
+            </div>
+            <div class="home-section-panel-body">
+              ${visibleNotices.length === 0
+                ? '<div style="text-align:center; color:#64748B; font-size:13px; padding:22px 12px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:12px;">등록된 광고가 없습니다.</div>'
+                : visibleNotices.map(n => {
+                    const isNewN = isNoticeUnread(n, user);
+                    return `
+                      <div class="card clickable home-notice-card" onclick="openDetail('${escapeJsAttr(n.id)}')">
+                        <div class="card-top">
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            ${isNewN ? '<span class="new-badge">NEW</span>' : ''}
+                            <span class="tag warm">광고</span>
+                            ${getPublishState(n) === 'scheduled' ? getPublishStateBadgeHtml(n) : ''}
+                            ${getAudienceBadgeHtml(n)}
+                          </div>
+                          <span class="card-date">${escapeHtml(n.date)}</span>
                         </div>
-                        <span class="card-date">${escapeHtml(n.date)}</span>
+                        <h3 class="card-title" style="margin-bottom:${String(n.body || '').trim() ? '4px' : '0'};">${escapeHtml(n.title)}</h3>
+                        ${String(n.body || '').trim() ? `<p class="notice-preview-one-line">${escapeHtml(String(n.body).replace(/\s+/g, ' ').trim())}</p>` : ''}
                       </div>
-                      <h3 class="card-title" style="margin-bottom:${String(n.body || '').trim() ? '4px' : '0'};">${escapeHtml(n.title)}</h3>
-                      ${String(n.body || '').trim() ? `<p class="notice-preview-one-line">${escapeHtml(String(n.body).replace(/\s+/g, ' ').trim())}</p>` : ''}
-                    </div>
-                  `;
-                }).join('')}
+                    `;
+                  }).join('')}
+            </div>
           </div>
         </div>
       `;
