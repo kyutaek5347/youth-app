@@ -2,19 +2,19 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://right-youth-app.firebaseapp.com https://www.youtube.com https://noembed.com https://api.allorigins.win https://api.codetabs.com https://corsproxy.io https://api.rss2json.com https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://calendar.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://right-youth-app.firebaseapp.com https://www.youtube.com https://noembed.com https://api.allorigins.win https://api.codetabs.com https://corsproxy.io https://api.cors.lol https://api.rss2json.com https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://calendar.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=304" />
+  <link rel="manifest" href="./manifest.json?v=305" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=304" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=304" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=305" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=305" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5929,7 +5929,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=304" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=305" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8008,8 +8008,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 304;
-    const APP_CACHE_NAME = 'right-youth-app-v10.204';
+    const APP_CLIENT_BUILD = 305;
+    const APP_CACHE_NAME = 'right-youth-app-v10.205';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -9344,7 +9344,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=304" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=305" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9368,8 +9368,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=304', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=304', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=305', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=305', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -11186,15 +11186,15 @@
       }
     };
 
-    // --- 전역 미세 진동(터치감) 엔진 (v10.193 최고 관리자 전용 설정 · 전체 기기 실시간 반영) ---
-    const DEFAULT_HAPTIC_CONFIG = { enabled: true, level: 'micro' };
+    // --- 전역 미세 진동(터치감) 엔진 (v10.205 즉시 반응 · 안드로이드/iOS 통합) ---
+    const DEFAULT_HAPTIC_CONFIG = { enabled: true, level: 'light' };
 
     function normalizeHapticConfig(raw) {
       const d = (raw && typeof raw === 'object') ? raw : {};
-      const lvl = String(d.level || 'micro').trim();
+      const lvl = String(d.level || DEFAULT_HAPTIC_CONFIG.level).trim();
       return {
         enabled: d.enabled !== undefined ? !!d.enabled : true,
-        level: ['micro', 'light', 'normal'].includes(lvl) ? lvl : 'micro'
+        level: ['micro', 'light', 'normal'].includes(lvl) ? lvl : DEFAULT_HAPTIC_CONFIG.level
       };
     }
 
@@ -11208,10 +11208,10 @@
     }
     function loadHapticLevel() {
       try {
-        const v = String(localStorage.getItem(KEY_HAPTIC_LEVEL) || 'micro').trim();
-        return ['micro', 'light', 'normal'].includes(v) ? v : 'micro';
+        const v = String(localStorage.getItem(KEY_HAPTIC_LEVEL) || DEFAULT_HAPTIC_CONFIG.level).trim();
+        return ['micro', 'light', 'normal'].includes(v) ? v : DEFAULT_HAPTIC_CONFIG.level;
       } catch {
-        return 'micro';
+        return DEFAULT_HAPTIC_CONFIG.level;
       }
     }
     function saveCachedHapticConfig(enabled, level) {
@@ -11238,27 +11238,33 @@
     }
 
     function triggerHapticFeedback(kind = 'light', fromGesture = false) {
-      if (!hapticEnabled) return;
+      if (!hapticEnabled) return false;
       const now = Date.now();
-      if (now - lastHapticTs < 55) return;
-      lastHapticTs = now;
+      if (now - lastHapticTs < 45) return false;
       try {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           const table = {
-            micro: { soft: 10, light: 12, medium: 16 },
-            light: { soft: 15, light: 20, medium: 26 },
-            normal: { soft: 22, light: 30, medium: 40 }
+            micro: { soft: 14, light: 18, medium: 24 },
+            light: { soft: 22, light: 28, medium: 36 },
+            normal: { soft: 35, light: 48, medium: 65 }
           };
-          const preset = table[hapticLevel] || table.micro;
+          const preset = table[hapticLevel] || table.light;
           const ms = preset[kind] || preset.light;
-          navigator.vibrate(ms);
-          return;
+          const ok = navigator.vibrate(ms);
+          if (ok !== false) {
+            lastHapticTs = now;
+            return true;
+          }
+          return false;
         }
         if (fromGesture && typeof isIOS !== 'undefined' && isIOS) {
+          lastHapticTs = now;
           const rep = (hapticLevel === 'normal' && kind === 'medium') ? 2 : 1;
           triggerIosSwitchHaptic(rep);
+          return true;
         }
       } catch {}
+      return false;
     }
 
     window.testHapticFeedbackNow = () => {
@@ -11266,8 +11272,23 @@
         return showToast('먼저 [버튼 터치 진동] 스위치를 켜 주세요.');
       }
       lastHapticTs = 0;
-      triggerHapticFeedback('medium', true);
-      showToast('진동 테스트를 실행했습니다! (안드로이드·iOS 17.4+ 아이폰 지원)', 'ok');
+      const hasVibrateApi = (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
+      if (hasVibrateApi) {
+        let ok = false;
+        try { ok = navigator.vibrate([38, 35, 38]) !== false; } catch {}
+        if (ok) {
+          showToast('진동 신호(2회)를 보냈습니다! 안 느껴지면 휴대폰 [설정 → 소리 및 진동 → 진동 세기/시스템 진동] 또는 [절전 모드]를 확인해 주세요.', 'ok');
+        } else {
+          showToast('브라우저에서 진동 요청이 차단되었습니다. 크롬/삼성 인터넷 기본 앱에서 열어 확인해 주세요.', 'warn');
+        }
+        return;
+      }
+      if (typeof isIOS !== 'undefined' && isIOS) {
+        triggerIosSwitchHaptic(2);
+        showToast('아이폰 탭틱 진동 테스트를 실행했습니다! (iOS 17.4+ 및 무음·시스템 햅틱 켜짐 시 작동)', 'ok');
+        return;
+      }
+      showToast('현재 사용 중인 기기/브라우저는 웹 진동 API를 지원하지 않습니다.', 'warn');
     };
 
     async function saveGlobalHapticConfigByAdmin(nextEnabled, nextLevel, toastMsg) {
@@ -11356,7 +11377,20 @@
       return el;
     }
 
-    // 전역 눌림감(시각적 터치 피드백) 엔진: 모바일 빠른 탭에서도 확실한 눌림 유지
+    function getHapticKindForElement(targetEl) {
+      if (!targetEl || !targetEl.classList) return 'light';
+      if (targetEl.classList.contains('danger') || targetEl.classList.contains('btn-full') || targetEl.classList.contains('btn-attendance-cta')) {
+        return 'medium';
+      }
+      if (targetEl.classList.contains('switch') || targetEl.classList.contains('filter-chip') || targetEl.classList.contains('home-cal-day')) {
+        return 'soft';
+      }
+      return 'light';
+    }
+
+    let lastPointerDownHapticTs = 0;
+
+    // 전역 눌림감(시각적 터치 피드백) + 즉시 진동(0ms 반응) 엔진
     (function initGlobalTouchPressFeel() {
       let pressedEl = null;
       let pressedAt = 0;
@@ -11391,6 +11425,15 @@
         startX = Number(e.clientX || 0);
         startY = Number(e.clientY || 0);
         el.classList.add('is-touch-pressed');
+        // 안드로이드: 터치 즉시(0ms) 진동 시도 (브라우저가 첫 터치 차단 시 click에서 자동 보완)
+        if (hapticEnabled && e.pointerType !== 'mouse' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          const canVibrateOnDown = !(navigator.userActivation && !navigator.userActivation.hasBeenActive);
+          if (canVibrateOnDown) {
+            if (triggerHapticFeedback(getHapticKindForElement(el), true)) {
+              lastPointerDownHapticTs = Date.now();
+            }
+          }
+        }
       }, { passive: true, capture: true });
 
       document.addEventListener('pointermove', (e) => {
@@ -11406,15 +11449,10 @@
 
     document.addEventListener('click', (e) => {
       if (!hapticEnabled || !e || !e.isTrusted) return;
+      if (Date.now() - lastPointerDownHapticTs < 260) return;
       const targetEl = resolveTactileTarget(e.target);
       if (!targetEl) return;
-      if (targetEl.classList.contains('danger') || targetEl.classList.contains('btn-full') || targetEl.classList.contains('btn-attendance-cta')) {
-        triggerHapticFeedback('medium', true);
-      } else if (targetEl.classList.contains('switch') || targetEl.classList.contains('filter-chip') || targetEl.classList.contains('home-cal-day')) {
-        triggerHapticFeedback('soft', true);
-      } else {
-        triggerHapticFeedback('light', true);
-      }
+      triggerHapticFeedback(getHapticKindForElement(targetEl), true);
     }, true);
 
     function renderHeaderActions(isManageMode = false, overrideNames = null, overrideIcons = null, overrideCfg = null, overrideStyle = null) {
@@ -13502,6 +13540,20 @@
           } else if (!(doc.metadata && doc.metadata.fromCache)) {
             homeCalendarConfig = structuredClone(DEFAULT_HOME_CALENDAR_CONFIG);
             saveCachedHomeCalendarConfig(homeCalendarConfig);
+          }
+          if (d.homeCalendarSnapshot && typeof d.homeCalendarSnapshot === 'object' && Array.isArray(d.homeCalendarSnapshot.events)) {
+            const snapKey = String(d.homeCalendarSnapshot.key || '');
+            const curKey = (typeof getHomeCalendarCacheKey === 'function') ? getHomeCalendarCacheKey(homeCalendarConfig) : '';
+            if (snapKey && snapKey === curKey) {
+              const snapTs = Number(d.homeCalendarSnapshot.ts || 0);
+              if (homeCalEventsLoadedKey !== curKey || snapTs > homeCalEventsFetchedTs) {
+                homeCalBaseEvents = d.homeCalendarSnapshot.events;
+                homeCalEventsLoadedKey = curKey;
+                homeCalEventsFetchedTs = snapTs || Date.now();
+                homeCalEventsError = '';
+                if (typeof saveCachedHomeCalEvents === 'function') saveCachedHomeCalEvents(curKey, homeCalBaseEvents);
+              }
+            }
           }
           if (typeof ensureHomeGoogleCalendarLoaded === 'function') {
             ensureHomeGoogleCalendarLoaded(false).catch(() => {});
@@ -17595,66 +17647,88 @@
       return '';
     }
 
+    async function fetchTextWithStrictTimeout(url, timeoutMs = 5500) {
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      let timer = null;
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          try { if (ctrl) ctrl.abort(); } catch {}
+          reject(new Error('timeout'));
+        }, timeoutMs);
+      });
+      try {
+        const res = await Promise.race([
+          fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' }),
+          timeoutPromise
+        ]);
+        const body = await Promise.race([res.text(), timeoutPromise]);
+        return { ok: !!res.ok, status: Number(res.status || 0), body: String(body || '') };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     async function fetchIcsTextViaCorsProxy(icsUrl) {
       const cleanUrl = String(icsUrl || '').trim();
       if (!/^https:\/\/calendar\.google\.com\/calendar\/ical\//i.test(cleanUrl)) {
         return { text: '', httpCode: 0 };
       }
-      let lastHttpCode = 0;
+      const enc = encodeURIComponent(cleanUrl);
+      const candidates = [
+        { url: `https://api.allorigins.win/raw?url=${enc}`, isJson: false },
+        { url: `https://api.allorigins.win/get?url=${enc}`, isJson: true },
+        { url: `https://corsproxy.io/?url=${enc}`, isJson: false },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${enc}`, isJson: false },
+        { url: `https://api.cors.lol/?url=${enc}`, isJson: false }
+      ];
 
-      // (1) allorigins /raw (UTF-8 원문 직접 반환 · 가장 빠름)
-      try {
-        const u0 = `https://api.allorigins.win/raw?url=${encodeURIComponent(cleanUrl)}`;
-        const r0 = await fetchWithTimeout(u0, {}, 5500);
-        if (r0.ok) {
-          const t0 = decodeIcsProxyPayload(await r0.text());
-          if (t0) return { text: t0, httpCode: 200 };
-        } else if (r0.status === 403 || r0.status === 404) {
-          lastHttpCode = r0.status;
-        }
-      } catch {}
+      // 5개 경로를 동시에 병렬 경주하여 1~2초 내 가장 빠른 유효 응답 채택 (최대 6초 하드 상한)
+      return await new Promise((resolve) => {
+        let settled = false;
+        let remaining = candidates.length;
+        let deniedCode = 0;
 
-      // (2) allorigins /get JSON 브리지 (base64 data-URL 자동 복호화 + Google HTTP 상태코드 확인)
-      try {
-        const u1 = `https://api.allorigins.win/get?url=${encodeURIComponent(cleanUrl)}`;
-        const r1 = await fetchWithTimeout(u1, {}, 6000);
-        if (r1.ok) {
-          const j1 = await r1.json();
-          const stCode = Number(j1 && j1.status && j1.status.http_code || 0);
-          if (stCode) lastHttpCode = stCode;
-          const t1 = decodeIcsProxyPayload(j1 && j1.contents);
-          if (t1) return { text: t1, httpCode: 200 };
-          if (stCode === 403 || stCode === 404) {
-            return { text: '', httpCode: stCode };
-          }
-        }
-      } catch {}
+        const finish = (res) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(hardTimer);
+          resolve(res);
+        };
 
-      // (3) corsproxy.io 폴백
-      try {
-        const u2 = `https://corsproxy.io/?url=${encodeURIComponent(cleanUrl)}`;
-        const r2 = await fetchWithTimeout(u2, {}, 5500);
-        if (r2.ok) {
-          const t2 = decodeIcsProxyPayload(await r2.text());
-          if (t2) return { text: t2, httpCode: 200 };
-        } else if (r2.status === 403 || r2.status === 404) {
-          lastHttpCode = r2.status;
-        }
-      } catch {}
+        const hardTimer = setTimeout(() => {
+          finish({ text: '', httpCode: deniedCode });
+        }, 6200);
 
-      // (4) codetabs 프록시 폴백
-      try {
-        const u3 = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(cleanUrl)}`;
-        const r3 = await fetchWithTimeout(u3, {}, 6000);
-        if (r3.ok) {
-          const t3 = decodeIcsProxyPayload(await r3.text());
-          if (t3) return { text: t3, httpCode: 200 };
-        } else if (r3.status === 403 || r3.status === 404) {
-          lastHttpCode = r3.status;
-        }
-      } catch {}
-
-      return { text: '', httpCode: lastHttpCode };
+        candidates.forEach(c => {
+          fetchTextWithStrictTimeout(c.url, 5500)
+            .then(r => {
+              if (settled) return;
+              if (r && r.ok) {
+                if (c.isJson) {
+                  try {
+                    const j = JSON.parse(r.body);
+                    const stCode = Number(j && j.status && j.status.http_code || 0);
+                    const txt = decodeIcsProxyPayload(j && j.contents);
+                    if (txt) return finish({ text: txt, httpCode: 200 });
+                    if (stCode === 403 || stCode === 404) deniedCode = stCode;
+                  } catch {}
+                } else {
+                  const txt = decodeIcsProxyPayload(r.body);
+                  if (txt) return finish({ text: txt, httpCode: 200 });
+                }
+              } else if (r && (r.status === 403 || r.status === 404)) {
+                deniedCode = r.status;
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              remaining--;
+              if (remaining <= 0 && !settled) {
+                finish({ text: '', httpCode: deniedCode });
+              }
+            });
+        });
+      });
     }
 
     function loadCachedHomeCalEvents(cacheKey) {
@@ -17718,7 +17792,8 @@
         }
       }
 
-      if (homeCalEventsLoading) return;
+      // 9초 이상 비정상적으로 로딩 플래그가 잠겨 있었다면 자동 해제
+      if (homeCalEventsLoading && (Date.now() - homeCalEventsAttemptedTs) < 9000) return;
       homeCalEventsLoading = true;
       homeCalEventsAttemptedKey = cacheKey;
       homeCalEventsAttemptedTs = Date.now();
@@ -17729,18 +17804,18 @@
       }
 
       try {
+        const results = await Promise.all(feedUrls.map(u => fetchIcsTextViaCorsProxy(u)));
         const allParsed = [];
         let okCnt = 0;
         let deniedHttpCode = 0;
-        for (let i = 0; i < feedUrls.length; i++) {
-          const res = await fetchIcsTextViaCorsProxy(feedUrls[i]);
+        results.forEach(res => {
           if (res && res.text) {
             okCnt++;
             parseIcsEventsText(res.text).forEach(ev => allParsed.push(ev));
           } else if (res && (res.httpCode === 403 || res.httpCode === 404)) {
             deniedHttpCode = res.httpCode;
           }
-        }
+        });
         if (okCnt > 0) {
           homeCalBaseEvents = allParsed;
           homeCalEventsLoadedKey = cacheKey;
@@ -17748,11 +17823,31 @@
           homeCalEventsError = '';
           homeCalShowFallbackIframe = false;
           saveCachedHomeCalEvents(cacheKey, allParsed);
+          // 관리자가 성공적으로 불러오면 Firestore 공용 캐시에 저장해 모든 회원이 0.1초 만에 즉시 열람
+          const uCur = getCurrentUser();
+          if (uCur && uCur.isSuperAdmin) {
+            const compact = allParsed.slice(0, 250).map(ev => ({
+              uid: String(ev.uid || '').slice(0, 80),
+              summary: String(ev.summary || '').slice(0, 90),
+              description: String(ev.description || '').slice(0, 300),
+              location: String(ev.location || '').slice(0, 90),
+              startIso: String(ev.startIso || ''),
+              endIso: String(ev.endIso || ''),
+              startTime: String(ev.startTime || ''),
+              endTime: String(ev.endTime || ''),
+              allDay: !!ev.allDay,
+              rrule: ev.rrule || null,
+              exdates: Array.isArray(ev.exdates) ? ev.exdates.slice(0, 30) : []
+            }));
+            db.collection('config').doc('layout').set({
+              homeCalendarSnapshot: { key: cacheKey, ts: Date.now(), events: compact }
+            }, { merge: true }).catch(() => {});
+          }
         } else if (homeCalEventsLoadedKey !== cacheKey) {
           if (deniedHttpCode === 403 || deniedHttpCode === 404) {
             homeCalEventsError = '구글 캘린더가 비공개 상태이거나 캘린더 ID가 올바르지 않습니다. (Google 캘린더 설정 → [공개 사용 설정]을 체크해 주세요)';
           } else {
-            homeCalEventsError = '일정을 불러오는 중 일시적인 지연이 발생했습니다. 잠시 후 [다시 불러오기]를 눌러 주세요.';
+            homeCalEventsError = '일정을 불러오는 중 일시적인 지연이 발생했습니다. [다시 불러오기]를 눌러 주세요.';
           }
         }
       } catch (err) {
@@ -17951,7 +18046,10 @@
       if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
       setInlineSaveStatus('home_cal', 'loading', '구글 캘린더 연동 설정을 저장하고 일정을 불러오는 중입니다...');
       try {
-        await db.collection('config').doc('layout').set({ homeCalendar: nextCfg }, { merge: true });
+        await db.collection('config').doc('layout').set({
+          homeCalendar: nextCfg,
+          homeCalendarSnapshot: FieldValue.delete()
+        }, { merge: true });
         homeCalendarConfig = nextCfg;
         saveCachedHomeCalendarConfig(nextCfg);
         homeCalEventsLoadedKey = '';
@@ -18049,24 +18147,6 @@
             <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="toggleHomeCalendarFallbackIframe(false)">앱 달력으로 전환</button>
           </div>
         `;
-      } else if (!hasData && (homeCalEventsLoading || needsInitialFetch)) {
-        bodyHtml = `
-          <div class="home-cal-empty" style="padding:34px 16px;">
-            <div class="spinner" style="margin:0 auto 10px; border-color:#E2E8F0; border-top-color:#111827;"></div>
-            <div style="font-size:13px; font-weight:700; color:#334155;">구글 캘린더 일정을 불러오는 중입니다...</div>
-          </div>
-        `;
-      } else if (!hasData && homeCalEventsError) {
-        bodyHtml = `
-          <div class="home-cal-empty">
-            <div class="empty-state-svg">${renderMonoSvg('calendar', 26)}</div>
-            <div style="font-size:13px; font-weight:800; color:#991B1B; margin-bottom:4px;">${escapeHtml(homeCalEventsError)}</div>
-            <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:10px;">
-              <button class="btn-sm primary" type="button" onclick="refreshHomeCalendarEvents()">다시 불러오기</button>
-              ${isAdmin && embedUrl ? `<button class="btn-sm" type="button" onclick="toggleHomeCalendarFallbackIframe(true)">구글 원본 달력 보기</button>` : ''}
-            </div>
-          </div>
-        `;
       } else {
         const firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
         const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -18125,8 +18205,17 @@
             </div>
           </div>
           <div class="home-cal-foot-bar">
-            <span class="home-cal-legend"><span class="home-cal-ev-dot"></span><span>일정 있음 · 날짜를 눌러 상세 일정 확인 · 좌우 스와이프</span></span>
-            ${homeCalEventsLoading ? '<span style="color:#2563EB; font-weight:700;">동기화 중...</span>' : ''}
+            ${(!hasData && (homeCalEventsLoading || needsInitialFetch))
+              ? `<span style="color:#2563EB; font-weight:800;">구글 캘린더 일정 동기화 중... (최대 6초)</span>`
+              : (!hasData && homeCalEventsError)
+                ? `<div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                     <span style="color:#B91C1C; font-weight:800; flex:1 1 160px;">${escapeHtml(homeCalEventsError)}</span>
+                     <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                       <button class="btn-sm primary" type="button" style="padding:3.5px 9px; font-size:11px;" onclick="refreshHomeCalendarEvents()">다시 불러오기</button>
+                       ${isAdmin && embedUrl ? `<button class="btn-sm" type="button" style="padding:3.5px 8px; font-size:11px;" onclick="toggleHomeCalendarFallbackIframe(true)">원본 달력</button>` : ''}
+                     </div>
+                   </div>`
+                : `<span class="home-cal-legend"><span class="home-cal-ev-dot"></span><span>일정 있음 · 날짜를 눌러 상세 일정 확인 · 좌우 스와이프</span></span>${homeCalEventsLoading ? '<span style="color:#2563EB; font-weight:700;">동기화 중...</span>' : ''}`}
           </div>
         `;
       }
@@ -19080,7 +19169,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=304" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=305" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -23218,9 +23307,9 @@
                 </div>
                 ${hapticEnabled ? `
                   <div class="font-scale-seg" style="margin-top:7px;">
-                    <button class="font-scale-btn ${hapticLevel === 'micro' ? 'active' : ''}" type="button" onclick="setHapticLevel('micro')">미세 (기본)</button>
-                    <button class="font-scale-btn ${hapticLevel === 'light' ? 'active' : ''}" type="button" onclick="setHapticLevel('light')">약하게</button>
-                    <button class="font-scale-btn ${hapticLevel === 'normal' ? 'active' : ''}" type="button" onclick="setHapticLevel('normal')">보통</button>
+                    <button class="font-scale-btn ${hapticLevel === 'micro' ? 'active' : ''}" type="button" onclick="setHapticLevel('micro')">미세</button>
+                    <button class="font-scale-btn ${hapticLevel === 'light' ? 'active' : ''}" type="button" onclick="setHapticLevel('light')">약하게 (기본)</button>
+                    <button class="font-scale-btn ${hapticLevel === 'normal' ? 'active' : ''}" type="button" onclick="setHapticLevel('normal')">뚜렷하게</button>
                   </div>
                   <div style="margin-top:7px; display:flex; justify-content:flex-end;">
                     <button class="btn-sm" type="button" onclick="testHapticFeedbackNow()">진동 테스트</button>
