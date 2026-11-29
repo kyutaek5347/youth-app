@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=291" />
+  <link rel="manifest" href="./manifest.json?v=292" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=291" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=291" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=292" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=292" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5102,6 +5102,372 @@
       color: #FDE68A;
     }
 
+    /* v10.192 홈 오늘의 예배 자동 슬라이드 카드 & 관리자 전용 채팅 스타일 */
+    .today-worship-card {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .today-worship-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 11px 13px;
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 58%, #4338CA 100%);
+      color: #FFFFFF;
+    }
+    .today-worship-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.25px;
+      flex-wrap: wrap;
+    }
+    .today-worship-title-wrap .ui-svg-icon svg {
+      width: 16px;
+      height: 16px;
+      color: #FDE68A;
+    }
+    .today-worship-date-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FDE68A;
+    }
+    .today-worship-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px 10px 6px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .today-worship-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #64748B;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .today-worship-tab.active {
+      background: #111827;
+      color: #FDE68A;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+    .today-worship-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: #FFFFFF;
+      touch-action: pan-x pan-y;
+    }
+    .today-worship-track::-webkit-scrollbar {
+      display: none;
+    }
+    .today-worship-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 15px 14px 13px;
+      min-height: 122px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .today-worship-slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #4338CA;
+      margin-bottom: 6px;
+    }
+    .today-worship-sermon-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.42;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .today-worship-scripture-box {
+      background: #F5F3FF;
+      border-left: 3.5px solid #4F46E5;
+      border-radius: 0 11px 11px 0;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1E1B4B;
+      line-height: 1.6;
+      white-space: pre-line;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .today-worship-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .today-worship-list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E293B;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .today-worship-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: #EDE9FE;
+      color: #5B21B6;
+      font-size: 10.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .today-worship-ad-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #78350F;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+    }
+    .today-worship-ad-item:active {
+      background: #FEF3C7;
+    }
+    .today-worship-empty {
+      font-size: 12.5px;
+      color: #64748B;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+      padding: 13px 12px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .today-worship-foot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 7px 12px 9px;
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    /* 관리자 전용 채팅방 */
+    .admin-chat-shell {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .admin-chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 11px 13px;
+      background: linear-gradient(135deg, #0B0F19 0%, #1E293B 100%);
+      color: #FFFFFF;
+    }
+    .admin-chat-feed {
+      height: 410px;
+      max-height: 56vh;
+      overflow-y: auto;
+      padding: 12px 11px;
+      background: #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .admin-chat-date-sep {
+      align-self: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #475569;
+      background: #E2E8F0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin: 4px 0 2px;
+    }
+    .admin-chat-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: 84%;
+    }
+    .admin-chat-row.mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .admin-chat-sender {
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 3px 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .admin-chat-bubble-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      max-width: 100%;
+    }
+    .admin-chat-row.mine .admin-chat-bubble-line {
+      flex-direction: row-reverse;
+    }
+    .admin-chat-bubble {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      border-radius: 4px 15px 15px 15px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .admin-chat-row.mine .admin-chat-bubble {
+      background: #111827;
+      color: #FFFFFF;
+      border-color: #111827;
+      border-radius: 15px 4px 15px 15px;
+    }
+    .admin-chat-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .admin-chat-row.mine .admin-chat-meta {
+      align-items: flex-end;
+    }
+    .admin-chat-time {
+      font-size: 10px;
+      color: #64748B;
+      white-space: nowrap;
+    }
+    .admin-chat-del-btn {
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .admin-chat-del-btn:hover {
+      color: #DC2626;
+    }
+    .admin-chat-composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      padding: 10px 11px;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+    }
+    .admin-chat-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+      line-height: 1.42;
+      resize: none;
+      min-height: 40px;
+      max-height: 96px;
+      background: #F8FAFC;
+      color: var(--text);
+    }
+    .admin-chat-input:focus {
+      outline: none;
+      border-color: #111827;
+      background: #FFFFFF;
+    }
+    .admin-chat-send-btn {
+      border: none;
+      background: #111827;
+      color: #FDE68A;
+      border-radius: 11px;
+      padding: 0 15px;
+      height: 40px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .admin-chat-send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    @media (max-width: 440px) {
+      .today-worship-tab { font-size: 11px; padding: 6px 2px; }
+      .today-worship-sermon-title { font-size: 15.5px; }
+      .admin-chat-feed { height: 370px; }
+      .admin-chat-bubble { font-size: 13px; padding: 8px 11px; }
+    }
+
   </style>
 </head>
 <body>
@@ -5126,7 +5492,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=291" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=292" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -5663,6 +6029,17 @@
           </div>
           <label class="switch">
             <input type="checkbox" id="notifVideoPendingToggle" onchange="toggleNotifOption('videoPending', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row hidden" id="notifAdminChatRow">
+          <div>
+            <div class="setting-title">관리자 채팅 새 메시지 알림</div>
+            <div class="setting-sub">다른 관리자가 관리자 전용 채팅방에 메시지를 남겼을 때 (관리자 전용)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="notifAdminChatToggle" onchange="toggleNotifOption('adminChat', this.checked)" />
             <span class="slider"></span>
           </label>
         </div>
@@ -6233,6 +6610,53 @@
     </div>
   </div>
 
+
+  <!-- 관리자: 홈 달력 위 오늘의 예배 편집 모달 -->
+  <div id="todayWorshipModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title"><span class="ui-svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2.5" x2="12" y2="7.5"/><line x1="9.8" y1="4.7" x2="14.2" y2="4.7"/><path d="M5 12.2L12 7.5l7 4.7V20.5H5z"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/></svg></span><span>오늘의 예배 편집</span></h3>
+        <button class="close-btn" data-close="todayWorshipModal">✕</button>
+      </div>
+      <div class="info-box" style="margin-top:0; margin-bottom:11px;">
+        홈 화면 <b>달력 바로 위</b>에 표시되며, <b>설교제목 · 본문 · 찬양리스트 · 광고</b> 4개 화면이 설정한 시간 간격으로 자동 전환됩니다.
+      </div>
+      <label class="checkbox-row" style="background:#F8FAFC; border:1px solid var(--border); border-radius:11px; padding:9px 11px; margin:0 0 12px; cursor:pointer;">
+        <input type="checkbox" id="twEnabledInput" checked />
+        <span><b>홈 화면 달력 위에 오늘의 예배 표시</b></span>
+      </label>
+      <div class="form-group">
+        <label class="form-label" for="twDateLabelInput">예배 날짜 · 명칭 (선택)</label>
+        <input id="twDateLabelInput" class="form-input" maxlength="30" placeholder="예: 11월 29일 주일 예배" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="twSermonTitleInput">1. 설교제목</label>
+        <input id="twSermonTitleInput" class="form-input" maxlength="80" placeholder="예: 빛으로 부름받은 청년들" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="twScriptureInput">2. 본문 말씀</label>
+        <textarea id="twScriptureInput" class="form-textarea" style="min-height:66px;" maxlength="200" placeholder="예: 마태복음 5장 13~16절&#10;너희는 세상의 빛이라 산 위에 있는 동네가 숨겨지지 못할 것이요"></textarea>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
+          <label class="form-label" for="twPraiseListInput" style="margin:0;">3. 찬양리스트 (한 줄에 한 곡)</label>
+          <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="fillTodayWorshipPraiseFromCcm()">찬양 콘티 불러오기</button>
+        </div>
+        <textarea id="twPraiseListInput" class="form-textarea" style="min-height:86px;" maxlength="800" placeholder="1줄에 1곡씩 입력하세요 (비워두면 최신 찬양 콘티 곡이 자동 표시됩니다)"></textarea>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
+          <label class="form-label" for="twAdTextInput" style="margin:0;">4. 광고 (한 줄에 한 항목)</label>
+          <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="fillTodayWorshipAdsFromNotices()">홈 광고 불러오기</button>
+        </div>
+        <textarea id="twAdTextInput" class="form-textarea" style="min-height:80px;" maxlength="800" placeholder="비워두면 현재 게시 중인 홈 광고 최신 3건이 자동으로 표시됩니다"></textarea>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button id="saveTodayWorshipBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:12px;" onclick="handleSaveTodayWorshipConfig()">오늘의 예배 저장</button>
+        <button class="btn-outline" type="button" data-close="todayWorshipModal">취소</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 관리자 → 셀장 전용 링크창 모달 (상단 QR 버튼 옆) -->
   <div id="cellLeaderLinksModal" class="modal-backdrop">
@@ -7083,8 +7507,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 291;
-    const APP_CACHE_NAME = 'right-youth-app-v10.191';
+    const APP_CLIENT_BUILD = 292;
+    const APP_CACHE_NAME = 'right-youth-app-v10.192';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -7206,6 +7630,18 @@
     const KEY_CELEB_MSGS_CACHE = 'right_youth_celeb_msgs_cache_v1';
     const KEY_QUICK_LINKS_CACHE = 'right_youth_quick_links_cache_v1';
     const KEY_BANNER_AUTO_SLIDE_SEC = 'right_youth_banner_auto_slide_sec_v1';
+    const KEY_TODAY_WORSHIP_CACHE = 'right_youth_today_worship_cache_v1';
+    const KEY_ADMIN_CHAT_SEEN_TS = 'right_youth_admin_chat_seen_ts_v1';
+    const DEFAULT_TODAY_WORSHIP_CONFIG = {
+      enabled: true,
+      dateLabel: '',
+      sermonTitle: '',
+      scripture: '',
+      praiseList: '',
+      adText: '',
+      updatedAt: '',
+      updatedBy: ''
+    };
     const KEY_HOME_CALENDAR_CACHE = 'right_youth_home_cal_cache_v1';
     const KEY_HOME_CAL_EVENTS_CACHE = 'right_youth_home_cal_events_v1';
     const HOME_CAL_EVENTS_TTL_MS = 10 * 60 * 1000;
@@ -7432,7 +7868,7 @@
     const DEFAULT_UI_TEXTS = Object.fromEntries(UI_TEXT_REGISTRY.map(x => [x.key, x.defaultVal]));
 
     const MANAGE_SUBTAB_REGISTRY = [
-      { id: 'content', labelKey: 'manageContent', defaultIcon: '🎨', defaultLabel: '화면·공지 관리', intro: '홈 상단 구글 캘린더 연동과 새가족 환영 카드, 캘린더 아래 통합 광고 목록을 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canManageNotices || p.canObserveManage) },
+      { id: 'content', labelKey: 'manageContent', defaultIcon: '🎨', defaultLabel: '화면·공지 관리', intro: '홈 상단 오늘의 예배, 구글 캘린더 연동, 새가족 환영 카드와 캘린더 아래 광고 목록을 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canManageNotices || p.canObserveManage) },
       { id: 'quicklinks', labelKey: 'manageQuickLinks', defaultIcon: '🔗', defaultLabel: '사이트 바로가기 관리', intro: '하단 바로가기 메뉴에 표시되는 인스타그램·유튜브·교회 홈페이지 등 외부 사이트 링크를 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canObserveManage) },
       { id: 'celllinks', labelKey: 'manageCellLinks', defaultIcon: '🧭', defaultLabel: '셀장 전용', intro: '관리자가 셀장에게 공유하는 전용 링크를 관리합니다. 링크를 공유하면 셀장 화면의 상단 QR 버튼 옆에 바로가기 버튼이 자동으로 표시됩니다.', permCheck: p => !!p.canManageMembers },
       { id: 'videos', labelKey: 'manageVideos', defaultIcon: '🎬', defaultLabel: '영상 관리', intro: '게시(추천)된 설교·CCM 유튜브 영상을 검토·승인하고, 공식 채널 화이트리스트와 세부 탭을 관리합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
@@ -7442,6 +7878,7 @@
       { id: 'qr', labelKey: 'manageQr', defaultIcon: '📲', defaultLabel: 'QR 관리', intro: '신규 회원가입용 초대 QR 코드의 자동 갱신 주기(하루/5분/10분)를 설정하고 긴급 재발급합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
       { id: 'members', labelKey: 'manageMembers', defaultIcon: '👥', defaultLabel: '회원 승인', intro: '신규 회원가입 신청 승인·보류, 이름 변경 신청 처리, 비밀번호 초기화 및 회원 상태를 관리합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
       { id: 'admins', labelKey: 'manageAdmins', defaultIcon: '👑', defaultLabel: '관리자', intro: '등록된 최고 관리자 현황과 신규 입장 승인·잠금, 이름 변경, 일반 회원 전환 및 권한 해제를 관리합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
+      { id: 'adminchat', labelKey: 'manageAdminChat', defaultIcon: '💬', defaultLabel: '관리자 채팅', intro: '최고 관리자끼리 실시간으로 소통하는 전용 채팅방입니다. 일반 회원과 참관자는 열람할 수 없습니다.', permCheck: p => !!p.canManageMembers },
       { id: 'inquiries', labelKey: 'manageInquiries', defaultIcon: '💬', defaultLabel: '문의 관리', intro: '이용자가 보낸 불편·개선·기능 요청 문의를 확인하고 답변을 작성해 실시간 알림으로 전달합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
       { id: 'roles', labelKey: 'manageRoles', defaultIcon: '🏷️', defaultLabel: '역할 설정', intro: '회원 이름 옆 직분 배지(색상·명칭)와 참관자(읽기 전용) 권한 및 역할별 회원 명단을 관리합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
       { id: 'admincode', labelKey: 'manageAdminCode', defaultIcon: '🔐', defaultLabel: '관리자 코드', intro: '최고 관리자 로그인에 사용하는 공용 관리자 코드를 안전하게 확인하고 변경합니다.', permCheck: p => !!p.canManageMembers },
@@ -7572,6 +8009,10 @@
       manageAdmins: {
         outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5L5.2 7.8l4.4 4.2L12 5.6l2.4 6.4 4.4-4.2 1.7 9.7z"/><line x1="4" y1="20.4" x2="20" y2="20.4"/></svg>',
         solid: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 17.6L5 7.4l4.5 4.3L12 5.2l2.5 6.5L19 7.4l1.8 10.2z"/><rect x="3.6" y="19.2" width="16.8" height="2" rx="1"/></svg>'
+      },
+      manageAdminChat: {
+        outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10.2c0 3.2-3 5.8-6.8 5.8-.9 0-1.8-.1-2.6-.4L3.5 17l1-3.1A5.4 5.4 0 0 1 3 10.2C3 7 6 4.5 9.7 4.5s6.8 2.5 6.8 5.7z"/><path d="M16.2 9.4c2.8.5 4.8 2.4 4.8 4.8 0 1.2-.5 2.3-1.3 3.2l.8 2.6-2.9-1.1c-.7.2-1.5.3-2.3.3-2.5 0-4.6-1.2-5.4-3"/></svg>',
+        solid: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 10.2c0 3.2-3 5.8-6.8 5.8-.9 0-1.8-.1-2.6-.4L3.5 17l1-3.1A5.4 5.4 0 0 1 3 10.2C3 7 6 4.5 9.7 4.5s6.8 2.5 6.8 5.7z"/><path d="M17.5 10.4c2.1.7 3.5 2.2 3.5 4.1 0 1.2-.5 2.2-1.3 3.1l.8 2.4-2.8-1c-.7.2-1.4.3-2.2.3-2.3 0-4.3-1.1-5.1-2.6 4-.3 7.1-2.9 7.1-6.3z" opacity="0.72"/></svg>'
       },
       manageInquiries: null,
       manageRoles: {
@@ -8358,10 +8799,11 @@
           inquiryNew: raw.inquiryNew !== undefined ? !!raw.inquiryNew : true,
           inquiryReply: raw.inquiryReply !== undefined ? !!raw.inquiryReply : true,
           newVideo: raw.newVideo !== undefined ? !!raw.newVideo : true,
-          videoPending: raw.videoPending !== undefined ? !!raw.videoPending : true
+          videoPending: raw.videoPending !== undefined ? !!raw.videoPending : true,
+          adminChat: raw.adminChat !== undefined ? !!raw.adminChat : true
         };
       } catch {
-        return { enabled: true, homeNews: true, memberPending: true, adminEntry: true, inquiryNew: true, inquiryReply: true, newVideo: true, videoPending: true };
+        return { enabled: true, homeNews: true, memberPending: true, adminEntry: true, inquiryNew: true, inquiryReply: true, newVideo: true, videoPending: true, adminChat: true };
       }
     }
 
@@ -8394,7 +8836,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=291" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=292" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -8418,8 +8860,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=291', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=291', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=292', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=292', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -8450,6 +8892,7 @@
       if (type === 'inquiry_reply' && !notifPrefs.inquiryReply) return;
       if (type === 'video_new' && !notifPrefs.newVideo) return;
       if (type === 'video_pending' && !notifPrefs.videoPending) return;
+      if (type === 'admin_chat' && !notifPrefs.adminChat) return;
 
       showInAppNotif(icon, title, body, onClick);
       sendDeviceNotification(title, body);
@@ -8473,11 +8916,13 @@
       const inqRepEl = document.getElementById('notifInquiryReplyToggle');
       const vidNewEl = document.getElementById('notifVideoNewToggle');
       const vidPendEl = document.getElementById('notifVideoPendingToggle');
+      const admChatEl = document.getElementById('notifAdminChatToggle');
       if (admEntEl) admEntEl.checked = notifPrefs.adminEntry;
       if (inqNewEl) inqNewEl.checked = notifPrefs.inquiryNew;
       if (inqRepEl) inqRepEl.checked = notifPrefs.inquiryReply;
       if (vidNewEl) vidNewEl.checked = notifPrefs.newVideo;
       if (vidPendEl) vidPendEl.checked = notifPrefs.videoPending;
+      if (admChatEl) admChatEl.checked = notifPrefs.adminChat;
 
       document.getElementById('notifHomeToggle').disabled = !notifPrefs.enabled;
       document.getElementById('notifMemberToggle').disabled = !notifPrefs.enabled;
@@ -8486,16 +8931,19 @@
       if (inqRepEl) inqRepEl.disabled = !notifPrefs.enabled;
       if (vidNewEl) vidNewEl.disabled = !notifPrefs.enabled;
       if (vidPendEl) vidPendEl.disabled = !notifPrefs.enabled;
+      if (admChatEl) admChatEl.disabled = !notifPrefs.enabled;
       document.getElementById('notifDetailGroup').style.opacity = notifPrefs.enabled ? '1' : '0.48';
       document.getElementById('notifMemberRow').classList.toggle('hidden', !canManageMembers);
       const admEntRow = document.getElementById('notifAdminEntryRow');
       const inqNewRow = document.getElementById('notifInquiryNewRow');
       const inqRepRow = document.getElementById('notifInquiryReplyRow');
       const vidPendRow = document.getElementById('notifVideoPendingRow');
+      const admChatRow = document.getElementById('notifAdminChatRow');
       if (admEntRow) admEntRow.classList.toggle('hidden', !canManageMembers);
       if (inqNewRow) inqNewRow.classList.toggle('hidden', !canManageMembers);
       if (inqRepRow) inqRepRow.classList.toggle('hidden', canManageMembers);
       if (vidPendRow) vidPendRow.classList.toggle('hidden', !canManageMembers);
+      if (admChatRow) admChatRow.classList.toggle('hidden', !canManageMembers);
 
       const perm = getNotifPermissionState();
       const box = document.getElementById('notifPermissionBox');
@@ -8712,6 +9160,43 @@
         updatedBy: String(d.updatedBy || '')
       };
     }
+
+    function normalizeTodayWorshipConfig(raw) {
+      const d = (raw && typeof raw === 'object') ? raw : {};
+      return {
+        enabled: d.enabled !== undefined ? !!d.enabled : true,
+        dateLabel: String(d.dateLabel || '').trim().slice(0, 30),
+        sermonTitle: String(d.sermonTitle || '').trim().slice(0, 80),
+        scripture: String(d.scripture || '').trim().slice(0, 200),
+        praiseList: String(d.praiseList || '').trim().slice(0, 800),
+        adText: String(d.adText || '').trim().slice(0, 800),
+        updatedAt: String(d.updatedAt || '').trim(),
+        updatedBy: String(d.updatedBy || '').trim()
+      };
+    }
+
+    function loadCachedTodayWorshipConfig() {
+      try {
+        const raw = localStorage.getItem(KEY_TODAY_WORSHIP_CACHE);
+        if (!raw) return structuredClone(DEFAULT_TODAY_WORSHIP_CONFIG);
+        return normalizeTodayWorshipConfig(JSON.parse(raw));
+      } catch {}
+      return structuredClone(DEFAULT_TODAY_WORSHIP_CONFIG);
+    }
+
+    function saveCachedTodayWorshipConfig(cfg) {
+      try {
+        localStorage.setItem(KEY_TODAY_WORSHIP_CACHE, JSON.stringify(normalizeTodayWorshipConfig(cfg)));
+      } catch {}
+    }
+
+    let todayWorshipConfig = loadCachedTodayWorshipConfig();
+    let todayWorshipSlideIdx = 0;
+    let todayWorshipTimerId = null;
+    let todayWorshipPausedByUser = false;
+    let todayWorshipInteracting = false;
+    let todayWorshipProgrammaticUntilTs = 0;
+    let todayWorshipSwipeResetTimer = null;
 
     function loadCachedHomeCalendarConfig() {
       try {
@@ -9217,6 +9702,19 @@
     let unsubCore = [];
     let unsubMembersAll = null;
     let unsubAdminSecret = null;
+    let unsubAdminChat = null;
+    let adminChatMessages = [];
+    let adminChatFirstSnap = true;
+    let knownAdminChatIds = new Set();
+    let adminChatPermError = false;
+    let adminChatDraftText = '';
+    let adminChatSending = false;
+    let adminChatLastSeenTs = (function() {
+      try {
+        const n = Number(localStorage.getItem(KEY_ADMIN_CHAT_SEEN_TS) || 0);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      } catch { return 0; }
+    })();
     let unsubSheetSecret = null;
     let unsubCellRoster = null;
     let adminCellRoster = structuredClone(DEFAULT_CELL_ROSTER);
@@ -9287,6 +9785,13 @@
       coreDataSubscribed = false;
       if (unsubMembersAll) { unsubMembersAll(); unsubMembersAll = null; }
       if (unsubAdminSecret) { unsubAdminSecret(); unsubAdminSecret = null; }
+      if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
+      adminChatMessages = [];
+      adminChatFirstSnap = true;
+      knownAdminChatIds = new Set();
+      adminChatPermError = false;
+      adminChatDraftText = '';
+      adminChatSending = false;
       if (unsubSheetSecret) { unsubSheetSecret(); unsubSheetSecret = null; }
       if (unsubCellRoster) { unsubCellRoster(); unsubCellRoster = null; }
       adminCellRoster = structuredClone(DEFAULT_CELL_ROSTER);
@@ -9367,6 +9872,7 @@
       if (typeof stopAutoSecRunner === 'function') stopAutoSecRunner(true);
       if (typeof stopAutoSheetRunner === 'function') stopAutoSheetRunner(true);
       if (typeof stopHomeTopBannerAutoSlide === 'function') stopHomeTopBannerAutoSlide();
+      if (typeof stopTodayWorshipAutoSlide === 'function') stopTodayWorshipAutoSlide();
       if (unsubCellLeaderLinks) { try { unsubCellLeaderLinks(); } catch {} unsubCellLeaderLinks = null; }
       cellLeaderLinksSubMode = '';
       cellLeaderLinks = [];
@@ -9681,6 +10187,8 @@
         if (!valid.includes(id)) {
           if (id === 'celllinks' && valid.includes('quicklinks')) {
             valid.splice(valid.indexOf('quicklinks') + 1, 0, 'celllinks');
+          } else if (id === 'adminchat' && valid.includes('admins')) {
+            valid.splice(valid.indexOf('admins') + 1, 0, 'adminchat');
           } else if (id === 'attendance' && valid.includes('worship')) {
             valid.splice(valid.indexOf('worship') + 1, 0, 'attendance');
           } else if (id === 'sheet' && valid.includes('attendance')) {
@@ -10322,6 +10830,9 @@
         return (adminRegistry && Array.isArray(adminRegistry.items) ? adminRegistry.items : [])
           .filter(a => a.status === 'pending').length;
       }
+      if (subId === 'adminchat') {
+        return getUnreadAdminChatCount();
+      }
       if (subId === 'inquiries') {
         return (inquiries || []).filter(q => q.status === 'new').length;
       }
@@ -10350,6 +10861,7 @@
     function getManageTotalBadgeCount() {
       return getManageSubTabBadgeCount('members')
         + getManageSubTabBadgeCount('admins')
+        + getManageSubTabBadgeCount('adminchat')
         + getManageSubTabBadgeCount('inquiries')
         + getManageSubTabBadgeCount('videos')
         + getManageSubTabBadgeCount('sheet')
@@ -11384,6 +11896,85 @@
         }
       }
 
+
+      if (needsAllMembers && !unsubAdminChat) {
+        adminChatFirstSnap = true;
+        knownAdminChatIds = new Set();
+        adminChatPermError = false;
+        unsubAdminChat = db.collection('adminChats')
+          .orderBy('createdTs', 'desc')
+          .limit(80)
+          .onSnapshot(snap => {
+            adminChatPermError = false;
+            const isFromCache = !!(snap.metadata && snap.metadata.fromCache);
+            const next = snap.docs
+              .map(d => ({ ...d.data(), id: String(d.id) }))
+              .sort((a, b) => Number(a.createdTs || 0) - Number(b.createdTs || 0));
+
+            if (!adminChatLastSeenTs) {
+              markAdminChatAsSeen();
+            }
+
+            if (adminChatFirstSnap || isFromCache) {
+              next.forEach(m => knownAdminChatIds.add(m.id));
+              if (!isFromCache) adminChatFirstSnap = false;
+            } else {
+              const myName = String(currentAdminName || '').trim();
+              const addedOthers = [];
+              next.forEach(m => {
+                if (!knownAdminChatIds.has(m.id)) {
+                  knownAdminChatIds.add(m.id);
+                  const isMine = myName && String(m.senderName || '').trim() === myName;
+                  if (!isMine) addedOthers.push(m);
+                }
+              });
+              const viewingChat = currentMainTab === 'manage' && currentManageSubTab === 'adminchat';
+              if (viewingChat) {
+                markAdminChatAsSeen();
+              } else if (addedOthers.length > 0) {
+                const latest = addedOthers[addedOthers.length - 1];
+                dispatchAppNotification({
+                  type: 'admin_chat',
+                  icon: '💬',
+                  title: `관리자 채팅 · ${formatCellLinkAdminDisplay(latest.senderName)}`,
+                  body: String(latest.text || '').slice(0, 80),
+                  onClick: () => {
+                    currentMainTab = 'manage';
+                    currentManageSubTab = 'adminchat';
+                    markAdminChatAsSeen();
+                    applyScreen();
+                  }
+                });
+              }
+            }
+
+            adminChatMessages = next;
+            if (currentMainTab === 'manage' && currentManageSubTab === 'adminchat') {
+              const curU = getCurrentUser();
+              if (curU) {
+                markAdminChatAsSeen();
+                refreshAdminChatFeedOnly(curU);
+              }
+            }
+            refreshManageBadgesLight();
+          }, err => {
+            if (err && err.code === 'permission-denied') {
+              adminChatPermError = true;
+              if (currentMainTab === 'manage' && currentManageSubTab === 'adminchat') {
+                const curU = getCurrentUser();
+                if (curU) renderManageAdminChat(document.getElementById('manageContent'), curU);
+              }
+            }
+          });
+      } else if (!needsAllMembers && unsubAdminChat) {
+        unsubAdminChat();
+        unsubAdminChat = null;
+        adminChatMessages = [];
+        adminChatFirstSnap = true;
+        knownAdminChatIds = new Set();
+        adminChatPermError = false;
+      }
+
       if (needsAllMembers && !unsubAdminSecret) {
         unsubAdminSecret = db.collection('config').doc('adminSecret').onSnapshot(doc => {
           if (doc.exists) {
@@ -12241,6 +12832,13 @@
             celebrationMsgs = structuredClone(DEFAULT_CELEBRATION_MSGS);
             saveCachedCelebrationMsgs(celebrationMsgs);
           }
+          if (d.todayWorship && typeof d.todayWorship === 'object') {
+            todayWorshipConfig = normalizeTodayWorshipConfig(d.todayWorship);
+            saveCachedTodayWorshipConfig(todayWorshipConfig);
+          } else if (!(doc.metadata && doc.metadata.fromCache)) {
+            todayWorshipConfig = structuredClone(DEFAULT_TODAY_WORSHIP_CONFIG);
+            saveCachedTodayWorshipConfig(todayWorshipConfig);
+          }
           if (d.homeCalendar && typeof d.homeCalendar === 'object') {
             homeCalendarConfig = normalizeHomeCalendarConfig(d.homeCalendar);
             saveCachedHomeCalendarConfig(homeCalendarConfig);
@@ -12546,6 +13144,11 @@
           coreDataSubscribed = false;
           if (unsubMembersAll) { unsubMembersAll(); unsubMembersAll = null; }
           if (unsubAdminSecret) { unsubAdminSecret(); unsubAdminSecret = null; }
+          if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
+          adminChatMessages = [];
+          adminChatFirstSnap = true;
+          knownAdminChatIds = new Set();
+          adminChatPermError = false;
           if (unsubSheetSecret) { unsubSheetSecret(); unsubSheetSecret = null; }
           if (unsubCellRoster) { unsubCellRoster(); unsubCellRoster = null; }
           adminCellRoster = structuredClone(DEFAULT_CELL_ROSTER);
@@ -14083,8 +14686,9 @@
       if (currentMainTab === 'manage' && tab !== 'manage') {
         draftTabInitialized = false;
       }
-      if (tab !== 'home' && typeof stopHomeTopBannerAutoSlide === 'function') {
-        stopHomeTopBannerAutoSlide();
+      if (tab !== 'home') {
+        if (typeof stopHomeTopBannerAutoSlide === 'function') stopHomeTopBannerAutoSlide();
+        if (typeof stopTodayWorshipAutoSlide === 'function') stopTodayWorshipAutoSlide();
       }
       currentMainTab = tab;
       applyScreen();
@@ -14830,6 +15434,7 @@
         }
       } else {
         if (typeof stopHomeTopBannerAutoSlide === 'function') stopHomeTopBannerAutoSlide();
+        if (typeof stopTodayWorshipAutoSlide === 'function') stopTodayWorshipAutoSlide();
         if (typeof stopAutoOptRunner === 'function') stopAutoOptRunner();
       }
     });
@@ -15343,6 +15948,420 @@
 
       startHomeTopBannerAutoSlide();
     }
+
+    // ==================== v10.192 홈 달력 위 오늘의 예배 자동 슬라이드 엔진 ====================
+    function stopTodayWorshipAutoSlide() {
+      if (todayWorshipTimerId) {
+        clearInterval(todayWorshipTimerId);
+        todayWorshipTimerId = null;
+      }
+      if (todayWorshipSwipeResetTimer) {
+        clearTimeout(todayWorshipSwipeResetTimer);
+        todayWorshipSwipeResetTimer = null;
+      }
+    }
+
+    function updateTodayWorshipPauseBtn() {
+      const btn = document.getElementById('todayWorshipPauseBtn');
+      if (!btn) return;
+      btn.classList.toggle('paused', todayWorshipPausedByUser);
+      btn.textContent = todayWorshipPausedByUser ? '▶' : '❚❚';
+      btn.setAttribute('aria-label', todayWorshipPausedByUser ? '자동 넘김 다시 시작' : '자동 넘김 일시정지');
+      btn.title = todayWorshipPausedByUser ? '자동 넘김 다시 시작' : '자동 넘김 일시정지';
+    }
+
+    function updateTodayWorshipIndicators(idx, total) {
+      const tabsWrap = document.getElementById('todayWorshipTabs');
+      if (tabsWrap) {
+        tabsWrap.querySelectorAll('.today-worship-tab').forEach((tabBtn, i) => {
+          tabBtn.classList.toggle('active', i === idx);
+        });
+      }
+      const dotsWrap = document.getElementById('todayWorshipDots');
+      if (dotsWrap) {
+        dotsWrap.querySelectorAll('.top-banner-dot').forEach((dot, i) => {
+          dot.classList.toggle('active', i === idx);
+        });
+      }
+      const countEl = document.getElementById('todayWorshipCount');
+      if (countEl) countEl.textContent = `${idx + 1} / ${total}`;
+    }
+
+    function startTodayWorshipAutoSlide() {
+      stopTodayWorshipAutoSlide();
+      const sec = normalizeBannerAutoSlideSec(bannerAutoSlideSec);
+      if (sec <= 0 || todayWorshipPausedByUser || todayWorshipInteracting) return;
+      if (currentMainTab !== 'home' || document.visibilityState !== 'visible') return;
+      const track = document.getElementById('todayWorshipTrack');
+      if (!track || track.children.length <= 1) return;
+
+      todayWorshipTimerId = setInterval(() => {
+        if (currentMainTab !== 'home' || document.visibilityState !== 'visible') {
+          stopTodayWorshipAutoSlide();
+          return;
+        }
+        if (todayWorshipPausedByUser || todayWorshipInteracting) return;
+        if (document.querySelector('.modal-backdrop.open')) return;
+        const liveTrack = document.getElementById('todayWorshipTrack');
+        if (!liveTrack || liveTrack.children.length <= 1) {
+          stopTodayWorshipAutoSlide();
+          return;
+        }
+        const total = liveTrack.children.length;
+        const next = (todayWorshipSlideIdx + 1) % total;
+        goToTodayWorshipSlide(next, true);
+      }, sec * 1000);
+    }
+
+    window.toggleTodayWorshipAutoPause = () => {
+      todayWorshipPausedByUser = !todayWorshipPausedByUser;
+      updateTodayWorshipPauseBtn();
+      if (todayWorshipPausedByUser) {
+        stopTodayWorshipAutoSlide();
+      } else {
+        startTodayWorshipAutoSlide();
+      }
+    };
+
+    window.goToTodayWorshipSlide = (idx, fromAuto = false) => {
+      const track = document.getElementById('todayWorshipTrack');
+      if (!track) return;
+      const total = track.children.length;
+      if (total <= 1) return;
+      const clamped = Math.max(0, Math.min(total - 1, Number(idx || 0)));
+      todayWorshipSlideIdx = clamped;
+      todayWorshipProgrammaticUntilTs = Date.now() + 620;
+      track.scrollTo({ left: clamped * track.clientWidth, behavior: 'smooth' });
+      updateTodayWorshipIndicators(clamped, total);
+      if (!fromAuto) {
+        startTodayWorshipAutoSlide();
+      }
+    };
+
+    window.stepTodayWorshipSlide = (delta) => {
+      const track = document.getElementById('todayWorshipTrack');
+      if (!track) return;
+      const total = track.children.length;
+      if (total <= 1) return;
+      const next = (todayWorshipSlideIdx + Number(delta || 0) + total) % total;
+      goToTodayWorshipSlide(next, false);
+    };
+
+    function bindTodayWorshipCarousel() {
+      stopTodayWorshipAutoSlide();
+      todayWorshipInteracting = false;
+      const track = document.getElementById('todayWorshipTrack');
+      if (!track) return;
+      const total = track.children.length;
+      if (total <= 1) return;
+      if (todayWorshipSlideIdx >= total || todayWorshipSlideIdx < 0) todayWorshipSlideIdx = 0;
+
+      if (todayWorshipSlideIdx > 0) {
+        todayWorshipProgrammaticUntilTs = Date.now() + 180;
+        track.style.scrollBehavior = 'auto';
+        track.scrollLeft = todayWorshipSlideIdx * track.clientWidth;
+        requestAnimationFrame(() => { track.style.scrollBehavior = ''; });
+      }
+      updateTodayWorshipIndicators(todayWorshipSlideIdx, total);
+      updateTodayWorshipPauseBtn();
+
+      const pauseForInteraction = () => {
+        todayWorshipInteracting = true;
+        stopTodayWorshipAutoSlide();
+      };
+      const resumeAfterInteraction = () => {
+        todayWorshipInteracting = false;
+        startTodayWorshipAutoSlide();
+      };
+
+      track.addEventListener('touchstart', pauseForInteraction, { passive: true });
+      track.addEventListener('touchend', resumeAfterInteraction, { passive: true });
+      track.addEventListener('touchcancel', resumeAfterInteraction, { passive: true });
+      track.addEventListener('mouseenter', pauseForInteraction, { passive: true });
+      track.addEventListener('mouseleave', resumeAfterInteraction, { passive: true });
+
+      let rafPending = false;
+      track.addEventListener('scroll', () => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          if (Date.now() < todayWorshipProgrammaticUntilTs) return;
+          const w = track.clientWidth;
+          if (!w) return;
+          const nextIdx = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / w)));
+          if (nextIdx !== todayWorshipSlideIdx) {
+            todayWorshipSlideIdx = nextIdx;
+            updateTodayWorshipIndicators(nextIdx, total);
+          }
+          if (!todayWorshipInteracting && !todayWorshipPausedByUser) {
+            if (todayWorshipSwipeResetTimer) clearTimeout(todayWorshipSwipeResetTimer);
+            todayWorshipSwipeResetTimer = setTimeout(() => {
+              todayWorshipSwipeResetTimer = null;
+              startTodayWorshipAutoSlide();
+            }, 220);
+          }
+        });
+      }, { passive: true });
+
+      startTodayWorshipAutoSlide();
+    }
+
+    function getLatestCcmContiLines() {
+      const approvedCcm = (videoItems || []).filter(v => v && v.status === 'approved' && isCcmVideo(v));
+      if (approvedCcm.length === 0) return { label: '', songs: [] };
+      const sorted = [...approvedCcm].sort((a, b) => compareCcmContiSongs(a, b, false));
+      const firstInfo = getVideoContiInfo(sorted[0]);
+      const sameKey = sorted.filter(v => getVideoContiInfo(v).key === firstInfo.key)
+        .sort((a, b) => compareCcmContiSongs(a, b, true));
+      return {
+        label: firstInfo.label || '',
+        songs: sameKey.map(v => String(v.title || '').trim()).filter(Boolean)
+      };
+    }
+
+    function buildTodayWorshipSectionHtml(user, visibleNotices = []) {
+      const cfg = normalizeTodayWorshipConfig(todayWorshipConfig);
+      if (!cfg.enabled) return '';
+      const isAdmin = !!(user && user.isSuperAdmin);
+      const sec = normalizeBannerAutoSlideSec(bannerAutoSlideSec);
+
+      // 1) 설교제목 슬라이드
+      const sermonHtml = `
+        <div class="today-worship-slide">
+          <div class="today-worship-slide-kicker">${renderUiIconHtml('sermon', { forceOutline: true })}<span>설교제목</span></div>
+          ${cfg.sermonTitle
+            ? `<div class="today-worship-sermon-title">${escapeHtml(cfg.sermonTitle)}</div>`
+            : `<div class="today-worship-empty">${isAdmin ? '설교제목이 아직 입력되지 않았습니다. 오른쪽 위 [편집]을 눌러 입력해 주세요.' : '오늘의 설교제목이 곧 안내될 예정입니다.'}</div>`}
+        </div>
+      `;
+
+      // 2) 본문 슬라이드
+      const scriptureHtml = `
+        <div class="today-worship-slide">
+          <div class="today-worship-slide-kicker">${renderUiIconHtml('guide', { forceOutline: true })}<span>오늘의 본문</span></div>
+          ${cfg.scripture
+            ? `<div class="today-worship-scripture-box">${escapeHtml(cfg.scripture)}</div>`
+            : `<div class="today-worship-empty">${isAdmin ? '본문 말씀이 아직 입력되지 않았습니다.' : '오늘의 성경 본문이 곧 안내될 예정입니다.'}</div>`}
+        </div>
+      `;
+
+      // 3) 찬양리스트 슬라이드 (직접 입력 우선, 비어있으면 최신 찬양 콘티 자동 연동)
+      const manualPraiseLines = cfg.praiseList
+        ? cfg.praiseList.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
+        : [];
+      const autoCcm = manualPraiseLines.length === 0 ? getLatestCcmContiLines() : { label: '', songs: [] };
+      const praiseLines = manualPraiseLines.length > 0 ? manualPraiseLines : autoCcm.songs;
+      const praiseIsAuto = manualPraiseLines.length === 0 && autoCcm.songs.length > 0;
+      const praiseHtml = `
+        <div class="today-worship-slide">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+            <div class="today-worship-slide-kicker" style="margin-bottom:0;">
+              ${renderUiIconHtml('ccm', { forceOutline: true })}
+              <span>찬양리스트</span>
+              ${praiseIsAuto ? `<span class="tag" style="font-size:10px; padding:1.5px 6px; background:#F3E8FF; color:#6B21A8;">${escapeHtml(autoCcm.label || '최신 콘티')} 자동연동</span>` : ''}
+            </div>
+            <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="switchMainTab('ccm')">찬양 듣기 →</button>
+          </div>
+          ${praiseLines.length > 0
+            ? `<ol class="today-worship-list">
+                ${praiseLines.slice(0, 8).map((line, i) => `
+                  <li class="today-worship-list-item">
+                    <span class="today-worship-num">${i + 1}</span>
+                    <span>${escapeHtml(line.replace(/^\d+[.)\s]+/, '').trim() || line)}</span>
+                  </li>
+                `).join('')}
+              </ol>`
+            : `<div class="today-worship-empty">${isAdmin ? '찬양리스트를 입력하거나 [찬양 콘티 불러오기]를 눌러 주세요.' : '등록된 찬양리스트가 없습니다.'}</div>`}
+        </div>
+      `;
+
+      // 4) 광고 슬라이드 (직접 입력 우선, 비어있으면 홈 광고 최신 3건 자동 연동)
+      const manualAdLines = cfg.adText
+        ? cfg.adText.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
+        : [];
+      const autoAds = manualAdLines.length === 0 ? (visibleNotices || []).slice(0, 3) : [];
+      const adHtml = `
+        <div class="today-worship-slide">
+          <div class="today-worship-slide-kicker">
+            ${renderUiIconHtml('notice', { forceOutline: true })}
+            <span>광고</span>
+            ${manualAdLines.length === 0 && autoAds.length > 0 ? '<span class="tag warm" style="font-size:10px; padding:1.5px 6px;">홈 광고 자동연동</span>' : ''}
+          </div>
+          ${manualAdLines.length > 0
+            ? `<ol class="today-worship-list">
+                ${manualAdLines.slice(0, 6).map((line, i) => `
+                  <li class="today-worship-list-item">
+                    <span class="today-worship-num" style="background:#FEF3C7; color:#B45309;">${i + 1}</span>
+                    <span>${escapeHtml(line.replace(/^\d+[.)\s]+/, '').trim() || line)}</span>
+                  </li>
+                `).join('')}
+              </ol>`
+            : (autoAds.length > 0
+                ? `<div style="display:flex; flex-direction:column; gap:5px;">
+                    ${autoAds.map(n => `
+                      <button class="today-worship-ad-item" type="button" onclick="openDetail('${escapeJsAttr(n.id)}')">
+                        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(n.title)}</span>
+                        <span style="font-size:11px; opacity:0.7; flex-shrink:0;">보기 ›</span>
+                      </button>
+                    `).join('')}
+                  </div>`
+                : `<div class="today-worship-empty">${isAdmin ? '광고를 입력하거나 아래 홈 광고를 등록하면 자동 표시됩니다.' : '등록된 예배 광고가 없습니다.'}</div>`)}
+        </div>
+      `;
+
+      const labels = ['설교제목', '본문', '찬양리스트', '광고'];
+      const total = 4;
+      if (todayWorshipSlideIdx >= total || todayWorshipSlideIdx < 0) todayWorshipSlideIdx = 0;
+      const dotsHtml = labels.map((lbl, idx) => `
+        <button class="top-banner-dot ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" aria-label="${lbl} (${idx + 1}/${total})" onclick="goToTodayWorshipSlide(${idx})"></button>
+      `).join('');
+      const pauseBtnHtml = sec > 0
+        ? `<button id="todayWorshipPauseBtn" class="top-banner-pause-btn ${todayWorshipPausedByUser ? 'paused' : ''}" type="button" aria-label="${todayWorshipPausedByUser ? '자동 넘김 다시 시작' : '자동 넘김 일시정지'}" title="${todayWorshipPausedByUser ? '자동 넘김 다시 시작' : '자동 넘김 일시정지'}" onclick="toggleTodayWorshipAutoPause()">${todayWorshipPausedByUser ? '▶' : '❚❚'}</button>`
+        : '';
+
+      return `
+        <div class="home-block">
+          <div class="today-worship-card">
+            <div class="today-worship-head">
+              <span class="today-worship-title-wrap">
+                ${renderUiIconHtml('manageWorship', { forceOutline: true })}
+                <span>오늘의 예배</span>
+                ${cfg.dateLabel ? `<span class="today-worship-date-pill">${escapeHtml(cfg.dateLabel)}</span>` : ''}
+              </span>
+              <div class="home-cal-actions">
+                ${sec > 0 ? `<span style="font-size:10.5px; color:rgba(255,255,255,0.78); font-weight:700;">${sec}초 자동</span>` : ''}
+                ${isAdmin ? `<button class="home-cal-action-btn" type="button" onclick="openTodayWorshipModal()">편집</button>` : ''}
+              </div>
+            </div>
+            <div id="todayWorshipTabs" class="today-worship-tabs">
+              ${labels.map((lbl, idx) => `
+                <button class="today-worship-tab ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" onclick="goToTodayWorshipSlide(${idx})">${lbl}</button>
+              `).join('')}
+            </div>
+            <div id="todayWorshipTrack" class="today-worship-track">
+              ${sermonHtml}${scriptureHtml}${praiseHtml}${adHtml}
+            </div>
+            <div class="today-worship-foot">
+              <button class="top-banner-arrow" type="button" aria-label="이전 항목" onclick="stepTodayWorshipSlide(-1)">‹</button>
+              <div id="todayWorshipDots" class="top-banner-dots">${dotsHtml}</div>
+              <span id="todayWorshipCount" class="top-banner-count">${todayWorshipSlideIdx + 1} / ${total}</span>
+              ${pauseBtnHtml}
+              <button class="top-banner-arrow" type="button" aria-label="다음 항목" onclick="stepTodayWorshipSlide(1)">›</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openTodayWorshipModal = () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return showToast('최고 관리자만 오늘의 예배를 편집할 수 있습니다.');
+      const cfg = normalizeTodayWorshipConfig(todayWorshipConfig);
+      document.getElementById('twEnabledInput').checked = !!cfg.enabled;
+      document.getElementById('twDateLabelInput').value = cfg.dateLabel || '';
+      document.getElementById('twSermonTitleInput').value = cfg.sermonTitle || '';
+      document.getElementById('twScriptureInput').value = cfg.scripture || '';
+      document.getElementById('twPraiseListInput').value = cfg.praiseList || '';
+      document.getElementById('twAdTextInput').value = cfg.adText || '';
+      document.getElementById('todayWorshipModal').classList.add('open');
+    };
+
+    window.fillTodayWorshipPraiseFromCcm = () => {
+      const autoCcm = getLatestCcmContiLines();
+      if (autoCcm.songs.length === 0) {
+        return showToast('등록된 찬양 콘티 영상이 없습니다. 먼저 CCM 탭에 찬양을 등록해 주세요.');
+      }
+      const ta = document.getElementById('twPraiseListInput');
+      if (ta) {
+        ta.value = autoCcm.songs.join('\n');
+        showToast(`[${autoCcm.label || '최신 콘티'}] 찬양 ${autoCcm.songs.length}곡을 불러왔습니다!`, 'ok');
+      }
+    };
+
+    window.fillTodayWorshipAdsFromNotices = () => {
+      const live = (notices || []).filter(n => getPublishState(n) === 'live').slice(0, 5);
+      if (live.length === 0) {
+        return showToast('현재 게시 중인 홈 광고가 없습니다.');
+      }
+      const ta = document.getElementById('twAdTextInput');
+      if (ta) {
+        ta.value = live.map(n => String(n.title || '').trim()).filter(Boolean).join('\n');
+        showToast(`게시 중인 홈 광고 ${live.length}건을 불러왔습니다!`, 'ok');
+      }
+    };
+
+    window.toggleTodayWorshipEnabled = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const cur = normalizeTodayWorshipConfig(todayWorshipConfig);
+      const next = {
+        ...cur,
+        enabled: !cur.enabled,
+        updatedAt: formatKstDateTime(),
+        updatedBy: String(user.name || currentAdminName || '관리자')
+      };
+      try {
+        await db.collection('config').doc('layout').set({ todayWorship: next }, { merge: true });
+        todayWorshipConfig = next;
+        saveCachedTodayWorshipConfig(next);
+        recordAuditLog({
+          actorType: 'admin',
+          category: '공지·배너',
+          action: next.enabled ? '오늘의 예배 표시 켜기' : '오늘의 예배 표시 끄기',
+          target: '오늘의 예배'
+        });
+        applyScreen();
+        showToast(next.enabled ? '홈 달력 위에 오늘의 예배가 표시됩니다.' : '오늘의 예배 칸을 숨겼습니다.', 'ok');
+      } catch (err) {
+        handleDbError(err, '오늘의 예배 표시 설정');
+      }
+    };
+
+    window.handleSaveTodayWorshipConfig = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const enabled = !!document.getElementById('twEnabledInput').checked;
+      const dateLabel = String(document.getElementById('twDateLabelInput').value || '').trim().slice(0, 30);
+      const sermonTitle = String(document.getElementById('twSermonTitleInput').value || '').trim().slice(0, 80);
+      const scripture = String(document.getElementById('twScriptureInput').value || '').trim().slice(0, 200);
+      const praiseList = String(document.getElementById('twPraiseListInput').value || '').trim().slice(0, 800);
+      const adText = String(document.getElementById('twAdTextInput').value || '').trim().slice(0, 800);
+
+      if (!enforceInputSecurity(`${dateLabel}\n${sermonTitle}\n${scripture}\n${praiseList}\n${adText}`, '오늘의 예배', true)) return;
+
+      const btn = document.getElementById('saveTodayWorshipBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const nextCfg = normalizeTodayWorshipConfig({
+          enabled,
+          dateLabel,
+          sermonTitle,
+          scripture,
+          praiseList,
+          adText,
+          updatedAt: formatKstDateTime(),
+          updatedBy: String(user.name || currentAdminName || '관리자')
+        });
+        await db.collection('config').doc('layout').set({ todayWorship: nextCfg }, { merge: true });
+        todayWorshipConfig = nextCfg;
+        saveCachedTodayWorshipConfig(nextCfg);
+        recordAuditLog({
+          actorType: 'admin',
+          category: '공지·배너',
+          action: '오늘의 예배 수정',
+          target: sermonTitle || dateLabel || '오늘의 예배',
+          detail: `표시: ${enabled ? 'ON' : 'OFF'}`
+        });
+        document.getElementById('todayWorshipModal').classList.remove('open');
+        applyScreen();
+        showToast('오늘의 예배 내용이 저장되었습니다!', 'ok');
+      } catch (err) {
+        handleDbError(err, '오늘의 예배 저장');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
 
     // ==================== 홈 상단 구글 캘린더 연동 엔진 (v10.184 · 월간 달력 1줄 미리보기 + 날짜 클릭 상세) ====================
     function isValidGoogleCalendarId(id) {
@@ -16360,6 +17379,7 @@
       const perms = user.role.perms;
       const container = document.getElementById('viewHome');
       stopHomeTopBannerAutoSlide();
+      stopTodayWorshipAutoSlide();
 
       function canSeeItemOnHome(item) {
         if (!canUserSeeTarget(user, item)) return false;
@@ -16369,13 +17389,15 @@
         return true;
       }
 
+      const visibleNotices = notices.filter(canSeeItemOnHome);
       const attendanceHtml = buildAttendanceHomeCardHtml(user);
       const newcomerInner = buildNewcomerAutoBannerCardInner(user);
       const newcomerHtml = newcomerInner ? `<div class="home-block">${newcomerInner}</div>` : '';
+      const todayWorshipHtml = buildTodayWorshipSectionHtml(user, visibleNotices);
       const homeCalendarHtml = buildHomeCalendarSectionHtml(user);
 
       if (homeContentPermError && !homeBlocksLoaded) {
-        container.innerHTML = attendanceHtml + newcomerHtml + homeCalendarHtml + `
+        container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml + `
           <div class="home-block">
             <div class="home-section-panel" style="border-color:#FCA5A5;">
               <div class="home-section-panel-head" style="background:#FEF2F2; border-bottom-color:#FECACA;">
@@ -16392,11 +17414,12 @@
             </div>
           </div>
         `;
+        bindTodayWorshipCarousel();
         return;
       }
 
       if (!homeNoticesLoaded) {
-        container.innerHTML = attendanceHtml + newcomerHtml + homeCalendarHtml + `
+        container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml + `
           <div class="home-block">
             <div class="home-section-panel">
               <div class="home-section-panel-head">
@@ -16409,10 +17432,10 @@
             </div>
           </div>
         `;
+        bindTodayWorshipCarousel();
         return;
       }
 
-      const visibleNotices = notices.filter(canSeeItemOnHome);
       const totalUnreadNotices = visibleNotices.filter(n => isNoticeUnread(n, user)).length;
 
       const noticeListHtml = `
@@ -16448,7 +17471,8 @@
         </div>
       `;
 
-      container.innerHTML = attendanceHtml + newcomerHtml + homeCalendarHtml + noticeListHtml;
+      container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml + noticeListHtml;
+      bindTodayWorshipCarousel();
       if (totalUnreadNotices > 0 || (blocks || []).some(b => isBlockUnread(b, user))) {
         scheduleAutoMarkSeenForArea('home');
       }
@@ -16764,6 +17788,7 @@
       else if (currentManageSubTab === 'qr') renderManageQr(content, user);
       else if (currentManageSubTab === 'members') renderManageMembers(content);
       else if (currentManageSubTab === 'admins') renderManageAdmins(content);
+      else if (currentManageSubTab === 'adminchat') renderManageAdminChat(content, user);
       else if (currentManageSubTab === 'inquiries') renderManageInquiries(content, user);
       else if (currentManageSubTab === 'roles') renderManageRoles(content, user);
       else if (currentManageSubTab === 'admincode') renderManageAdminCode(content, user);
@@ -16793,6 +17818,7 @@
         attRosterSelectedSessionId = '';
         attRosterQuickJumpQuery = '';
       }
+      if (sub === 'adminchat') markAdminChatAsSeen();
       currentManageSubTab = sub;
       applyScreen();
     };
@@ -16817,7 +17843,8 @@
           afterVal: nextSec > 0 ? `${nextSec}초` : '꺼짐'
         });
         applyScreen();
-        showToast(nextSec > 0 ? `⏱️ 상단 배너가 ${nextSec}초마다 자동으로 넘어가도록 저장했습니다!` : '상단 배너 자동 전환을 껐습니다.');
+        if (nextSec > 0) todayWorshipPausedByUser = false;
+        showToast(nextSec > 0 ? `오늘의 예배가 ${nextSec}초마다 자동으로 넘어가도록 저장했습니다!` : '오늘의 예배 자동 넘김을 껐습니다.', 'ok');
       } catch (err) {
         bannerAutoSlideSec = prevSec;
         saveCachedBannerAutoSlideSec(prevSec);
@@ -16924,6 +17951,42 @@
           </div>
         </div>
 
+        ${canLayout ? (() => {
+          const twCfg = normalizeTodayWorshipConfig(todayWorshipConfig);
+          const curSec = normalizeBannerAutoSlideSec(bannerAutoSlideSec);
+          const pCnt = twCfg.praiseList ? twCfg.praiseList.split(/\r?\n/).filter(x => x.trim()).length : 0;
+          const aCnt = twCfg.adText ? twCfg.adText.split(/\r?\n/).filter(x => x.trim()).length : 0;
+          return `
+          <div class="card" style="border-color:#C7D2FE; background:#F8FAFF; margin-bottom:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+              <div style="font-size:14px; font-weight:800; color:#1E1B4B; display:inline-flex; align-items:center; gap:6px;">
+                ${renderUiIconHtml('manageWorship', { forceOutline: true })}
+                <span>오늘의 예배 (홈 달력 위 자동 전환)</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span class="tag ${twCfg.enabled ? 'green' : 'slate'}">${twCfg.enabled ? '홈 표시중' : '숨김'}</span>
+                <button class="btn-sm" type="button" onclick="toggleTodayWorshipEnabled()">${twCfg.enabled ? '숨기기' : '표시 켜기'}</button>
+                <button class="btn-sm primary" type="button" onclick="openTodayWorshipModal()">내용 편집</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:#334155; line-height:1.58; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:11px; padding:9px 11px; margin-bottom:9px;">
+              <div><b>설교제목:</b> ${twCfg.sermonTitle ? escapeHtml(twCfg.sermonTitle) : '<span style="color:#94A3B8;">미입력</span>'}</div>
+              <div><b>본문:</b> ${twCfg.scripture ? escapeHtml(twCfg.scripture.split(/\r?\n/)[0]) : '<span style="color:#94A3B8;">미입력</span>'}</div>
+              <div><b>찬양리스트:</b> ${pCnt > 0 ? `${pCnt}곡 직접 입력` : '<span style="color:#6B21A8;">최신 찬양 콘티 자동 연동</span>'}</div>
+              <div><b>광고:</b> ${aCnt > 0 ? `${aCnt}건 직접 입력` : '<span style="color:#B45309;">홈 광고 최신 3건 자동 연동</span>'}</div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:11.5px; font-weight:800; color:#475569;">자동 넘김 간격</span>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                ${ALLOWED_BANNER_AUTO_SLIDE_SECS.map(s => `
+                  <button class="filter-chip ${curSec === s ? 'active' : ''}" type="button" style="padding:4px 9px; font-size:11.5px;" onclick="handleSetBannerAutoSlideSec(${s})">${s === 0 ? '끄기' : `${s}초`}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+          `;
+        })() : ''}
+
         ${canLayout ? `
           <div class="card" style="border-color:#CBD5E1; margin-bottom:12px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
@@ -17016,6 +18079,208 @@
         ` : ''}
       `;
     }
+
+    // ==================== v10.192 최고 관리자 전용 실시간 채팅방 ====================
+    function markAdminChatAsSeen() {
+      const latestTs = adminChatMessages.reduce((mx, m) => Math.max(mx, Number(m.createdTs || 0)), 0);
+      const nextTs = Math.max(Date.now(), latestTs);
+      adminChatLastSeenTs = nextTs;
+      try { localStorage.setItem(KEY_ADMIN_CHAT_SEEN_TS, String(nextTs)); } catch {}
+    }
+
+    function getUnreadAdminChatCount() {
+      const u = getCurrentUser();
+      if (!u || !u.isSuperAdmin) return 0;
+      if (currentMainTab === 'manage' && currentManageSubTab === 'adminchat') return 0;
+      const myName = String(currentAdminName || u.name || '').trim();
+      return (adminChatMessages || []).filter(m => {
+        const ts = Number(m.createdTs || 0);
+        if (ts <= adminChatLastSeenTs) return false;
+        if (myName && String(m.senderName || '').trim() === myName) return false;
+        return true;
+      }).length;
+    }
+
+    function buildAdminChatMessagesHtml(user) {
+      if (adminChatPermError) {
+        return `
+          <div class="info-box warn" style="margin:auto 6px;">
+            <b>Firestore 보안 규칙 게시 필요</b><br>
+            관리자 채팅(<code>adminChats</code>)을 사용하려면 Firebase Console → Firestore Database → 규칙에 최신 전체 규칙을 덮어쓰고 <b>게시</b>해 주세요.
+          </div>
+        `;
+      }
+      if (!adminChatMessages || adminChatMessages.length === 0) {
+        return `
+          <div style="margin:auto; text-align:center; color:#64748B; padding:26px 14px;">
+            <div class="empty-state-svg">${renderUiIconHtml('manageAdminChat', { forceOutline: true })}</div>
+            <div style="font-size:13.5px; font-weight:800; color:#334155;">아직 관리자 채팅 메시지가 없습니다</div>
+            <div style="font-size:12px; margin-top:4px; line-height:1.5;">아래 입력칸에서 다른 관리자들과 자유롭게 소통해 보세요.</div>
+          </div>
+        `;
+      }
+      const myName = String((user && user.name) || currentAdminName || '').trim();
+      let lastDateKey = '';
+      return adminChatMessages.map(m => {
+        const dKey = String(m.dateKey || (m.createdAt ? String(m.createdAt).slice(0, 10) : '')).trim();
+        let sepHtml = '';
+        if (dKey && dKey !== lastDateKey) {
+          lastDateKey = dKey;
+          sepHtml = `<div class="admin-chat-date-sep">${escapeHtml(formatDateWithDowKo(dKey))}</div>`;
+        }
+        const sender = String(m.senderName || '관리자').trim();
+        const isMine = !!(myName && sender === myName);
+        const timeStr = String(m.timeLabel || (m.createdAt ? String(m.createdAt).slice(11, 16) : '')).trim();
+        return `
+          ${sepHtml}
+          <div class="admin-chat-row ${isMine ? 'mine' : ''}">
+            ${!isMine ? `<div class="admin-chat-sender">${escapeHtml(formatCellLinkAdminDisplay(sender))}</div>` : ''}
+            <div class="admin-chat-bubble-line">
+              <div class="admin-chat-bubble">${escapeHtml(String(m.text || ''))}</div>
+              <div class="admin-chat-meta">
+                ${isMine ? `<button class="admin-chat-del-btn" type="button" onclick="deleteAdminChatMessage('${escapeJsAttr(m.id)}')">삭제</button>` : ''}
+                <span class="admin-chat-time">${escapeHtml(timeStr)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function scrollAdminChatToBottom() {
+      const feed = document.getElementById('adminChatFeed');
+      if (feed) {
+        feed.scrollTop = feed.scrollHeight;
+      }
+    }
+
+    function refreshAdminChatFeedOnly(user) {
+      const feed = document.getElementById('adminChatFeed');
+      const cntEl = document.getElementById('adminChatCountTag');
+      if (!feed) {
+        renderManageAdminChat(document.getElementById('manageContent'), user);
+        return;
+      }
+      const nearBottom = (feed.scrollHeight - feed.scrollTop - feed.clientHeight) < 80;
+      feed.innerHTML = buildAdminChatMessagesHtml(user);
+      if (cntEl) cntEl.textContent = `최근 ${adminChatMessages.length}건`;
+      if (nearBottom) {
+        requestAnimationFrame(scrollAdminChatToBottom);
+      }
+    }
+
+    function renderManageAdminChat(el, user) {
+      if (!user || !user.isSuperAdmin) {
+        el.innerHTML = '<div class="card" style="text-align:center; color:#64748B;">최고 관리자 전용 공간입니다.</div>';
+        return;
+      }
+      markAdminChatAsSeen();
+      const myDisp = formatCellLinkAdminDisplay(user.name || currentAdminName || '관리자');
+      el.innerHTML = `
+        <div class="admin-chat-shell">
+          <div class="admin-chat-head">
+            <div style="display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:800;">
+              ${renderUiIconHtml('manageAdminChat', { forceOutline: true })}
+              <span>관리자 전용 채팅방</span>
+              <span id="adminChatCountTag" class="tag" style="background:rgba(255,255,255,0.16); color:#FDE68A; font-size:10.5px;">최근 ${adminChatMessages.length}건</span>
+            </div>
+            <span style="font-size:11px; color:#CBD5E1; font-weight:700;">내 이름: ${escapeHtml(myDisp)}</span>
+          </div>
+          <div id="adminChatFeed" class="admin-chat-feed">
+            ${buildAdminChatMessagesHtml(user)}
+          </div>
+          <div class="admin-chat-composer">
+            <textarea id="adminChatInput" class="admin-chat-input" rows="1" maxlength="500" placeholder="관리자끼리 나눌 메시지를 입력하세요..." oninput="onAdminChatInputChange(this.value)" onkeydown="handleAdminChatKeydown(event)">${escapeHtml(adminChatDraftText)}</textarea>
+            <button id="adminChatSendBtn" class="admin-chat-send-btn" type="button" onclick="handleSendAdminChatMessage()" ${adminChatSending ? 'disabled' : ''}>전송</button>
+          </div>
+        </div>
+        <div class="info-box" style="margin-top:10px;">
+          • 이 채팅방은 <b>최고 관리자 전용</b>이며, 일반 회원과 참관자 역할은 서버 보안 규칙으로 열람·접근이 원천 차단됩니다.<br>
+          • 다른 관리자가 새 메시지를 보내면 관리 탭 배지와 실시간 알림으로 안내됩니다. (최근 80건 표시 · 본인 메시지 삭제 가능)
+        </div>
+      `;
+      requestAnimationFrame(scrollAdminChatToBottom);
+    }
+
+    window.onAdminChatInputChange = (val) => {
+      adminChatDraftText = String(val || '').slice(0, 500);
+    };
+
+    window.handleAdminChatKeydown = (e) => {
+      if (!e) return;
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        handleSendAdminChatMessage();
+      }
+    };
+
+    window.handleSendAdminChatMessage = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin || !fbUser) return;
+      if (adminChatSending) return;
+      const inp = document.getElementById('adminChatInput');
+      const text = String((inp ? inp.value : adminChatDraftText) || '').trim().slice(0, 500);
+      if (!text) return;
+      if (!enforceInputSecurity(text, '관리자 채팅', true)) return;
+
+      adminChatSending = true;
+      const btn = document.getElementById('adminChatSendBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const nowInfo = getKstNowInfo();
+        const nowTs = Date.now();
+        const senderName = String(user.name || currentAdminName || '관리자').trim().slice(0, 20);
+        const docId = `ac_${nowTs}_${Math.random().toString(36).slice(2, 6)}`;
+        knownAdminChatIds.add(docId);
+        await db.collection('adminChats').doc(docId).set({
+          id: docId,
+          senderName,
+          senderUid: fbUser.uid,
+          text,
+          dateKey: nowInfo.dot,
+          timeLabel: nowInfo.hhmm,
+          createdAt: formatKstDateTime(),
+          createdTs: nowTs
+        });
+        adminChatDraftText = '';
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        markAdminChatAsSeen();
+        requestAnimationFrame(scrollAdminChatToBottom);
+      } catch (err) {
+        if (err && err.code === 'permission-denied') {
+          adminChatPermError = true;
+          renderManageAdminChat(document.getElementById('manageContent'), user);
+          showToast('Firestore 최신 보안 규칙(adminChats)을 게시해 주세요.', 'warn');
+        } else {
+          handleDbError(err, '관리자 채팅 전송');
+        }
+      } finally {
+        adminChatSending = false;
+        const liveBtn = document.getElementById('adminChatSendBtn');
+        if (liveBtn) liveBtn.disabled = false;
+      }
+    };
+
+    window.deleteAdminChatMessage = async (docId) => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const target = adminChatMessages.find(m => String(m.id) === String(docId));
+      if (!target) return;
+      const myName = String(user.name || currentAdminName || '').trim();
+      if (myName && String(target.senderName || '').trim() !== myName) {
+        return showToast('본인이 보낸 메시지만 삭제할 수 있습니다.');
+      }
+      if (!confirm('이 메시지를 삭제할까요?')) return;
+      try {
+        await db.collection('adminChats').doc(String(docId)).delete();
+        showToast('메시지를 삭제했습니다.');
+      } catch (err) {
+        handleDbError(err, '관리자 채팅 삭제');
+      }
+    };
 
     // (A-2-1) 셀장 전용 링크 관리 (독립 탭 + 셀장 화면 미리보기)
     function renderManageCellLinks(el, user) {
@@ -17111,7 +18376,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=291" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=292" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -32345,6 +33610,7 @@
       cnt += (unsubScopedContent || []).length;
       if (unsubMembersAll) cnt += 1;
       if (unsubAdminSecret) cnt += 1;
+      if (unsubAdminChat) cnt += 1;
       if (unsubSheetSecret) cnt += 1;
       if (unsubCellRoster) cnt += 1;
       if (unsubAdminRegistry) cnt += 1;

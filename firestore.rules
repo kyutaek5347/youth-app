@@ -107,6 +107,11 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // ===== 2.5. 최고 관리자 전용 채팅 (v10.192 신규 · 일반 회원 및 참관자 전면 차단) =====
+    match /adminChats/{docId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
     // ===== 3. 로그인 아이디 인덱스 · 비밀번호 초기화 코드 =====
     match /authIndex/{docId} {
       allow get: if true;
