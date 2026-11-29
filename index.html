@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=307" />
+  <link rel="manifest" href="./manifest.json?v=308" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=307" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=307" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=308" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=308" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6008,7 +6008,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=307" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=308" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8188,8 +8188,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 307;
-    const APP_CACHE_NAME = 'right-youth-app-v10.207';
+    const APP_CLIENT_BUILD = 308;
+    const APP_CACHE_NAME = 'right-youth-app-v10.208';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -9549,7 +9549,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=307" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=308" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9573,8 +9573,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=307', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=307', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=308', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=308', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -9622,6 +9622,7 @@
     let fcmTokensPermError = false;
     let unsubFcmTokens = null;
     let pushStateSyncDebounceTimer = null;
+    let fcmServerLiveState = { fcmReady: false, tokenCount: 0, pushTrigger: null };
     let wcModalMode = 'skip';
 
     if ('serviceWorker' in navigator) {
@@ -9876,7 +9877,7 @@
             leadMin: Number(pCfg.leadMin || 0),
             defaultDayReminderTime: String(pCfg.defaultDayReminderTime || '10:00')
           },
-          appUrl: getCanonicalAppBaseUrl()
+          appUrl: getCleanAppBaseUrl()
         }
       };
     }
@@ -9884,24 +9885,32 @@
     async function syncPushStateToGas(silent = true) {
       const u = getCurrentUser();
       const url = getAdminSheetUrl();
-      if (!u || !u.isSuperAdmin || !url) return null;
+      if (!u || !u.isSuperAdmin) return { ok: false, reason: 'not_admin' };
+      if (!url) return { ok: false, reason: 'no_sheet_url' };
       try {
-        const res = await postToGoogleSheet(buildWorshipPushSyncPayload(), url, true, 15000);
+        const res = await postToGoogleSheet(buildWorshipPushSyncPayload(), url, true, 18000);
         if (res && res.ok && res.readable && res.data) {
+          fcmServerLiveState = {
+            fcmReady: !!res.data.fcmReady,
+            tokenCount: Number(res.data.tokenCount || 0),
+            pushTrigger: res.data.pushTrigger || fcmServerLiveState.pushTrigger
+          };
           if (sheetLiveInspection && sheetLiveInspection.data) {
-            sheetLiveInspection.data.fcmReady = !!res.data.fcmReady;
-            sheetLiveInspection.data.pushTokenCount = Number(res.data.tokenCount || 0);
-            if (res.data.pushTrigger) sheetLiveInspection.data.pushTrigger = res.data.pushTrigger;
+            sheetLiveInspection.data.fcmReady = fcmServerLiveState.fcmReady;
+            sheetLiveInspection.data.pushTokenCount = fcmServerLiveState.tokenCount;
+            if (fcmServerLiveState.pushTrigger) sheetLiveInspection.data.pushTrigger = fcmServerLiveState.pushTrigger;
           }
           if (!silent) {
-            showToast(`백그라운드 푸시 예약·기기 ${Number(res.data.tokenCount || 0)}대가 서버에 동기화되었습니다!`, 'ok');
+            showToast(`백그라운드 푸시 예약·기기 ${fcmServerLiveState.tokenCount}대가 서버에 동기화되었습니다!`, 'ok');
           }
         } else if (!silent) {
-          showToast('Apps Script(v10.207)가 배포되어 있는지 확인해 주세요.', 'warn');
+          const detail = (res && res.data && res.data.error) ? res.data.error : ((res && res.reason) || '응답 없음');
+          showToast(`Apps Script 동기화 실패 (${detail})`, 'warn');
         }
         return res;
-      } catch {
-        return null;
+      } catch (err) {
+        console.warn('syncPushStateToGas error:', err);
+        return { ok: false, reason: String((err && err.message) || err || 'client_error') };
       }
     }
 
@@ -9931,7 +9940,7 @@
         body: String(body || ''),
         tag: String(tag || ('ry-push-' + Date.now())),
         kind: String(kind || 'worship_push'),
-        url: getCanonicalAppBaseUrl()
+        url: getCleanAppBaseUrl()
       }, url, true, 30000);
       if (res && res.ok && res.readable && res.data && res.data.ok) {
         const invalid = Array.isArray(res.data.invalidTokens) ? res.data.invalidTokens : [];
@@ -19896,7 +19905,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=307" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=308" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -29352,7 +29361,10 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           renderManageWorship(document.getElementById('manageContent'), u);
         }
       } else {
-        setInlineSaveStatus('fcm_push', 'err', 'Apps Script 연결 실패 · 시트 연동 주소와 v10.207 새 버전 배포를 확인해 주세요.');
+        const reason = (res && res.data && res.data.error)
+          ? String(res.data.error)
+          : ((res && res.reason === 'no_sheet_url') ? '시트 연동 URL 미등록' : ((res && res.reason) || '응답 읽기 실패'));
+        setInlineSaveStatus('fcm_push', 'err', `Apps Script 연결 실패 (${reason}) · 시트 연동 주소와 v10.207 새 버전 배포를 확인해 주세요.`);
       }
     };
 
@@ -29406,8 +29418,8 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       const hasVapid = !!String(pCfg.vapidKey || '').trim();
       const activeTokenCnt = (fcmTokensList || []).filter(t => t && t.token && t.worshipPush !== false).length;
       const inspData = (sheetLiveInspection && sheetLiveInspection.data) ? sheetLiveInspection.data : null;
-      const fcmServerReady = !!(inspData && inspData.fcmReady);
-      const pushTrig = (inspData && inspData.pushTrigger) ? inspData.pushTrigger : null;
+      const fcmServerReady = !!(fcmServerLiveState.fcmReady || (inspData && inspData.fcmReady));
+      const pushTrig = fcmServerLiveState.pushTrigger || ((inspData && inspData.pushTrigger) ? inspData.pushTrigger : null);
       const pushTrigLive = !!(pushTrig && pushTrig.activeRecently);
 
       el.innerHTML = `
