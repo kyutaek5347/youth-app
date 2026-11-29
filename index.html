@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=301" />
+  <link rel="manifest" href="./manifest.json?v=302" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=301" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=301" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=302" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=302" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5147,8 +5147,8 @@
     }
     .today-worship-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
       padding: 8px 10px 6px;
       background: #F8FAFC;
       border-bottom: 1px solid #E2E8F0;
@@ -5158,13 +5158,15 @@
       background: transparent;
       color: #64748B;
       border-radius: 9px;
-      padding: 6px 4px;
-      font-size: 11.5px;
+      padding: 6.5px 6px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
       text-align: center;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
     .today-worship-tab.active {
@@ -5218,14 +5220,21 @@
       background: #F5F3FF;
       border-left: 3.5px solid #4F46E5;
       border-radius: 0 11px 11px 0;
-      padding: 10px 12px;
-      font-size: 13.5px;
+      padding: 9px 12px;
+      font-size: 13px;
       font-weight: 700;
       color: #1E1B4B;
-      line-height: 1.6;
+      line-height: 1.56;
       white-space: pre-line;
       word-break: keep-all;
       overflow-wrap: anywhere;
+    }
+    .today-worship-scripture-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #4F46E5;
+      margin-bottom: 3px;
+      letter-spacing: -0.1px;
     }
     .today-worship-list {
       margin: 0;
@@ -5833,7 +5842,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=301" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=302" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6959,42 +6968,77 @@
         <button class="close-btn" data-close="todayWorshipModal">✕</button>
       </div>
       <div class="info-box" style="margin-top:0; margin-bottom:11px;">
-        홈 화면 <b>달력 바로 위</b>에 표시되며, <b>설교제목 · 본문 · 찬양리스트 · 광고</b> 4개 화면이 설정한 시간 간격으로 자동 전환됩니다.
+        홈 화면 <b>달력 바로 위</b>에 표시되며, <b>설교·본문(한 화면) · 찬양리스트 · 광고</b> 3개 화면이 설정한 시간 간격으로 자동 전환됩니다. 카드 제목과 각 탭 명칭도 아래에서 자유롭게 바꿀 수 있습니다.
       </div>
       <label class="checkbox-row" style="background:#F8FAFC; border:1px solid var(--border); border-radius:11px; padding:9px 11px; margin:0 0 12px; cursor:pointer;">
         <input type="checkbox" id="twEnabledInput" checked />
-        <span><b>홈 화면 달력 위에 오늘의 예배 표시</b></span>
+        <span><b>홈 화면 달력 위에 표시</b></span>
       </label>
-      <div class="form-group">
-        <label class="form-label" for="twDateLabelInput">예배 날짜 · 명칭 (선택)</label>
-        <input id="twDateLabelInput" class="form-input" maxlength="30" placeholder="예: 11월 29일 주일 예배" />
+
+      <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:12px; padding:11px 12px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+          <span style="font-size:12.5px; font-weight:800; color:#0F172A;">표시 명칭 설정 (관리자 커스텀)</span>
+          <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="resetTodayWorshipLabels()">기본 명칭 복원</button>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:8px;">
+          <div>
+            <label class="form-label" for="twCardTitleInput" style="font-size:11.5px; margin-bottom:4px;">상단 카드 제목</label>
+            <input id="twCardTitleInput" class="form-input" style="background:#fff; padding:8px 9px; font-size:13px;" maxlength="20" placeholder="오늘의 예배" />
+          </div>
+          <div>
+            <label class="form-label" for="twTabSermonLabelInput" style="font-size:11.5px; margin-bottom:4px;">1번 탭 명칭</label>
+            <input id="twTabSermonLabelInput" class="form-input" style="background:#fff; padding:8px 9px; font-size:13px;" maxlength="14" placeholder="설교 · 본문" oninput="syncTodayWorshipModalLabels()" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="twTabPraiseLabelInput" style="font-size:11.5px; margin-bottom:4px;">2번 탭 명칭</label>
+            <input id="twTabPraiseLabelInput" class="form-input" style="background:#fff; padding:8px 9px; font-size:13px;" maxlength="14" placeholder="찬양리스트" oninput="syncTodayWorshipModalLabels()" />
+          </div>
+          <div>
+            <label class="form-label" for="twTabAdLabelInput" style="font-size:11.5px; margin-bottom:4px;">3번 탭 명칭</label>
+            <input id="twTabAdLabelInput" class="form-input" style="background:#fff; padding:8px 9px; font-size:13px;" maxlength="14" placeholder="광고" oninput="syncTodayWorshipModalLabels()" />
+          </div>
+        </div>
       </div>
+
       <div class="form-group">
-        <label class="form-label" for="twSermonTitleInput">1. 설교제목</label>
-        <input id="twSermonTitleInput" class="form-input" maxlength="80" placeholder="예: 빛으로 부름받은 청년들" />
+        <label class="form-label" for="twDateLabelInput">예배 날짜 · 배지 문구 (선택)</label>
+        <input id="twDateLabelInput" class="form-input" maxlength="30" placeholder="예: 11월 29일 라이트 청년부 주일 예배" />
       </div>
-      <div class="form-group">
-        <label class="form-label" for="twScriptureInput">2. 본문 말씀</label>
-        <textarea id="twScriptureInput" class="form-textarea" style="min-height:66px;" maxlength="200" placeholder="예: 마태복음 5장 13~16절&#10;너희는 세상의 빛이라 산 위에 있는 동네가 숨겨지지 못할 것이요"></textarea>
+
+      <div style="background:#F8FAFF; border:1px solid #C7D2FE; border-radius:12px; padding:11px 12px; margin-bottom:12px;">
+        <div id="twSec1Heading" style="font-size:12.5px; font-weight:800; color:#1E1B4B; margin-bottom:8px;">1. 설교 · 본문 (한 화면에 함께 표시)</div>
+        <div class="form-group" style="margin-bottom:9px;">
+          <label class="form-label" for="twSermonTitleInput" style="font-size:11.5px; margin-bottom:4px;">설교제목</label>
+          <input id="twSermonTitleInput" class="form-input" style="background:#fff;" maxlength="80" placeholder="예: 빛으로 부름받은 청년들" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="twScriptureInput" style="font-size:11.5px; margin-bottom:4px;">본문 말씀 (설교제목 바로 아래에 표시)</label>
+          <textarea id="twScriptureInput" class="form-textarea" style="min-height:66px; background:#fff;" maxlength="200" placeholder="예: 마태복음 5장 13~16절&#10;너희는 세상의 빛이라 산 위에 있는 동네가 숨겨지지 못할 것이요"></textarea>
+        </div>
       </div>
+
       <div class="form-group">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
-          <label class="form-label" for="twPraiseListInput" style="margin:0;">3. 찬양리스트 (한 줄에 한 곡)</label>
+          <label id="twSec2Heading" class="form-label" for="twPraiseListInput" style="margin:0;">2. 찬양리스트 (한 줄에 한 곡)</label>
           <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="fillTodayWorshipPraiseFromCcm()">찬양 콘티 불러오기</button>
         </div>
         <textarea id="twPraiseListInput" class="form-textarea" style="min-height:86px;" maxlength="800" placeholder="1줄에 1곡씩 입력하세요 (비워두면 최신 찬양 콘티 곡이 자동 표시됩니다)"></textarea>
       </div>
+
       <div class="form-group">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
-          <label class="form-label" style="margin:0;">4. 광고 (실시간 연동)</label>
+          <label id="twSec3Heading" class="form-label" style="margin:0;">3. 광고 (실시간 연동)</label>
           <button class="btn-sm primary" type="button" style="padding:4px 9px; font-size:11px;" onclick="openAddNoticeFromTodayWorship()">+ 새 광고 등록</button>
         </div>
-        <div class="info-box" style="margin-top:0; padding:9px 11px; font-size:12px;">
+        <div id="twSec3InfoBox" class="info-box" style="margin-top:0; padding:9px 11px; font-size:12px;">
           <b>[광고]</b> 탭은 <b>홈 광고 관리</b>에 등록된 글을 그대로 불러와 <b>제목과 한 줄 미리보기</b>로 보여주며, 누르면 전체 내용을 볼 수 있습니다.
         </div>
       </div>
+
       <div style="display:flex; gap:8px; margin-top:6px;">
-        <button id="saveTodayWorshipBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:12px;" onclick="handleSaveTodayWorshipConfig()">오늘의 예배 저장</button>
+        <button id="saveTodayWorshipBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:12px;" onclick="handleSaveTodayWorshipConfig()">저장하기</button>
         <button class="btn-outline" type="button" data-close="todayWorshipModal">취소</button>
       </div>
     </div>
@@ -7874,8 +7918,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 301;
-    const APP_CACHE_NAME = 'right-youth-app-v10.201';
+    const APP_CLIENT_BUILD = 302;
+    const APP_CACHE_NAME = 'right-youth-app-v10.202';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8001,7 +8045,11 @@
     const KEY_ADMIN_CHAT_SEEN_TS = 'right_youth_admin_chat_seen_ts_v1';
     const DEFAULT_TODAY_WORSHIP_CONFIG = {
       enabled: true,
+      cardTitle: '오늘의 예배',
       dateLabel: '',
+      tabSermonLabel: '설교 · 본문',
+      tabPraiseLabel: '찬양리스트',
+      tabAdLabel: '광고',
       sermonTitle: '',
       scripture: '',
       praiseList: '',
@@ -9206,7 +9254,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=301" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=302" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9230,8 +9278,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=301', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=301', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=302', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=302', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -9535,7 +9583,11 @@
       const d = (raw && typeof raw === 'object') ? raw : {};
       return {
         enabled: d.enabled !== undefined ? !!d.enabled : true,
+        cardTitle: String(d.cardTitle || '').trim().slice(0, 20) || DEFAULT_TODAY_WORSHIP_CONFIG.cardTitle,
         dateLabel: String(d.dateLabel || '').trim().slice(0, 30),
+        tabSermonLabel: String(d.tabSermonLabel || '').trim().slice(0, 14) || DEFAULT_TODAY_WORSHIP_CONFIG.tabSermonLabel,
+        tabPraiseLabel: String(d.tabPraiseLabel || '').trim().slice(0, 14) || DEFAULT_TODAY_WORSHIP_CONFIG.tabPraiseLabel,
+        tabAdLabel: String(d.tabAdLabel || '').trim().slice(0, 14) || DEFAULT_TODAY_WORSHIP_CONFIG.tabAdLabel,
         sermonTitle: String(d.sermonTitle || '').trim().slice(0, 80),
         scripture: String(d.scripture || '').trim().slice(0, 200),
         praiseList: String(d.praiseList || '').trim().slice(0, 800),
@@ -15319,7 +15371,7 @@
           sub: '오늘의 예배(설교제목·본문·찬양·광고), 달력 스와이프 & 출석 방법',
           keywords: `${getTabLabel('home')} 메인 홈 오늘의 예배 설교제목 본문 찬양리스트 캘린더 구글 캘린더 스와이프 일정 광고 공지 소식 미리보기 새신자 출석 체크 주일예배 행사`,
           steps: [
-            `<b>오늘의 예배 확인:</b> <b>${hLbl}</b> 달력 위 <b>오늘의 예배</b> 카드에서 <b>설교제목 · 본문 · 찬양리스트 · 광고</b> 4개 탭을 좌우로 넘기거나 탭을 눌러 확인할 수 있습니다. <b>[광고]</b> 탭에서는 제목과 한 줄 미리보기를 보고, 카드를 누르면 전체 본문이 열립니다.`,
+            `<b>오늘의 예배 확인:</b> <b>${hLbl}</b> 달력 위 <b>오늘의 예배</b> 카드에서 <b>설교·본문 / 찬양리스트 / 광고</b> 3개 탭을 좌우로 넘기거나 탭을 눌러 확인할 수 있습니다. 설교제목 바로 아래에 본문 말씀이 함께 표시되며, <b>[광고]</b> 탭에서는 카드를 눌러 전체 본문을 볼 수 있습니다.`,
             `<b>청년부 캘린더 일정 확인 (열람 전용):</b> 달력을 좌우로 밀어 이전·다음 달로 이동하고, 원하는 날짜를 누르면 시간·장소·상세 일정을 자세히 볼 수 있습니다.`,
             `<b>새가족 환영 카드:</b> 새로 온 새가족이 있으면 <b>${hLbl}</b> 상단에 환영 카드가 자동으로 표시됩니다.`,
             `<b>예배 · 특별 행사 출석 체크:</b> 설정된 주일 예배 시간(기본 일요일 14:00~15:30) 또는 특별 행사 시간에만 <b>${hLbl}</b> 맨 위에 <b>초록색 출석 카드</b>가 자동으로 나타납니다.`,
@@ -15606,7 +15658,7 @@
           targetTab: 'content',
           targetLabel: `${getTabIcon('manageContent')} ${getTabLabel('manageContent')} 열기`,
           steps: [
-            `<b>오늘의 예배 관리:</b> 홈 달력 위에 표시되는 <b>설교제목 · 본문 · 찬양리스트 · 광고</b> 4개 탭을 편집하고 자동 전환 간격(끄기/3·5·7·10초)을 설정합니다. 찬양리스트를 비워두면 최신 찬양 콘티가 자동 연동되며, <b>[광고]</b> 탭은 아래 <b>홈 광고 관리</b>와 실시간 연동됩니다.`,
+            `<b>오늘의 예배 관리:</b> 홈 달력 위에 표시되는 <b>설교·본문(한 화면 통합) / 찬양리스트 / 광고</b> 3개 탭의 내용과 카드 제목·각 탭 명칭, 자동 전환 간격(끄기/3·5·7·10초)을 자유롭게 편집합니다. 찬양리스트를 비워두면 최신 찬양 콘티가 자동 연동되며, 광고 탭은 아래 <b>홈 광고 관리</b>와 실시간 연동됩니다.`,
             `<b>${hLbl} 구글 캘린더 연동 (PC·모바일 · 이용자 열람 전용):</b> PC 또는 모바일 브라우저(데스크톱 사이트 모드)의 calendar.google.com에서 공개 사용 설정(읽기 전용) 후 캘린더 ID·삽입 코드를 저장하면 홈 달력에 자동 연동됩니다. 최초 연동 후 일정 추가·수정은 스마트폰 구글 캘린더 앱에서 바로 할 수 있으며, 이용자 화면에는 외부 열기·수정 버튼이 노출되지 않습니다.`,
             '<b>홈 광고 · 역할별 공개 · 임시저장/예약 & 새가족:</b> <b>[+ 새 광고 등록]</b>에서 전체 또는 선택한 역할만 볼 수 있는 광고와 임시저장·예약 게시(KST)를 관리하고, 노란색 카드의 <b>[명단·멘트·색 수정]</b>에서 새가족 환영 카드를 편집합니다.'
           ],
@@ -16576,27 +16628,24 @@
       const isAdmin = !!(user && user.isSuperAdmin);
       const sec = normalizeBannerAutoSlideSec(bannerAutoSlideSec);
 
-      // 1) 설교제목 슬라이드
+      const cardTitleEsc = escapeHtml(cfg.cardTitle);
+      const sermonLblEsc = escapeHtml(cfg.tabSermonLabel);
+      const praiseLblEsc = escapeHtml(cfg.tabPraiseLabel);
+      const adLblEsc = escapeHtml(cfg.tabAdLabel);
+
+      // 1) 설교제목 + 본문 통합 슬라이드 (설교제목 바로 아래에 본문 표시)
+      const hasSermonOrScripture = !!(cfg.sermonTitle || cfg.scripture);
       const sermonHtml = `
         <div class="today-worship-slide">
-          <div class="today-worship-slide-kicker">${renderUiIconHtml('sermon', { forceOutline: true })}<span>설교제목</span></div>
-          ${cfg.sermonTitle
-            ? `<div class="today-worship-sermon-title">${escapeHtml(cfg.sermonTitle)}</div>`
-            : `<div class="today-worship-empty">${isAdmin ? '설교제목이 아직 입력되지 않았습니다. 오른쪽 위 [편집]을 눌러 입력해 주세요.' : '오늘의 설교제목이 곧 안내될 예정입니다.'}</div>`}
+          <div class="today-worship-slide-kicker">${renderUiIconHtml('sermon', { forceOutline: true })}<span>${sermonLblEsc}</span></div>
+          ${hasSermonOrScripture
+            ? `${cfg.sermonTitle ? `<div class="today-worship-sermon-title">${escapeHtml(cfg.sermonTitle)}</div>` : ''}
+               ${cfg.scripture ? `<div class="today-worship-scripture-box" style="${cfg.sermonTitle ? 'margin-top:9px;' : ''}"><div class="today-worship-scripture-kicker">본문 말씀</div><div>${escapeHtml(cfg.scripture)}</div></div>` : ''}`
+            : `<div class="today-worship-empty">${isAdmin ? '설교제목과 본문이 아직 입력되지 않았습니다. 오른쪽 위 [편집]을 눌러 입력해 주세요.' : '오늘의 설교제목과 본문이 곧 안내될 예정입니다.'}</div>`}
         </div>
       `;
 
-      // 2) 본문 슬라이드
-      const scriptureHtml = `
-        <div class="today-worship-slide">
-          <div class="today-worship-slide-kicker">${renderUiIconHtml('guide', { forceOutline: true })}<span>오늘의 본문</span></div>
-          ${cfg.scripture
-            ? `<div class="today-worship-scripture-box">${escapeHtml(cfg.scripture)}</div>`
-            : `<div class="today-worship-empty">${isAdmin ? '본문 말씀이 아직 입력되지 않았습니다.' : '오늘의 성경 본문이 곧 안내될 예정입니다.'}</div>`}
-        </div>
-      `;
-
-      // 3) 찬양리스트 슬라이드 (직접 입력 우선, 비어있으면 최신 찬양 콘티 자동 연동)
+      // 2) 찬양리스트 슬라이드 (직접 입력 우선, 비어있으면 최신 찬양 콘티 자동 연동)
       const manualPraiseLines = cfg.praiseList
         ? cfg.praiseList.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
         : [];
@@ -16608,7 +16657,7 @@
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
             <div class="today-worship-slide-kicker" style="margin-bottom:0;">
               ${renderUiIconHtml('ccm', { forceOutline: true })}
-              <span>찬양리스트</span>
+              <span>${praiseLblEsc}</span>
               ${praiseIsAuto ? `<span class="tag" style="font-size:10px; padding:1.5px 6px; background:#F3E8FF; color:#6B21A8;">${escapeHtml(autoCcm.label || '최신 콘티')} 자동연동</span>` : ''}
             </div>
             <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="switchMainTab('ccm')">찬양 듣기 →</button>
@@ -16622,18 +16671,18 @@
                   </li>
                 `).join('')}
               </ol>`
-            : `<div class="today-worship-empty">${isAdmin ? '찬양리스트를 입력하거나 [찬양 콘티 불러오기]를 눌러 주세요.' : '등록된 찬양리스트가 없습니다.'}</div>`}
+            : `<div class="today-worship-empty">${isAdmin ? `등록된 ${praiseLblEsc} 내용이 없습니다. [편집]에서 입력하거나 [찬양 콘티 불러오기]를 눌러 주세요.` : `등록된 ${praiseLblEsc} 내용이 없습니다.`}</div>`}
         </div>
       `;
 
-      // 4) 광고 슬라이드 (기존 홈 광고 기능 통합 · 제목 + 한 줄 미리보기 + 클릭 시 전체 내용 보기)
+      // 3) 광고 슬라이드 (기존 홈 광고 기능 통합 · 제목 + 한 줄 미리보기 + 클릭 시 전체 내용 보기)
       const perms = (user && user.role && user.role.perms) ? user.role.perms : {};
       const totalUnreadNotices = (visibleNotices || []).filter(n => isNoticeUnread(n, user)).length;
       let adBodyHtml = '';
       if (homeContentPermError && !homeNoticesLoaded) {
         adBodyHtml = `
           <div class="today-worship-empty" style="background:#FFF5F5; border-color:#FCA5A5; color:#991B1B;">
-            <div style="font-weight:800; margin-bottom:4px;">광고를 불러올 권한이 필요합니다</div>
+            <div style="font-weight:800; margin-bottom:4px;">${adLblEsc} 목록을 불러올 권한이 필요합니다</div>
             <div style="font-size:11.5px; margin-bottom:8px;">관리자에게 최신 Firestore 보안 규칙 게시를 요청해 주세요.</div>
             <button class="btn-sm primary" type="button" onclick="retryLoadHomeContent()">다시 불러오기</button>
           </div>
@@ -16642,11 +16691,11 @@
         adBodyHtml = `
           <div class="today-worship-empty" style="padding:18px 12px;">
             <div class="spinner" style="width:22px; height:22px; margin:0 auto 8px; border-color:#E2E8F0; border-top-color:#111827;"></div>
-            <div>광고를 불러오는 중입니다...</div>
+            <div>${adLblEsc} 목록을 불러오는 중입니다...</div>
           </div>
         `;
       } else if (!visibleNotices || visibleNotices.length === 0) {
-        adBodyHtml = `<div class="today-worship-empty">${perms.canManageNotices ? '등록된 광고가 없습니다. 오른쪽 위 [+ 글쓰기]로 광고를 등록해 보세요.' : '등록된 광고가 없습니다.'}</div>`;
+        adBodyHtml = `<div class="today-worship-empty">${perms.canManageNotices ? `등록된 ${adLblEsc} 글이 없습니다. 오른쪽 위 [+ 글쓰기]로 등록해 보세요.` : `등록된 ${adLblEsc} 글이 없습니다.`}</div>`;
       } else {
         adBodyHtml = `
           <div class="today-worship-ad-scroll">
@@ -16658,7 +16707,7 @@
                   <div class="today-worship-notice-top">
                     <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                       ${isNewN ? '<span class="new-badge">NEW</span>' : ''}
-                      <span class="tag warm" style="font-size:10px; padding:2px 6px;">광고</span>
+                      <span class="tag warm" style="font-size:10px; padding:2px 6px;">${adLblEsc}</span>
                       ${getPublishState(n) === 'scheduled' ? getPublishStateBadgeHtml(n) : ''}
                       ${getAudienceBadgeHtml(n)}
                     </div>
@@ -16678,7 +16727,7 @@
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; flex-wrap:wrap;">
             <div class="today-worship-slide-kicker" style="margin-bottom:0;">
               ${renderUiIconHtml('notice', { forceOutline: true })}
-              <span>광고</span>
+              <span>${adLblEsc}</span>
               ${buildSubTabBadgeHtml(totalUnreadNotices)}
             </div>
             ${perms.canManageNotices ? `<button class="btn-sm primary" type="button" style="padding:3px 9px; font-size:11px;" onclick="openAddNoticeModal()">+ 글쓰기</button>` : ''}
@@ -16687,11 +16736,11 @@
         </div>
       `;
 
-      const labels = ['설교제목', '본문', '찬양리스트', '광고'];
-      const total = 4;
+      const labels = [cfg.tabSermonLabel, cfg.tabPraiseLabel, cfg.tabAdLabel];
+      const total = 3;
       if (todayWorshipSlideIdx >= total || todayWorshipSlideIdx < 0) todayWorshipSlideIdx = 0;
       const dotsHtml = labels.map((lbl, idx) => `
-        <button class="top-banner-dot ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" aria-label="${lbl} (${idx + 1}/${total})" onclick="goToTodayWorshipSlide(${idx})"></button>
+        <button class="top-banner-dot ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" aria-label="${escapeHtml(lbl)} (${idx + 1}/${total})" onclick="goToTodayWorshipSlide(${idx})"></button>
       `).join('');
       const pauseBtnHtml = sec > 0
         ? `<button id="todayWorshipPauseBtn" class="top-banner-pause-btn ${todayWorshipPausedByUser ? 'paused' : ''}" type="button" aria-label="${todayWorshipPausedByUser ? '자동 넘김 다시 시작' : '자동 넘김 일시정지'}" title="${todayWorshipPausedByUser ? '자동 넘김 다시 시작' : '자동 넘김 일시정지'}" onclick="toggleTodayWorshipAutoPause()">${todayWorshipPausedByUser ? '▶' : '❚❚'}</button>`
@@ -16703,18 +16752,18 @@
             <div class="today-worship-head">
               <span class="today-worship-title-wrap">
                 ${renderUiIconHtml('manageWorship', { forceOutline: true })}
-                <span>오늘의 예배</span>
+                <span>${cardTitleEsc}</span>
                 ${cfg.dateLabel ? `<span class="today-worship-date-pill">${escapeHtml(cfg.dateLabel)}</span>` : ''}
               </span>
               ${isAdmin ? `<div class="home-cal-actions"><button class="home-cal-action-btn" type="button" onclick="openTodayWorshipModal()">편집</button></div>` : ''}
             </div>
             <div id="todayWorshipTabs" class="today-worship-tabs">
               ${labels.map((lbl, idx) => `
-                <button class="today-worship-tab ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" onclick="goToTodayWorshipSlide(${idx})">${lbl}${(idx === 3 && totalUnreadNotices > 0) ? `<span class="today-worship-tab-badge">${totalUnreadNotices > 9 ? '9+' : totalUnreadNotices}</span>` : ''}</button>
+                <button class="today-worship-tab ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" onclick="goToTodayWorshipSlide(${idx})">${escapeHtml(lbl)}${(idx === 2 && totalUnreadNotices > 0) ? `<span class="today-worship-tab-badge">${totalUnreadNotices > 9 ? '9+' : totalUnreadNotices}</span>` : ''}</button>
               `).join('')}
             </div>
             <div id="todayWorshipTrack" class="today-worship-track">
-              ${sermonHtml}${scriptureHtml}${praiseHtml}${adHtml}
+              ${sermonHtml}${praiseHtml}${adHtml}
             </div>
             <div class="today-worship-foot">
               <button class="top-banner-arrow" type="button" aria-label="이전 항목" onclick="stepTodayWorshipSlide(-1)">‹</button>
@@ -16728,15 +16777,47 @@
       `;
     }
 
+    window.syncTodayWorshipModalLabels = () => {
+      const sLbl = String(document.getElementById('twTabSermonLabelInput')?.value || '').trim() || DEFAULT_TODAY_WORSHIP_CONFIG.tabSermonLabel;
+      const pLbl = String(document.getElementById('twTabPraiseLabelInput')?.value || '').trim() || DEFAULT_TODAY_WORSHIP_CONFIG.tabPraiseLabel;
+      const aLbl = String(document.getElementById('twTabAdLabelInput')?.value || '').trim() || DEFAULT_TODAY_WORSHIP_CONFIG.tabAdLabel;
+      const h1 = document.getElementById('twSec1Heading');
+      const h2 = document.getElementById('twSec2Heading');
+      const h3 = document.getElementById('twSec3Heading');
+      const info3 = document.getElementById('twSec3InfoBox');
+      if (h1) h1.textContent = `1. ${sLbl} (한 화면에 함께 표시)`;
+      if (h2) h2.textContent = `2. ${pLbl} (한 줄에 한 곡)`;
+      if (h3) h3.textContent = `3. ${aLbl} (실시간 연동)`;
+      if (info3) info3.innerHTML = `<b>[${escapeHtml(aLbl)}]</b> 탭은 <b>홈 광고 관리</b>에 등록된 글을 그대로 불러와 <b>제목과 한 줄 미리보기</b>로 보여주며, 누르면 전체 내용을 볼 수 있습니다.`;
+    };
+
+    window.resetTodayWorshipLabels = () => {
+      const cEl = document.getElementById('twCardTitleInput');
+      const sEl = document.getElementById('twTabSermonLabelInput');
+      const pEl = document.getElementById('twTabPraiseLabelInput');
+      const aEl = document.getElementById('twTabAdLabelInput');
+      if (cEl) cEl.value = DEFAULT_TODAY_WORSHIP_CONFIG.cardTitle;
+      if (sEl) sEl.value = DEFAULT_TODAY_WORSHIP_CONFIG.tabSermonLabel;
+      if (pEl) pEl.value = DEFAULT_TODAY_WORSHIP_CONFIG.tabPraiseLabel;
+      if (aEl) aEl.value = DEFAULT_TODAY_WORSHIP_CONFIG.tabAdLabel;
+      syncTodayWorshipModalLabels();
+      showToast('기본 명칭으로 채웠습니다. [저장하기]를 누르면 반영됩니다.');
+    };
+
     window.openTodayWorshipModal = () => {
       const user = getCurrentUser();
       if (!user || !user.isSuperAdmin) return showToast('최고 관리자만 오늘의 예배를 편집할 수 있습니다.');
       const cfg = normalizeTodayWorshipConfig(todayWorshipConfig);
       document.getElementById('twEnabledInput').checked = !!cfg.enabled;
+      document.getElementById('twCardTitleInput').value = cfg.cardTitle || DEFAULT_TODAY_WORSHIP_CONFIG.cardTitle;
+      document.getElementById('twTabSermonLabelInput').value = cfg.tabSermonLabel || DEFAULT_TODAY_WORSHIP_CONFIG.tabSermonLabel;
+      document.getElementById('twTabPraiseLabelInput').value = cfg.tabPraiseLabel || DEFAULT_TODAY_WORSHIP_CONFIG.tabPraiseLabel;
+      document.getElementById('twTabAdLabelInput').value = cfg.tabAdLabel || DEFAULT_TODAY_WORSHIP_CONFIG.tabAdLabel;
       document.getElementById('twDateLabelInput').value = cfg.dateLabel || '';
       document.getElementById('twSermonTitleInput').value = cfg.sermonTitle || '';
       document.getElementById('twScriptureInput').value = cfg.scripture || '';
       document.getElementById('twPraiseListInput').value = cfg.praiseList || '';
+      syncTodayWorshipModalLabels();
       document.getElementById('todayWorshipModal').classList.add('open');
     };
 
@@ -16754,18 +16835,6 @@
       if (ta) {
         ta.value = autoCcm.songs.join('\n');
         showToast(`[${autoCcm.label || '최신 콘티'}] 찬양 ${autoCcm.songs.length}곡을 불러왔습니다!`, 'ok');
-      }
-    };
-
-    window.fillTodayWorshipAdsFromNotices = () => {
-      const live = (notices || []).filter(n => getPublishState(n) === 'live').slice(0, 5);
-      if (live.length === 0) {
-        return showToast('현재 게시 중인 홈 광고가 없습니다.');
-      }
-      const ta = document.getElementById('twAdTextInput');
-      if (ta) {
-        ta.value = live.map(n => String(n.title || '').trim()).filter(Boolean).join('\n');
-        showToast(`게시 중인 홈 광고 ${live.length}건을 불러왔습니다!`, 'ok');
       }
     };
 
@@ -16787,10 +16856,10 @@
           actorType: 'admin',
           category: '공지·배너',
           action: next.enabled ? '오늘의 예배 표시 켜기' : '오늘의 예배 표시 끄기',
-          target: '오늘의 예배'
+          target: next.cardTitle || '오늘의 예배'
         });
         applyScreen();
-        showToast(next.enabled ? '홈 달력 위에 오늘의 예배가 표시됩니다.' : '오늘의 예배 칸을 숨겼습니다.', 'ok');
+        showToast(next.enabled ? `홈 달력 위에 [${next.cardTitle}]가 표시됩니다.` : `[${next.cardTitle}] 칸을 숨겼습니다.`, 'ok');
       } catch (err) {
         handleDbError(err, '오늘의 예배 표시 설정');
       }
@@ -16800,19 +16869,27 @@
       const user = getCurrentUser();
       if (!user || !user.isSuperAdmin) return;
       const enabled = !!document.getElementById('twEnabledInput').checked;
+      const cardTitle = String(document.getElementById('twCardTitleInput').value || '').trim().slice(0, 20) || DEFAULT_TODAY_WORSHIP_CONFIG.cardTitle;
+      const tabSermonLabel = String(document.getElementById('twTabSermonLabelInput').value || '').trim().slice(0, 14) || DEFAULT_TODAY_WORSHIP_CONFIG.tabSermonLabel;
+      const tabPraiseLabel = String(document.getElementById('twTabPraiseLabelInput').value || '').trim().slice(0, 14) || DEFAULT_TODAY_WORSHIP_CONFIG.tabPraiseLabel;
+      const tabAdLabel = String(document.getElementById('twTabAdLabelInput').value || '').trim().slice(0, 14) || DEFAULT_TODAY_WORSHIP_CONFIG.tabAdLabel;
       const dateLabel = String(document.getElementById('twDateLabelInput').value || '').trim().slice(0, 30);
       const sermonTitle = String(document.getElementById('twSermonTitleInput').value || '').trim().slice(0, 80);
       const scripture = String(document.getElementById('twScriptureInput').value || '').trim().slice(0, 200);
       const praiseList = String(document.getElementById('twPraiseListInput').value || '').trim().slice(0, 800);
       const adText = '';
 
-      if (!enforceInputSecurity(`${dateLabel}\n${sermonTitle}\n${scripture}\n${praiseList}`, '오늘의 예배', true)) return;
+      if (!enforceInputSecurity(`${cardTitle}\n${tabSermonLabel}\n${tabPraiseLabel}\n${tabAdLabel}\n${dateLabel}\n${sermonTitle}\n${scripture}\n${praiseList}`, '오늘의 예배', true)) return;
 
       const btn = document.getElementById('saveTodayWorshipBtn');
       if (btn) btn.disabled = true;
       try {
         const nextCfg = normalizeTodayWorshipConfig({
           enabled,
+          cardTitle,
+          tabSermonLabel,
+          tabPraiseLabel,
+          tabAdLabel,
           dateLabel,
           sermonTitle,
           scripture,
@@ -16828,12 +16905,12 @@
           actorType: 'admin',
           category: '공지·배너',
           action: '오늘의 예배 수정',
-          target: sermonTitle || dateLabel || '오늘의 예배',
-          detail: `표시: ${enabled ? 'ON' : 'OFF'}`
+          target: sermonTitle || dateLabel || cardTitle,
+          detail: `표시: ${enabled ? 'ON' : 'OFF'} · 탭: ${tabSermonLabel}/${tabPraiseLabel}/${tabAdLabel}`
         });
         document.getElementById('todayWorshipModal').classList.remove('open');
         applyScreen();
-        showToast('오늘의 예배 내용이 저장되었습니다!', 'ok');
+        showToast(`[${cardTitle}] 내용과 명칭이 저장되었습니다!`, 'ok');
       } catch (err) {
         handleDbError(err, '오늘의 예배 저장');
       } finally {
@@ -18383,19 +18460,18 @@
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
               <div style="font-size:14px; font-weight:800; color:#1E1B4B; display:inline-flex; align-items:center; gap:6px;">
                 ${renderUiIconHtml('manageWorship', { forceOutline: true })}
-                <span>오늘의 예배 (홈 달력 위 자동 전환)</span>
+                <span>${escapeHtml(twCfg.cardTitle)} (홈 달력 위 자동 전환)</span>
               </div>
               <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                 <span class="tag ${twCfg.enabled ? 'green' : 'slate'}">${twCfg.enabled ? '홈 표시중' : '숨김'}</span>
                 <button class="btn-sm" type="button" onclick="toggleTodayWorshipEnabled()">${twCfg.enabled ? '숨기기' : '표시 켜기'}</button>
-                <button class="btn-sm primary" type="button" onclick="openTodayWorshipModal()">내용 편집</button>
+                <button class="btn-sm primary" type="button" onclick="openTodayWorshipModal()">내용·명칭 편집</button>
               </div>
             </div>
             <div style="font-size:12px; color:#334155; line-height:1.58; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:11px; padding:9px 11px; margin-bottom:9px;">
-              <div><b>설교제목:</b> ${twCfg.sermonTitle ? escapeHtml(twCfg.sermonTitle) : '<span style="color:#94A3B8;">미입력</span>'}</div>
-              <div><b>본문:</b> ${twCfg.scripture ? escapeHtml(twCfg.scripture.split(/\r?\n/)[0]) : '<span style="color:#94A3B8;">미입력</span>'}</div>
-              <div><b>찬양리스트:</b> ${pCnt > 0 ? `${pCnt}곡 직접 입력` : '<span style="color:#6B21A8;">최신 찬양 콘티 자동 연동</span>'}</div>
-              <div><b>광고:</b> <span style="color:#B45309;">홈 광고 ${liveNotices.length}건 실시간 연동 (제목·한 줄 미리보기·전체 보기)</span></div>
+              <div><b>1. ${escapeHtml(twCfg.tabSermonLabel)}:</b> ${twCfg.sermonTitle ? escapeHtml(twCfg.sermonTitle) : '<span style="color:#94A3B8;">설교제목 미입력</span>'}${twCfg.scripture ? ` <span style="color:#4F46E5;">· ${escapeHtml(twCfg.scripture.split(/\r?\n/)[0])}</span>` : ''}</div>
+              <div><b>2. ${escapeHtml(twCfg.tabPraiseLabel)}:</b> ${pCnt > 0 ? `${pCnt}곡 직접 입력` : '<span style="color:#6B21A8;">최신 찬양 콘티 자동 연동</span>'}</div>
+              <div><b>3. ${escapeHtml(twCfg.tabAdLabel)}:</b> <span style="color:#B45309;">홈 광고 ${liveNotices.length}건 실시간 연동 (제목·한 줄 미리보기·전체 보기)</span></div>
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
               <span style="font-size:11.5px; font-weight:800; color:#475569;">자동 넘김 간격</span>
@@ -18802,7 +18878,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=301" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=302" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
