@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=303" />
+  <link rel="manifest" href="./manifest.json?v=304" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=303" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=303" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=304" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=304" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5824,6 +5824,87 @@
       margin-bottom: 11px;
     }
 
+    /* ==================== v10.204 전역 터치감(물리 눌림 + 그림자 압축 + 빠른 탭 보정) ==================== */
+    button, a.btn-outline, a.quick-link-btn, .switch, .role-check-chip, .color-dot,
+    .card.clickable, .video-thumb-wrap, .video-compact-row, summary,
+    .acc-section-bar, .acc-sub-bar, .stat-box, .hero-banner,
+    .today-worship-tab, .today-worship-notice-card, .home-cal-day,
+    .home-cal-nav-btn, .home-cal-today-btn, .home-cal-action-btn,
+    .settings-row-btn, .subview-back-btn, .role-member-tab, .date-order-chip,
+    .btn-attendance-cta, .hero-write-btn, .cell-member-chip, .att-roster-stat-card,
+    .diag-sim-btn, .top-banner-arrow, .tab-slide-arrow {
+      transition: transform 0.085s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 0.085s ease,
+                  background-color 0.12s ease,
+                  border-color 0.12s ease,
+                  filter 0.09s ease,
+                  opacity 0.12s ease;
+    }
+
+    /* 버튼 · 칩 · 탭 · 달력 · 아이콘 공통 눌림감 (:active + 모바일 JS .is-touch-pressed 동시 적용) */
+    .btn-full:active:not(:disabled), .btn-full.is-touch-pressed:not(:disabled),
+    .btn-admin:active:not(:disabled), .btn-admin.is-touch-pressed:not(:disabled),
+    .btn-outline:active:not(:disabled), .btn-outline.is-touch-pressed:not(:disabled),
+    .btn-sm:active:not(:disabled), .btn-sm.is-touch-pressed:not(:disabled),
+    .btn-attendance-cta:active:not(:disabled), .btn-attendance-cta.is-touch-pressed:not(:disabled),
+    .hero-write-btn:active:not(:disabled), .hero-write-btn.is-touch-pressed:not(:disabled),
+    .filter-chip:active:not(:disabled), .filter-chip.is-touch-pressed:not(:disabled),
+    .sub-tab-btn:active:not(:disabled), .sub-tab-btn.is-touch-pressed:not(:disabled),
+    .sermon-subtab-chip:active:not(:disabled), .sermon-subtab-chip.is-touch-pressed:not(:disabled),
+    .ccm-subtab-chip:active:not(:disabled), .ccm-subtab-chip.is-touch-pressed:not(:disabled),
+    .quick-tag:active:not(:disabled), .quick-tag.is-touch-pressed:not(:disabled),
+    .quick-preset-chip:active:not(:disabled), .quick-preset-chip.is-touch-pressed:not(:disabled),
+    .role-member-tab:active:not(:disabled), .role-member-tab.is-touch-pressed:not(:disabled),
+    .date-order-chip:active:not(:disabled), .date-order-chip.is-touch-pressed:not(:disabled),
+    .subview-back-btn:active:not(:disabled), .subview-back-btn.is-touch-pressed:not(:disabled),
+    .order-btn:active:not(:disabled), .order-btn.is-touch-pressed:not(:disabled),
+    .close-btn:active:not(:disabled), .close-btn.is-touch-pressed:not(:disabled),
+    .font-scale-btn:active:not(:disabled), .font-scale-btn.is-touch-pressed:not(:disabled),
+    .qr-mode-btn:active:not(:disabled), .qr-mode-btn.is-touch-pressed:not(:disabled),
+    .auth-tab-btn:active:not(:disabled), .auth-tab-btn.is-touch-pressed:not(:disabled),
+    .modal-tab-btn:active:not(:disabled), .modal-tab-btn.is-touch-pressed:not(:disabled),
+    .today-worship-tab:active:not(:disabled), .today-worship-tab.is-touch-pressed:not(:disabled),
+    .home-cal-nav-btn:active:not(:disabled), .home-cal-nav-btn.is-touch-pressed:not(:disabled),
+    .home-cal-today-btn:active:not(:disabled), .home-cal-today-btn.is-touch-pressed:not(:disabled),
+    .home-cal-action-btn:active:not(:disabled), .home-cal-action-btn.is-touch-pressed:not(:disabled),
+    .cell-member-chip:active:not(:disabled), .cell-member-chip.is-touch-pressed:not(:disabled),
+    .att-roster-stat-card:active:not(:disabled), .att-roster-stat-card.is-touch-pressed:not(:disabled),
+    .diag-sim-btn:active:not(:disabled), .diag-sim-btn.is-touch-pressed:not(:disabled),
+    .icon-btn:active:not(:disabled), .icon-btn.is-touch-pressed:not(:disabled),
+    .exit-btn:active:not(:disabled), .exit-btn.is-touch-pressed:not(:disabled),
+    .top-banner-arrow:active:not(:disabled), .top-banner-arrow.is-touch-pressed:not(:disabled),
+    .tab-slide-arrow:active:not(:disabled), .tab-slide-arrow.is-touch-pressed:not(:disabled) {
+      transform: scale(0.94) translateY(1px) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+      filter: brightness(0.95);
+    }
+
+    .tab-btn:active, .tab-btn.is-touch-pressed {
+      transform: scale(0.91) !important;
+      opacity: 0.85;
+    }
+    .home-cal-day:active, .home-cal-day.is-touch-pressed {
+      transform: scale(0.92) !important;
+      background: #DBEAFE !important;
+    }
+    .card.clickable:active, .card.clickable.is-touch-pressed,
+    .today-worship-notice-card:active, .today-worship-notice-card.is-touch-pressed,
+    .acc-section-bar:active, .acc-section-bar.is-touch-pressed,
+    .acc-sub-bar:active, .acc-sub-bar.is-touch-pressed,
+    .stat-box:active, .stat-box.is-touch-pressed,
+    .hero-banner:active, .hero-banner.is-touch-pressed,
+    .quick-link-btn:active, .quick-link-btn.is-touch-pressed,
+    .video-thumb-wrap:active, .video-thumb-wrap.is-touch-pressed,
+    .video-compact-row:active, .video-compact-row.is-touch-pressed {
+      transform: scale(0.975) translateY(1px) !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+      filter: brightness(0.97);
+    }
+    .settings-row-btn:active, .settings-row-btn.is-touch-pressed {
+      background: #EFF6FF !important;
+      transform: scale(0.99);
+    }
+
   </style>
 </head>
 <body>
@@ -5848,7 +5929,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=303" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=304" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -7874,6 +7955,7 @@
     </div>
   </div>
 
+  <label id="__iosHapticBridge" for="__iosHapticSwitch" aria-hidden="true" style="position:fixed; top:0; left:0; width:1px; height:1px; opacity:0.001; pointer-events:none; overflow:hidden; z-index:-1;"><input id="__iosHapticSwitch" type="checkbox" switch tabindex="-1" /></label>
   <div id="toast" class="toast" onclick="this.classList.remove('show')"></div>
 
   <script>
@@ -7926,8 +8008,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 303;
-    const APP_CACHE_NAME = 'right-youth-app-v10.203';
+    const APP_CLIENT_BUILD = 304;
+    const APP_CACHE_NAME = 'right-youth-app-v10.204';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -9262,7 +9344,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=303" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=304" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9286,8 +9368,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=303', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=303', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=304', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=304', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -11144,24 +11226,49 @@
     let hapticLevel = loadHapticLevel();
     let lastHapticTs = 0;
 
-    function triggerHapticFeedback(kind = 'light') {
+    function triggerIosSwitchHaptic(repeats = 1) {
+      try {
+        const lbl = document.getElementById('__iosHapticBridge');
+        if (!lbl) return;
+        lbl.click();
+        if (repeats > 1) {
+          setTimeout(() => { try { lbl.click(); } catch {} }, 28);
+        }
+      } catch {}
+    }
+
+    function triggerHapticFeedback(kind = 'light', fromGesture = false) {
       if (!hapticEnabled) return;
       const now = Date.now();
-      if (now - lastHapticTs < 65) return;
+      if (now - lastHapticTs < 55) return;
       lastHapticTs = now;
       try {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           const table = {
-            micro: { soft: 2, light: 3, medium: 4 },
-            light: { soft: 4, light: 5, medium: 7 },
-            normal: { soft: 6, light: 8, medium: 11 }
+            micro: { soft: 10, light: 12, medium: 16 },
+            light: { soft: 15, light: 20, medium: 26 },
+            normal: { soft: 22, light: 30, medium: 40 }
           };
           const preset = table[hapticLevel] || table.micro;
           const ms = preset[kind] || preset.light;
           navigator.vibrate(ms);
+          return;
+        }
+        if (fromGesture && typeof isIOS !== 'undefined' && isIOS) {
+          const rep = (hapticLevel === 'normal' && kind === 'medium') ? 2 : 1;
+          triggerIosSwitchHaptic(rep);
         }
       } catch {}
     }
+
+    window.testHapticFeedbackNow = () => {
+      if (!hapticEnabled) {
+        return showToast('먼저 [버튼 터치 진동] 스위치를 켜 주세요.');
+      }
+      lastHapticTs = 0;
+      triggerHapticFeedback('medium', true);
+      showToast('진동 테스트를 실행했습니다! (안드로이드·iOS 17.4+ 아이폰 지원)', 'ok');
+    };
 
     async function saveGlobalHapticConfigByAdmin(nextEnabled, nextLevel, toastMsg) {
       const user = getCurrentUser();
@@ -11176,7 +11283,7 @@
       saveCachedHapticConfig(norm.enabled, norm.level);
       if (norm.enabled) {
         lastHapticTs = 0;
-        triggerHapticFeedback('light');
+        triggerHapticFeedback('medium', true);
       }
       if (currentMainTab === 'manage' && currentManageSubTab === 'labels') {
         renderManageLabels(document.getElementById('manageContent'), user);
@@ -11230,19 +11337,83 @@
       );
     };
 
+    const TACTILE_TARGET_SELECTOR = [
+      'button', 'a.btn-outline', 'a.quick-link-btn', '.switch', '.role-check-chip',
+      '.color-dot', '.card.clickable', '.video-thumb-wrap', '.video-compact-row',
+      'summary', '.acc-section-bar', '.acc-sub-bar', '.stat-box', '.hero-banner',
+      '.today-worship-tab', '.today-worship-notice-card', '.home-cal-day',
+      '.settings-row-btn', '.cell-member-chip', '.att-roster-stat-card', '.diag-sim-btn'
+    ].join(', ');
+
+    function resolveTactileTarget(rawTarget) {
+      if (!rawTarget) return null;
+      const base = rawTarget.nodeType === 1 ? rawTarget : rawTarget.parentElement;
+      if (!base || typeof base.closest !== 'function') return null;
+      if (base.closest('#__iosHapticBridge')) return null;
+      const el = base.closest(TACTILE_TARGET_SELECTOR);
+      if (!el) return null;
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true') return null;
+      return el;
+    }
+
+    // 전역 눌림감(시각적 터치 피드백) 엔진: 모바일 빠른 탭에서도 확실한 눌림 유지
+    (function initGlobalTouchPressFeel() {
+      let pressedEl = null;
+      let pressedAt = 0;
+      let startX = 0;
+      let startY = 0;
+      let clearTimer = null;
+
+      function releasePressed(immediate = false) {
+        const el = pressedEl;
+        if (!el) return;
+        pressedEl = null;
+        if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+        const elapsed = Date.now() - pressedAt;
+        const remain = immediate ? 0 : Math.max(0, 95 - elapsed);
+        if (remain <= 0) {
+          el.classList.remove('is-touch-pressed');
+        } else {
+          clearTimer = setTimeout(() => {
+            el.classList.remove('is-touch-pressed');
+            clearTimer = null;
+          }, remain);
+        }
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        if (!e || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        const el = resolveTactileTarget(e.target);
+        if (!el) return;
+        if (pressedEl && pressedEl !== el) releasePressed(true);
+        pressedEl = el;
+        pressedAt = Date.now();
+        startX = Number(e.clientX || 0);
+        startY = Number(e.clientY || 0);
+        el.classList.add('is-touch-pressed');
+      }, { passive: true, capture: true });
+
+      document.addEventListener('pointermove', (e) => {
+        if (!pressedEl || !e) return;
+        const dx = Number(e.clientX || 0) - startX;
+        const dy = Number(e.clientY || 0) - startY;
+        if (Math.hypot(dx, dy) > 10) releasePressed(true);
+      }, { passive: true, capture: true });
+
+      document.addEventListener('pointerup', () => releasePressed(false), { passive: true, capture: true });
+      document.addEventListener('pointercancel', () => releasePressed(true), { passive: true, capture: true });
+    })();
+
     document.addEventListener('click', (e) => {
-      if (!hapticEnabled || !e || !e.target || e.target.nodeType !== 1) return;
-      const targetEl = e.target.closest(
-        'button, a.btn-outline, a.quick-link-btn, .switch, .role-check-chip, .color-dot, .card.clickable, .video-thumb-wrap, .video-compact-row, summary'
-      );
+      if (!hapticEnabled || !e || !e.isTrusted) return;
+      const targetEl = resolveTactileTarget(e.target);
       if (!targetEl) return;
-      if (targetEl.disabled || targetEl.getAttribute('aria-disabled') === 'true') return;
       if (targetEl.classList.contains('danger') || targetEl.classList.contains('btn-full') || targetEl.classList.contains('btn-attendance-cta')) {
-        triggerHapticFeedback('medium');
+        triggerHapticFeedback('medium', true);
       } else if (targetEl.classList.contains('switch') || targetEl.classList.contains('filter-chip') || targetEl.classList.contains('home-cal-day')) {
-        triggerHapticFeedback('soft');
+        triggerHapticFeedback('soft', true);
       } else {
-        triggerHapticFeedback('light');
+        triggerHapticFeedback('light', true);
       }
     }, true);
 
@@ -18909,7 +19080,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=303" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=304" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -23038,7 +23209,7 @@
                 <div class="setting-row" style="padding:2px 0 4px; border-bottom:none;">
                   <div>
                     <div class="setting-title" style="font-size:13px;">버튼 터치 진동 (전체 공통 · 관리자 전용)</div>
-                    <div class="setting-sub" style="font-size:11px;">변경 즉시 모든 기기에 실시간 반영됩니다. 일반 회원은 변경할 수 없습니다. (안드로이드 지원)</div>
+                    <div class="setting-sub" style="font-size:11px;">변경 즉시 모든 기기에 실시간 반영됩니다. 안드로이드·아이폰(iOS 17.4+ 탭틱) 진동과 전 기기 물리 눌림감이 함께 작동합니다.</div>
                   </div>
                   <label class="switch">
                     <input type="checkbox" ${hapticEnabled ? 'checked' : ''} onchange="toggleHapticEnabled(this.checked)" />
@@ -23050,6 +23221,9 @@
                     <button class="font-scale-btn ${hapticLevel === 'micro' ? 'active' : ''}" type="button" onclick="setHapticLevel('micro')">미세 (기본)</button>
                     <button class="font-scale-btn ${hapticLevel === 'light' ? 'active' : ''}" type="button" onclick="setHapticLevel('light')">약하게</button>
                     <button class="font-scale-btn ${hapticLevel === 'normal' ? 'active' : ''}" type="button" onclick="setHapticLevel('normal')">보통</button>
+                  </div>
+                  <div style="margin-top:7px; display:flex; justify-content:flex-end;">
+                    <button class="btn-sm" type="button" onclick="testHapticFeedbackNow()">진동 테스트</button>
                   </div>
                 ` : ''}
               </div>

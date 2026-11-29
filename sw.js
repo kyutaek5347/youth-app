@@ -1,4 +1,4 @@
-const CACHE_NAME = 'right-youth-app-v10.203';
+const CACHE_NAME = 'right-youth-app-v10.204';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
