@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=305" />
+  <link rel="manifest" href="./manifest.json?v=306" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=305" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=305" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=306" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=306" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5929,7 +5929,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=305" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=306" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8008,8 +8008,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 305;
-    const APP_CACHE_NAME = 'right-youth-app-v10.205';
+    const APP_CLIENT_BUILD = 306;
+    const APP_CACHE_NAME = 'right-youth-app-v10.206';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8018,7 +8018,7 @@
         window.history.replaceState({}, '', _bootUrl.pathname + (_bootUrl.search || '') + (_bootUrl.hash || ''));
       }
     } catch {}
-    const SHEET_SCHEMA_VERSION = 'v10.156-log-archive';
+    const SHEET_SCHEMA_VERSION = 'v10.206-calendar-direct';
     const SHEET_SCHEMA_TABS = [
       { id: 'attendance', name: '주간 출석부 (날짜별 탭)', isWeeklyAttendance: true, kind: 'state', addedIn: 'v10.151', rebuildable: true, desc: '예배·행사 날짜별 셀 주간 출석부 탭 (예: 26.11.29 · 구버전 누적 출석부 폐기)' },
       { id: 'members', name: '회원 명단', kind: 'state', addedIn: 'v10.20', rebuildable: true, desc: '성명·역할·가입일·상태·이전이름 (생일 열 폐기)' },
@@ -8036,6 +8036,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.206',
+        date: '2026.11.29',
+        added: ['구글 캘린더(.ics) Apps Script 직접 조회(fetch_calendar_ics) · 외부 CORS 프록시 지연 영구 해결'],
+        removed: [],
+        changed: ['관리자 동기화 시 Firestore 공용 캐시(spanDays·recId 보존) 자동 갱신으로 전체 회원 즉시 열람']
+      },
       {
         version: 'v10.156',
         date: '2026.11.27',
@@ -9344,7 +9351,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=305" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=306" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9368,8 +9375,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=305', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=305', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=306', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=306', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -9735,6 +9742,8 @@
     let homeCalEventsAttemptedKey = '';
     let homeCalEventsAttemptedTs = 0;
     let homeCalEventsLoading = false;
+    let homeCalLastSource = '';
+    let homeCalAppsScriptNeedsUpdate = false;
     let homeCalEventsError = '';
     let homeCalShowFallbackIframe = false;
     let cellLeaderLinks = [];
@@ -12713,6 +12722,15 @@
             if (auditLogs.length > 0) {
               syncUnsyncedAuditLogsToSheet().catch(() => {});
             }
+            // 시트(Apps Script) URL 로드 직후, 캘린더가 미로드/오류 상태라면 Apps Script 직접 조회로 즉시 복구
+            if (typeof ensureHomeGoogleCalendarLoaded === 'function' && homeCalendarConfig && (homeCalendarConfig.calendarId || homeCalendarConfig.icsUrl)) {
+              const curCalKey = (typeof getHomeCalendarCacheKey === 'function') ? getHomeCalendarCacheKey(homeCalendarConfig) : '';
+              if (curCalKey && (homeCalEventsLoadedKey !== curCalKey || !!homeCalEventsError)) {
+                homeCalEventsAttemptedKey = '';
+                homeCalEventsAttemptedTs = 0;
+                ensureHomeGoogleCalendarLoaded(true).catch(() => {});
+              }
+            }
           } else {
             sheetLiveInspection = null;
             sheetAutoInspectedUrl = '';
@@ -13551,6 +13569,7 @@
                 homeCalEventsLoadedKey = curKey;
                 homeCalEventsFetchedTs = snapTs || Date.now();
                 homeCalEventsError = '';
+                if (!homeCalLastSource) homeCalLastSource = 'firestore';
                 if (typeof saveCachedHomeCalEvents === 'function') saveCachedHomeCalEvents(curKey, homeCalBaseEvents);
               }
             }
@@ -17668,6 +17687,93 @@
       }
     }
 
+    async function fetchIcsTextViaAppsScript(icsUrl) {
+      const sheetUrl = (typeof getAdminSheetUrl === 'function') ? getAdminSheetUrl() : '';
+      if (!sheetUrl) return { attempted: false, text: '', httpCode: 0, unsupported: false };
+      try {
+        const res = await postToGoogleSheet({
+          action: 'fetch_calendar_ics',
+          icsUrl: String(icsUrl || '').trim()
+        }, sheetUrl, true, 12000);
+        if (res && res.readable && res.data && typeof res.data === 'object') {
+          const d = res.data;
+          if (d.ok && d.ics) {
+            const decoded = decodeIcsProxyPayload(d.ics);
+            if (decoded) {
+              homeCalAppsScriptNeedsUpdate = false;
+              return { attempted: true, text: decoded, httpCode: 200, unsupported: false, source: 'apps_script' };
+            }
+          }
+          const errStr = String(d.error || '');
+          if (errStr.includes('unknown_action')) {
+            homeCalAppsScriptNeedsUpdate = true;
+            return { attempted: true, text: '', httpCode: 0, unsupported: true };
+          }
+          const code = Number(d.httpCode || 0);
+          if (code === 403 || code === 404) {
+            homeCalAppsScriptNeedsUpdate = false;
+            return { attempted: true, text: '', httpCode: code, unsupported: false, source: 'apps_script' };
+          }
+        }
+      } catch {}
+      return { attempted: true, text: '', httpCode: 0, unsupported: false };
+    }
+
+    async function fetchIcsTextBestEffort(icsUrl) {
+      // 1순위: 연동된 Google Apps Script 서버 직접 조회 (CORS·차단 없음 · 0.3~1초)
+      const gasRes = await fetchIcsTextViaAppsScript(icsUrl);
+      if (gasRes.text) return gasRes;
+      if (gasRes.httpCode === 403 || gasRes.httpCode === 404) return gasRes;
+      // 2순위: Apps Script 미연동/구버전/일반회원인 경우 5개 CORS 프록시 병렬 폴백
+      const proxyRes = await fetchIcsTextViaCorsProxy(icsUrl);
+      if (proxyRes && proxyRes.text) return { ...proxyRes, source: 'proxy' };
+      return proxyRes || { text: '', httpCode: 0, source: '' };
+    }
+
+    function buildCompactCalendarSnapshotEvents(allParsed) {
+      const list = Array.isArray(allParsed) ? allParsed : [];
+      const todayIso = getKstNowInfo().iso;
+      const cutoffPastIso = addDaysIso(todayIso, -180);
+      const recurring = [];
+      const recentOrUpcoming = [];
+      const older = [];
+      list.forEach(ev => {
+        if (!ev || !ev.startIso) return;
+        if (ev.rrule) {
+          recurring.push(ev);
+        } else if ((ev.endIso || ev.startIso) >= cutoffPastIso) {
+          recentOrUpcoming.push(ev);
+        } else {
+          older.push(ev);
+        }
+      });
+      recentOrUpcoming.sort((a, b) => String(a.startIso || '').localeCompare(String(b.startIso || '')));
+      older.sort((a, b) => String(b.startIso || '').localeCompare(String(a.startIso || '')));
+      const selected = [...recurring, ...recentOrUpcoming, ...older].slice(0, 260);
+      return selected.map(ev => {
+        const sIso = String(ev.startIso || '');
+        const eIso = String(ev.endIso || sIso);
+        const span = Number.isFinite(Number(ev.spanDays))
+          ? Math.max(0, Math.min(60, Number(ev.spanDays)))
+          : Math.max(0, Math.min(60, Math.round((isoToUtcMs(eIso) - isoToUtcMs(sIso)) / 86400000)));
+        return {
+          uid: String(ev.uid || '').slice(0, 80),
+          recId: String(ev.recId || '').slice(0, 20),
+          summary: String(ev.summary || '').slice(0, 90),
+          description: String(ev.description || '').slice(0, 300),
+          location: String(ev.location || '').slice(0, 90),
+          startIso: sIso,
+          endIso: eIso,
+          spanDays: span,
+          startTime: String(ev.startTime || ''),
+          endTime: String(ev.endTime || ''),
+          allDay: !!ev.allDay,
+          rrule: ev.rrule || '',
+          exdates: Array.isArray(ev.exdates) ? ev.exdates.slice(0, 30) : []
+        };
+      });
+    }
+
     async function fetchIcsTextViaCorsProxy(icsUrl) {
       const cleanUrl = String(icsUrl || '').trim();
       if (!/^https:\/\/calendar\.google\.com\/calendar\/ical\//i.test(cleanUrl)) {
@@ -17804,13 +17910,15 @@
       }
 
       try {
-        const results = await Promise.all(feedUrls.map(u => fetchIcsTextViaCorsProxy(u)));
+        const results = await Promise.all(feedUrls.map(u => fetchIcsTextBestEffort(u)));
         const allParsed = [];
         let okCnt = 0;
         let deniedHttpCode = 0;
+        let usedSource = '';
         results.forEach(res => {
           if (res && res.text) {
             okCnt++;
+            if (res.source === 'apps_script' || !usedSource) usedSource = res.source || 'proxy';
             parseIcsEventsText(res.text).forEach(ev => allParsed.push(ev));
           } else if (res && (res.httpCode === 403 || res.httpCode === 404)) {
             deniedHttpCode = res.httpCode;
@@ -17821,31 +17929,22 @@
           homeCalEventsLoadedKey = cacheKey;
           homeCalEventsFetchedTs = Date.now();
           homeCalEventsError = '';
+          homeCalLastSource = usedSource || 'proxy';
           homeCalShowFallbackIframe = false;
           saveCachedHomeCalEvents(cacheKey, allParsed);
-          // 관리자가 성공적으로 불러오면 Firestore 공용 캐시에 저장해 모든 회원이 0.1초 만에 즉시 열람
+          // 관리자가 성공적으로 불러오면 Firestore 공용 캐시에 저장해 모든 회원이 외부 프록시 없이 즉시 열람
           const uCur = getCurrentUser();
           if (uCur && uCur.isSuperAdmin) {
-            const compact = allParsed.slice(0, 250).map(ev => ({
-              uid: String(ev.uid || '').slice(0, 80),
-              summary: String(ev.summary || '').slice(0, 90),
-              description: String(ev.description || '').slice(0, 300),
-              location: String(ev.location || '').slice(0, 90),
-              startIso: String(ev.startIso || ''),
-              endIso: String(ev.endIso || ''),
-              startTime: String(ev.startTime || ''),
-              endTime: String(ev.endTime || ''),
-              allDay: !!ev.allDay,
-              rrule: ev.rrule || null,
-              exdates: Array.isArray(ev.exdates) ? ev.exdates.slice(0, 30) : []
-            }));
+            const compact = buildCompactCalendarSnapshotEvents(allParsed);
             db.collection('config').doc('layout').set({
-              homeCalendarSnapshot: { key: cacheKey, ts: Date.now(), events: compact }
+              homeCalendarSnapshot: { key: cacheKey, ts: Date.now(), source: homeCalLastSource, events: compact }
             }, { merge: true }).catch(() => {});
           }
         } else if (homeCalEventsLoadedKey !== cacheKey) {
           if (deniedHttpCode === 403 || deniedHttpCode === 404) {
             homeCalEventsError = '구글 캘린더가 비공개 상태이거나 캘린더 ID가 올바르지 않습니다. (Google 캘린더 설정 → [공개 사용 설정]을 체크해 주세요)';
+          } else if (homeCalAppsScriptNeedsUpdate) {
+            homeCalEventsError = '외부 중계 지연 · Apps Script를 v10.206으로 새 버전 배포하면 지연 없이 즉시 불러옵니다.';
           } else {
             homeCalEventsError = '일정을 불러오는 중 일시적인 지연이 발생했습니다. [다시 불러오기]를 눌러 주세요.';
           }
@@ -17897,7 +17996,16 @@
     window.refreshHomeCalendarEvents = async () => {
       homeCalShowFallbackIframe = false;
       await ensureHomeGoogleCalendarLoaded(true);
-      if (!homeCalEventsError) showToast('구글 캘린더 일정을 최신화했습니다.', 'ok');
+      const u = getCurrentUser();
+      if (u && currentMainTab === 'manage' && currentManageSubTab === 'content') {
+        renderManageContent(document.getElementById('manageContent'), u);
+      }
+      if (!homeCalEventsError) {
+        const srcTxt = homeCalLastSource === 'apps_script' ? ' (Apps Script 직접 연동)' : '';
+        showToast(`구글 캘린더 일정 ${homeCalBaseEvents.length}건을 최신화했습니다!${srcTxt}`, 'ok');
+      } else {
+        showToast(homeCalEventsError, 'warn');
+      }
     };
 
     window.toggleHomeCalendarFallbackIframe = (useIframe) => {
@@ -18800,6 +18908,23 @@
                 </div>
               ` : ''}
             </div>
+            ${isSuperAdminUser && calLinked ? (() => {
+              const hasSheetUrl = !!getAdminSheetUrl();
+              const calSrcBadge = homeCalLastSource === 'apps_script'
+                ? '<span class="tag green">Apps Script 직접 연동 작동 중</span>'
+                : (homeCalAppsScriptNeedsUpdate
+                  ? '<span class="tag warm">Apps Script v10.206 배포 필요</span>'
+                  : (hasSheetUrl ? '<span class="tag">Apps Script 직접 조회 대기</span>' : '<span class="tag slate">시트 미연동 (프록시 모드)</span>'));
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:11.5px; color:#334155;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    ${calSrcBadge}
+                    <span>불러온 일정 <b>${homeCalBaseEvents.length}건</b></span>
+                  </div>
+                  <button class="btn-sm" type="button" style="padding:4px 9px; font-size:11px;" onclick="refreshHomeCalendarEvents()">지금 일정 동기화</button>
+                </div>
+              `;
+            })() : ''}
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
               <button id="saveHomeCalBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:10px 12px; font-size:13px;" onclick="handleSaveHomeCalendarConfig()">캘린더 연동 저장</button>
               ${isSuperAdminUser && calLinked ? `<button class="btn-sm danger" type="button" style="padding:0 11px;" onclick="handleClearHomeCalendarConfig()">해제</button>` : ''}
@@ -19169,7 +19294,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=305" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=306" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -32303,6 +32428,8 @@
         || String(data.version || '').includes('v10.154')
         || String(data.version || '').includes('v10.155')
         || String(data.version || '').includes('v10.156')
+        || String(data.version || '').includes('v10.206')
+        || data.supportsCalendarFetch === true
         || data.supportsLogRetention === true
         || data.supportsWeeklyAttendance === true
         || data.supportsWeeklyAutoTrigger === true
