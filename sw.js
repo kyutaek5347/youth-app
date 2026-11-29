@@ -1,4 +1,4 @@
-const CACHE_NAME = 'right-youth-app-v10.209';
+const CACHE_NAME = 'right-youth-app-v10.210';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -110,8 +110,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: './icon-192.png?v=309',
-      badge: './badge-96.png?v=309',
+      icon: './icon-192.png?v=310',
+      badge: './badge-96.png?v=310',
       tag,
       renotify: true,
       data: { url: openUrl, route, kind: String(data.kind || '') }
