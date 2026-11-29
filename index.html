@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=302" />
+  <link rel="manifest" href="./manifest.json?v=303" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=302" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=302" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=303" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=303" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -4660,21 +4660,25 @@
     .home-cal-day {
       background: #FFFFFF;
       border: none;
-      min-height: 68px;
-      padding: 4px 2.5px 4px;
+      min-height: 52px;
+      padding: 7px 2px 6px;
       display: flex;
       flex-direction: column;
-      align-items: stretch;
+      align-items: center;
       justify-content: flex-start;
-      text-align: left;
+      gap: 5px;
+      text-align: center;
       cursor: pointer;
       font-family: inherit;
       overflow: hidden;
       min-width: 0;
       transition: background 0.12s ease;
     }
+    .home-cal-day.has-event {
+      background: #F4F8FF;
+    }
     .home-cal-day:active {
-      background: #EFF6FF;
+      background: #DBEAFE;
     }
     .home-cal-day.empty {
       background: #F8FAFC;
@@ -4683,21 +4687,20 @@
     }
     .home-cal-day.selected {
       background: #EFF6FF;
-      box-shadow: inset 0 0 0 1.5px #2563EB;
+      box-shadow: inset 0 0 0 1.8px #2563EB;
     }
     .home-cal-day-num-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 2px;
-      padding: 0 1px;
+      justify-content: center;
+      width: 100%;
     }
     .home-cal-day-num {
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #1E293B;
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
@@ -4710,37 +4713,38 @@
       background: #111827;
       color: #FDE68A !important;
     }
-    .home-cal-ev-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-      width: 100%;
+    .home-cal-ev-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 10px;
+      max-width: 100%;
+      line-height: 1;
     }
-    .home-cal-ev-pill {
-      display: block;
-      width: 100%;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.28;
-      padding: 1.5px 3.5px;
-      border-radius: 4px;
-      background: #DBEAFE;
-      color: #1E40AF;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .home-cal-ev-dot {
+      display: inline-block;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 999px;
+      background: #2563EB;
+      flex-shrink: 0;
     }
-    .home-cal-ev-pill.allday {
-      background: #EDE9FE;
-      color: #5B21B6;
+    .home-cal-ev-dot.allday {
+      background: #7C3AED;
     }
     .home-cal-ev-more {
-      font-size: 9.5px;
-      font-weight: 800;
-      color: #64748B;
-      padding-left: 2px;
-      line-height: 1.15;
+      font-size: 9px;
+      font-weight: 900;
+      color: #1D4ED8;
+      line-height: 1;
+      letter-spacing: -0.3px;
+    }
+    .home-cal-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
     .home-cal-foot-bar {
       display: flex;
@@ -4811,13 +4815,15 @@
       overflow-wrap: anywhere;
     }
     @media (min-width: 600px) {
-      .home-cal-day { min-height: 82px; padding: 5px 4px; }
-      .home-cal-ev-pill { font-size: 11px; padding: 2px 5px; }
+      .home-cal-day { min-height: 58px; padding: 8px 4px 7px; }
+      .home-cal-day-num { font-size: 13px; width: 26px; height: 26px; }
+      .home-cal-ev-dot { width: 7px; height: 7px; }
       .home-cal-frame-wrap { height: 480px; }
     }
     @media (max-width: 380px) {
-      .home-cal-day { min-height: 62px; padding: 3px 1.5px; }
-      .home-cal-ev-pill { font-size: 9.2px; padding: 1px 2.5px; }
+      .home-cal-day { min-height: 48px; padding: 6px 1px 5px; gap: 4px; }
+      .home-cal-day-num { font-size: 12px; width: 22px; height: 22px; }
+      .home-cal-ev-dot { width: 6px; height: 6px; }
     }
 
     /* v10.186 셀장 전용 링크창 · NEW 자동 해제 페이드 · 전역 버튼 터치감 */
@@ -5842,7 +5848,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=302" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=303" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6412,8 +6418,10 @@
         <button class="close-btn" data-close="homeCalDayModal">✕</button>
       </div>
       <div id="homeCalDayModalBody"></div>
-      <div style="display:flex; margin-top:12px;">
-        <button class="btn-dark" type="button" style="width:100%; border:none; border-radius:10px; padding:11px 18px; font-size:13px; font-weight:800; cursor:pointer;" data-close="homeCalDayModal">닫기</button>
+      <div style="display:flex; gap:6px; margin-top:12px;">
+        <button class="btn-outline" type="button" style="padding:10px 12px; font-size:12.5px; font-weight:800; white-space:nowrap;" onclick="shiftHomeCalDayModal(-1)">‹ 이전 날</button>
+        <button class="btn-dark" type="button" style="flex:1; border:none; border-radius:10px; padding:11px 14px; font-size:13px; font-weight:800; cursor:pointer;" data-close="homeCalDayModal">닫기</button>
+        <button class="btn-outline" type="button" style="padding:10px 12px; font-size:12.5px; font-weight:800; white-space:nowrap;" onclick="shiftHomeCalDayModal(1)">다음 날 ›</button>
       </div>
     </div>
   </div>
@@ -7918,8 +7926,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 302;
-    const APP_CACHE_NAME = 'right-youth-app-v10.202';
+    const APP_CLIENT_BUILD = 303;
+    const APP_CACHE_NAME = 'right-youth-app-v10.203';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -9254,7 +9262,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=302" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=303" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9278,8 +9286,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=302', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=302', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=303', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=303', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -15372,7 +15380,7 @@
           keywords: `${getTabLabel('home')} 메인 홈 오늘의 예배 설교제목 본문 찬양리스트 캘린더 구글 캘린더 스와이프 일정 광고 공지 소식 미리보기 새신자 출석 체크 주일예배 행사`,
           steps: [
             `<b>오늘의 예배 확인:</b> <b>${hLbl}</b> 달력 위 <b>오늘의 예배</b> 카드에서 <b>설교·본문 / 찬양리스트 / 광고</b> 3개 탭을 좌우로 넘기거나 탭을 눌러 확인할 수 있습니다. 설교제목 바로 아래에 본문 말씀이 함께 표시되며, <b>[광고]</b> 탭에서는 카드를 눌러 전체 본문을 볼 수 있습니다.`,
-            `<b>청년부 캘린더 일정 확인 (열람 전용):</b> 달력을 좌우로 밀어 이전·다음 달로 이동하고, 원하는 날짜를 누르면 시간·장소·상세 일정을 자세히 볼 수 있습니다.`,
+            `<b>청년부 캘린더 일정 확인 (열람 전용):</b> 일정이 있는 날짜는 점(•)으로 표시되며, 해당 날짜를 누르면 시간·장소·상세 일정을 바로 확인할 수 있습니다. 달력을 좌우로 밀어 이전·다음 달로 이동할 수 있습니다.`,
             `<b>새가족 환영 카드:</b> 새로 온 새가족이 있으면 <b>${hLbl}</b> 상단에 환영 카드가 자동으로 표시됩니다.`,
             `<b>예배 · 특별 행사 출석 체크:</b> 설정된 주일 예배 시간(기본 일요일 14:00~15:30) 또는 특별 행사 시간에만 <b>${hLbl}</b> 맨 위에 <b>초록색 출석 카드</b>가 자동으로 나타납니다.`,
             `<b>출석O / 출석X 선택 및 주간 출석부 반영:</b> <b>[출석O]</b> 또는 <b>[출석X]</b> 버튼을 누르면 출석이 즉시 기록되고 카드가 닫힙니다. 구글 시트 주간 출석부에는 출석한 지체(<b>출석O</b>)만 소속 셀 칸에 <b>○</b>로 자동 체크되며, 불참·미응답은 빈칸으로 유지됩니다. 내 출석 이력은 하단 <b>[${stLbl}] → 내 계정 관리</b>에서 확인할 수 있습니다.`
@@ -17705,8 +17713,27 @@
       }
 
       document.getElementById('homeCalDayModal').classList.add('open');
-      const u = getCurrentUser();
-      if (u && currentMainTab === 'home') renderHomeView(u);
+      const gridBody = document.getElementById('homeCalGridBody');
+      if (gridBody) {
+        let matched = false;
+        gridBody.querySelectorAll('.home-cal-day[data-cal-iso]').forEach(btn => {
+          const isMatch = btn.getAttribute('data-cal-iso') === iso;
+          btn.classList.toggle('selected', isMatch);
+          if (isMatch) matched = true;
+        });
+        if (!matched) {
+          const u = getCurrentUser();
+          if (u && currentMainTab === 'home') renderHomeView(u);
+        }
+      }
+    };
+
+    window.shiftHomeCalDayModal = (deltaDays) => {
+      const baseIso = normalizeDateAnyInput(homeCalSelectedIso) || getKstNowInfo().iso;
+      const [y, m, d] = baseIso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + Number(deltaDays || 0)));
+      const nextIso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+      openHomeCalDayModal(nextIso);
     };
 
     window.jumpToManageHomeCalendar = () => {
@@ -17818,7 +17845,7 @@
               <div class="home-cal-empty">
                 <div class="empty-state-svg">${renderMonoSvg('calendar', 28)}</div>
                 <div style="font-size:14px; font-weight:800; color:#1E293B; margin-bottom:4px;">${isAdmin ? '구글 캘린더를 아직 연동하지 않았습니다' : '구글 캘린더 일정을 준비 중입니다'}</div>
-                <div style="font-size:12px; color:#64748B; line-height:1.5;">${isAdmin ? '구글 캘린더 ID 또는 삽입 코드를 저장하면 홈 상단 달력에 일정이 한 줄 미리보기로 표시됩니다.' : '관리자가 구글 캘린더를 연동하면 청년부 일정이 달력에 표시됩니다.'}</div>
+                <div style="font-size:12px; color:#64748B; line-height:1.5;">${isAdmin ? '구글 캘린더 ID 또는 삽입 코드를 저장하면 홈 달력에 일정이 표시되고, 날짜를 눌러 상세 일정을 확인할 수 있습니다.' : '관리자가 구글 캘린더를 연동하면 청년부 일정이 달력에 표시됩니다.'}</div>
                 ${isAdmin ? `<button class="btn-sm primary" type="button" style="margin-top:11px; padding:8px 13px;" onclick="jumpToManageHomeCalendar()">구글 캘린더 연동하기</button>` : ''}
               </div>
             </div>
@@ -17848,7 +17875,7 @@
           </div>
           <div class="home-cal-foot-bar">
             <span>구글 캘린더 원본 화면으로 표시 중</span>
-            <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="toggleHomeCalendarFallbackIframe(false)">미리보기 달력으로 전환</button>
+            <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="toggleHomeCalendarFallbackIframe(false)">앱 달력으로 전환</button>
           </div>
         `;
       } else if (!hasData && (homeCalEventsLoading || needsInitialFetch)) {
@@ -17881,19 +17908,23 @@
           const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const dow = (firstDow + d - 1) % 7;
           const evs = dayMap.get(iso) || [];
+          const hasEv = evs.length > 0;
           const cls = [
             'home-cal-day',
             dow === 0 ? 'sun' : (dow === 6 ? 'sat' : ''),
+            hasEv ? 'has-event' : '',
             iso === todayIso ? 'today' : '',
             iso === homeCalSelectedIso ? 'selected' : ''
           ].filter(Boolean).join(' ');
-          const previewHtml = evs.slice(0, 2).map(ev =>
-            `<span class="home-cal-ev-pill ${ev.allDay ? 'allday' : ''}">${escapeHtml(ev.summary)}</span>`
-          ).join('') + (evs.length > 2 ? `<span class="home-cal-ev-more">+${evs.length - 2}</span>` : '');
+          const maxDots = evs.length > 3 ? 2 : 3;
+          const dotsHtml = hasEv
+            ? `<div class="home-cal-ev-indicator" aria-hidden="true">${evs.slice(0, maxDots).map(ev => `<span class="home-cal-ev-dot ${ev.allDay ? 'allday' : ''}"></span>`).join('')}${evs.length > 3 ? `<span class="home-cal-ev-more">+${evs.length - 2}</span>` : ''}</div>`
+            : '<div class="home-cal-ev-indicator" aria-hidden="true"></div>';
+          const ariaTxt = hasEv ? `${m}월 ${d}일 · 일정 ${evs.length}건` : `${m}월 ${d}일`;
           cells.push(`
-            <button class="${cls}" type="button" onclick="openHomeCalDayModal('${iso}')">
+            <button class="${cls}" type="button" data-cal-iso="${iso}" aria-label="${ariaTxt}" onclick="openHomeCalDayModal('${iso}')">
               <div class="home-cal-day-num-row"><span class="home-cal-day-num">${d}</span></div>
-              ${previewHtml ? `<div class="home-cal-ev-list">${previewHtml}</div>` : ''}
+              ${dotsHtml}
             </button>
           `);
         }
@@ -17923,7 +17954,7 @@
             </div>
           </div>
           <div class="home-cal-foot-bar">
-            <span>날짜를 누르면 상세 일정 · 좌우로 밀어 월 이동</span>
+            <span class="home-cal-legend"><span class="home-cal-ev-dot"></span><span>일정 있음 · 날짜를 눌러 상세 일정 확인 · 좌우 스와이프</span></span>
             ${homeCalEventsLoading ? '<span style="color:#2563EB; font-weight:700;">동기화 중...</span>' : ''}
           </div>
         `;
@@ -18878,7 +18909,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=302" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=303" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
