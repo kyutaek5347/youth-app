@@ -225,7 +225,7 @@ service cloud.firestore {
       );
     }
 
-    // ===== 8. 설교 · 주간 찬양 콘티 영상 (찬양 콘티는 최고 관리자 전용) =====
+    // ===== 8. 주간 설교 · 찬양 콘티 영상 (등록·수정·삭제 최고 관리자 전용) =====
     match /videos/{docId} {
       allow read: if isAdmin() || isObserver() || (
         isApprovedMember() && (
@@ -233,26 +233,7 @@ service cloud.firestore {
           resource.data.uid == request.auth.uid
         )
       );
-      allow create: if isAdmin() || (
-        isApprovedMember() &&
-        request.resource.data.uid == request.auth.uid &&
-        request.resource.data.category != 'CCM' &&
-        request.resource.data.category != '찬양'
-      );
-      allow update: if isAdmin() || (
-        isApprovedMember() &&
-        resource.data.uid == request.auth.uid &&
-        resource.data.category != 'CCM' &&
-        resource.data.category != '찬양' &&
-        request.resource.data.category != 'CCM' &&
-        request.resource.data.category != '찬양'
-      );
-      allow delete: if isAdmin() || (
-        isApprovedMember() &&
-        resource.data.uid == request.auth.uid &&
-        resource.data.category != 'CCM' &&
-        resource.data.category != '찬양'
-      );
+      allow create, update, delete: if isAdmin();
     }
 
     // ===== 9. 위변조·삭제 불가 보안 감사 로그 =====
