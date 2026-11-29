@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=293" />
+  <link rel="manifest" href="./manifest.json?v=294" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=293" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=293" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=294" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=294" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5461,6 +5461,68 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+
+    /* v10.194 오늘의 예배 광고 탭 (제목 + 한 줄 미리보기 + 전체 보기) */
+    .today-worship-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    .today-worship-ad-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 235px;
+      overflow-y: auto;
+      padding-right: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .today-worship-notice-card {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 11px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: transform 0.09s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .today-worship-notice-card:active {
+      transform: scale(0.988);
+      background: #F8FAFC;
+      border-color: #94A3B8;
+    }
+    .today-worship-notice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .today-worship-notice-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.35;
+      margin: 0 0 3px;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
     @media (max-width: 440px) {
       .today-worship-tab { font-size: 11px; padding: 6px 2px; }
       .today-worship-sermon-title { font-size: 15.5px; }
@@ -5492,7 +5554,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=293" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=294" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6646,10 +6708,12 @@
       </div>
       <div class="form-group">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
-          <label class="form-label" for="twAdTextInput" style="margin:0;">4. 광고 (한 줄에 한 항목)</label>
-          <button class="btn-sm" type="button" style="padding:3px 8px; font-size:11px;" onclick="fillTodayWorshipAdsFromNotices()">홈 광고 불러오기</button>
+          <label class="form-label" style="margin:0;">4. 광고 (실시간 연동)</label>
+          <button class="btn-sm primary" type="button" style="padding:4px 9px; font-size:11px;" onclick="openAddNoticeFromTodayWorship()">+ 새 광고 등록</button>
         </div>
-        <textarea id="twAdTextInput" class="form-textarea" style="min-height:80px;" maxlength="800" placeholder="비워두면 현재 게시 중인 홈 광고 최신 3건이 자동으로 표시됩니다"></textarea>
+        <div class="info-box" style="margin-top:0; padding:9px 11px; font-size:12px;">
+          <b>[광고]</b> 탭은 <b>홈 광고 관리</b>에 등록된 글을 그대로 불러와 <b>제목과 한 줄 미리보기</b>로 보여주며, 누르면 전체 내용을 볼 수 있습니다.
+        </div>
       </div>
       <div style="display:flex; gap:8px; margin-top:6px;">
         <button id="saveTodayWorshipBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:12px;" onclick="handleSaveTodayWorshipConfig()">오늘의 예배 저장</button>
@@ -7507,8 +7571,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 293;
-    const APP_CACHE_NAME = 'right-youth-app-v10.193';
+    const APP_CLIENT_BUILD = 294;
+    const APP_CACHE_NAME = 'right-youth-app-v10.194';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -7868,7 +7932,7 @@
     const DEFAULT_UI_TEXTS = Object.fromEntries(UI_TEXT_REGISTRY.map(x => [x.key, x.defaultVal]));
 
     const MANAGE_SUBTAB_REGISTRY = [
-      { id: 'content', labelKey: 'manageContent', defaultIcon: '🎨', defaultLabel: '화면·공지 관리', intro: '홈 상단 오늘의 예배, 구글 캘린더 연동, 새가족 환영 카드와 캘린더 아래 광고 목록을 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canManageNotices || p.canObserveManage) },
+      { id: 'content', labelKey: 'manageContent', defaultIcon: '🎨', defaultLabel: '화면·공지 관리', intro: '홈 상단 오늘의 예배(설교제목·본문·찬양리스트·광고), 구글 캘린더 연동 및 새가족 환영 카드를 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canManageNotices || p.canObserveManage) },
       { id: 'quicklinks', labelKey: 'manageQuickLinks', defaultIcon: '🔗', defaultLabel: '사이트 바로가기 관리', intro: '하단 바로가기 메뉴에 표시되는 인스타그램·유튜브·교회 홈페이지 등 외부 사이트 링크를 관리합니다.', permCheck: p => !!(p.canEditLayout || p.canObserveManage) },
       { id: 'celllinks', labelKey: 'manageCellLinks', defaultIcon: '🧭', defaultLabel: '셀장 전용', intro: '관리자가 셀장에게 공유하는 전용 링크를 관리합니다. 링크를 공유하면 셀장 화면의 상단 QR 버튼 옆에 바로가기 버튼이 자동으로 표시됩니다.', permCheck: p => !!p.canManageMembers },
       { id: 'videos', labelKey: 'manageVideos', defaultIcon: '🎬', defaultLabel: '영상 관리', intro: '게시(추천)된 설교·CCM 유튜브 영상을 검토·승인하고, 공식 채널 화이트리스트와 세부 탭을 관리합니다.', permCheck: p => !!(p.canManageMembers || p.canObserveManage) },
@@ -8836,7 +8900,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=293" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=294" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -8860,8 +8924,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=293', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=293', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=294', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=294', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -16238,37 +16302,64 @@
         </div>
       `;
 
-      // 4) 광고 슬라이드 (직접 입력 우선, 비어있으면 홈 광고 최신 3건 자동 연동)
-      const manualAdLines = cfg.adText
-        ? cfg.adText.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
-        : [];
-      const autoAds = manualAdLines.length === 0 ? (visibleNotices || []).slice(0, 3) : [];
-      const adHtml = `
-        <div class="today-worship-slide">
-          <div class="today-worship-slide-kicker">
-            ${renderUiIconHtml('notice', { forceOutline: true })}
-            <span>광고</span>
-            ${manualAdLines.length === 0 && autoAds.length > 0 ? '<span class="tag warm" style="font-size:10px; padding:1.5px 6px;">홈 광고 자동연동</span>' : ''}
+      // 4) 광고 슬라이드 (기존 홈 광고 기능 통합 · 제목 + 한 줄 미리보기 + 클릭 시 전체 내용 보기)
+      const perms = (user && user.role && user.role.perms) ? user.role.perms : {};
+      const totalUnreadNotices = (visibleNotices || []).filter(n => isNoticeUnread(n, user)).length;
+      let adBodyHtml = '';
+      if (homeContentPermError && !homeBlocksLoaded) {
+        adBodyHtml = `
+          <div class="today-worship-empty" style="background:#FFF5F5; border-color:#FCA5A5; color:#991B1B;">
+            <div style="font-weight:800; margin-bottom:4px;">광고를 불러올 권한이 필요합니다</div>
+            <div style="font-size:11.5px; margin-bottom:8px;">관리자에게 최신 Firestore 보안 규칙 게시를 요청해 주세요.</div>
+            <button class="btn-sm primary" type="button" onclick="retryLoadHomeContent()">다시 불러오기</button>
           </div>
-          ${manualAdLines.length > 0
-            ? `<ol class="today-worship-list">
-                ${manualAdLines.slice(0, 6).map((line, i) => `
-                  <li class="today-worship-list-item">
-                    <span class="today-worship-num" style="background:#FEF3C7; color:#B45309;">${i + 1}</span>
-                    <span>${escapeHtml(line.replace(/^\d+[.)\s]+/, '').trim() || line)}</span>
-                  </li>
-                `).join('')}
-              </ol>`
-            : (autoAds.length > 0
-                ? `<div style="display:flex; flex-direction:column; gap:5px;">
-                    ${autoAds.map(n => `
-                      <button class="today-worship-ad-item" type="button" onclick="openDetail('${escapeJsAttr(n.id)}')">
-                        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(n.title)}</span>
-                        <span style="font-size:11px; opacity:0.7; flex-shrink:0;">보기 ›</span>
-                      </button>
-                    `).join('')}
-                  </div>`
-                : `<div class="today-worship-empty">${isAdmin ? '광고를 입력하거나 아래 홈 광고를 등록하면 자동 표시됩니다.' : '등록된 예배 광고가 없습니다.'}</div>`)}
+        `;
+      } else if (!homeNoticesLoaded) {
+        adBodyHtml = `
+          <div class="today-worship-empty" style="padding:18px 12px;">
+            <div class="spinner" style="width:22px; height:22px; margin:0 auto 8px; border-color:#E2E8F0; border-top-color:#111827;"></div>
+            <div>광고를 불러오는 중입니다...</div>
+          </div>
+        `;
+      } else if (!visibleNotices || visibleNotices.length === 0) {
+        adBodyHtml = `<div class="today-worship-empty">${perms.canManageNotices ? '등록된 광고가 없습니다. 오른쪽 위 [+ 글쓰기]로 광고를 등록해 보세요.' : '등록된 광고가 없습니다.'}</div>`;
+      } else {
+        adBodyHtml = `
+          <div class="today-worship-ad-scroll">
+            ${visibleNotices.map(n => {
+              const isNewN = isNoticeUnread(n, user);
+              const previewText = String(n.body || '').replace(/\s+/g, ' ').trim();
+              return `
+                <button class="today-worship-notice-card" type="button" onclick="openDetail('${escapeJsAttr(n.id)}')">
+                  <div class="today-worship-notice-top">
+                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                      ${isNewN ? '<span class="new-badge">NEW</span>' : ''}
+                      <span class="tag warm" style="font-size:10px; padding:2px 6px;">광고</span>
+                      ${getPublishState(n) === 'scheduled' ? getPublishStateBadgeHtml(n) : ''}
+                      ${getAudienceBadgeHtml(n)}
+                    </div>
+                    <span class="card-date" style="font-size:10.5px;">${escapeHtml(n.date || '')}</span>
+                  </div>
+                  <div class="today-worship-notice-title" style="margin-bottom:${previewText ? '3px' : '0'};">${escapeHtml(n.title)}</div>
+                  ${previewText ? `<p class="notice-preview-one-line" style="font-size:12px;">${escapeHtml(previewText)}</p>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const adHtml = `
+        <div class="today-worship-slide" style="justify-content:flex-start;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; flex-wrap:wrap;">
+            <div class="today-worship-slide-kicker" style="margin-bottom:0;">
+              ${renderUiIconHtml('notice', { forceOutline: true })}
+              <span>광고</span>
+              ${buildSubTabBadgeHtml(totalUnreadNotices)}
+            </div>
+            ${perms.canManageNotices ? `<button class="btn-sm primary" type="button" style="padding:3px 9px; font-size:11px;" onclick="openAddNoticeModal()">+ 글쓰기</button>` : ''}
+          </div>
+          ${adBodyHtml}
         </div>
       `;
 
@@ -16298,7 +16389,7 @@
             </div>
             <div id="todayWorshipTabs" class="today-worship-tabs">
               ${labels.map((lbl, idx) => `
-                <button class="today-worship-tab ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" onclick="goToTodayWorshipSlide(${idx})">${lbl}</button>
+                <button class="today-worship-tab ${idx === todayWorshipSlideIdx ? 'active' : ''}" type="button" onclick="goToTodayWorshipSlide(${idx})">${lbl}${(idx === 3 && totalUnreadNotices > 0) ? `<span class="today-worship-tab-badge">${totalUnreadNotices > 9 ? '9+' : totalUnreadNotices}</span>` : ''}</button>
               `).join('')}
             </div>
             <div id="todayWorshipTrack" class="today-worship-track">
@@ -16325,8 +16416,12 @@
       document.getElementById('twSermonTitleInput').value = cfg.sermonTitle || '';
       document.getElementById('twScriptureInput').value = cfg.scripture || '';
       document.getElementById('twPraiseListInput').value = cfg.praiseList || '';
-      document.getElementById('twAdTextInput').value = cfg.adText || '';
       document.getElementById('todayWorshipModal').classList.add('open');
+    };
+
+    window.openAddNoticeFromTodayWorship = () => {
+      document.getElementById('todayWorshipModal').classList.remove('open');
+      openAddNoticeModal();
     };
 
     window.fillTodayWorshipPraiseFromCcm = () => {
@@ -16388,9 +16483,9 @@
       const sermonTitle = String(document.getElementById('twSermonTitleInput').value || '').trim().slice(0, 80);
       const scripture = String(document.getElementById('twScriptureInput').value || '').trim().slice(0, 200);
       const praiseList = String(document.getElementById('twPraiseListInput').value || '').trim().slice(0, 800);
-      const adText = String(document.getElementById('twAdTextInput').value || '').trim().slice(0, 800);
+      const adText = '';
 
-      if (!enforceInputSecurity(`${dateLabel}\n${sermonTitle}\n${scripture}\n${praiseList}\n${adText}`, '오늘의 예배', true)) return;
+      if (!enforceInputSecurity(`${dateLabel}\n${sermonTitle}\n${scripture}\n${praiseList}`, '오늘의 예배', true)) return;
 
       const btn = document.getElementById('saveTodayWorshipBtn');
       if (btn) btn.disabled = true;
@@ -17438,7 +17533,6 @@
     }
 
     function renderHomeView(user) {
-      const perms = user.role.perms;
       const container = document.getElementById('viewHome');
       stopHomeTopBannerAutoSlide();
       stopTodayWorshipAutoSlide();
@@ -17458,84 +17552,11 @@
       const todayWorshipHtml = buildTodayWorshipSectionHtml(user, visibleNotices);
       const homeCalendarHtml = buildHomeCalendarSectionHtml(user);
 
-      if (homeContentPermError && !homeBlocksLoaded) {
-        container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml + `
-          <div class="home-block">
-            <div class="home-section-panel" style="border-color:#FCA5A5;">
-              <div class="home-section-panel-head" style="background:#FEF2F2; border-bottom-color:#FECACA;">
-                <h2 class="section-title" style="color:#991B1B;"><span class="section-title-with-icon">${renderUiIconHtml('notice', { forceOutline: true })}<span>광고</span></span></h2>
-              </div>
-              <div class="home-section-panel-body" style="text-align:center; padding:26px 16px; background:#FFF5F5;">
-                <div class="empty-state-svg" style="color:#991B1B;">${renderMonoSvg('lock', 28)}</div>
-                <div style="font-size:14.5px; font-weight:800; color:#991B1B; margin-bottom:6px;">광고를 불러올 권한이 필요합니다</div>
-                <div style="font-size:12.5px; color:#7F1D1D; line-height:1.55; margin-bottom:14px;">
-                  관리자에게 Firebase Firestore 보안 규칙을 최신 버전으로 게시해 달라고 요청해 주세요.
-                </div>
-                <button class="btn-sm primary" type="button" style="padding:9px 14px;" onclick="retryLoadHomeContent()">다시 불러오기</button>
-              </div>
-            </div>
-          </div>
-        `;
-        bindTodayWorshipCarousel();
-        return;
-      }
-
-      if (!homeNoticesLoaded) {
-        container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml + `
-          <div class="home-block">
-            <div class="home-section-panel">
-              <div class="home-section-panel-head">
-                <h2 class="section-title"><span class="section-title-with-icon">${renderUiIconHtml('notice', { forceOutline: true })}<span>광고</span></span></h2>
-              </div>
-              <div class="home-section-panel-body" style="text-align:center; padding:30px 18px; color:#64748B;">
-                <div class="spinner" style="margin:0 auto 12px; border-color:#E2E8F0; border-top-color:#111827;"></div>
-                <div style="font-size:13.5px; font-weight:700; color:#334155;">광고를 불러오는 중입니다...</div>
-              </div>
-            </div>
-          </div>
-        `;
-        bindTodayWorshipCarousel();
-        return;
-      }
+      container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml;
+      bindTodayWorshipCarousel();
 
       const totalUnreadNotices = visibleNotices.filter(n => isNoticeUnread(n, user)).length;
-
-      const noticeListHtml = `
-        <div class="home-block">
-          <div class="home-section-panel">
-            <div class="home-section-panel-head">
-              <h2 class="section-title"><span class="section-title-with-icon">${renderUiIconHtml('notice', { forceOutline: true })}<span>광고</span>${buildSubTabBadgeHtml(totalUnreadNotices)}</span></h2>
-              ${perms.canManageNotices ? `<button class="btn-sm primary" onclick="openAddNoticeModal()">+ 글쓰기</button>` : ''}
-            </div>
-            <div class="home-section-panel-body">
-              ${visibleNotices.length === 0
-                ? '<div style="text-align:center; color:#64748B; font-size:13px; padding:22px 12px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:12px;">등록된 광고가 없습니다.</div>'
-                : visibleNotices.map(n => {
-                    const isNewN = isNoticeUnread(n, user);
-                    return `
-                      <div class="card clickable home-notice-card" onclick="openDetail('${escapeJsAttr(n.id)}')">
-                        <div class="card-top">
-                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            ${isNewN ? '<span class="new-badge">NEW</span>' : ''}
-                            <span class="tag warm">광고</span>
-                            ${getPublishState(n) === 'scheduled' ? getPublishStateBadgeHtml(n) : ''}
-                            ${getAudienceBadgeHtml(n)}
-                          </div>
-                          <span class="card-date">${escapeHtml(n.date)}</span>
-                        </div>
-                        <h3 class="card-title" style="margin-bottom:${String(n.body || '').trim() ? '4px' : '0'};">${escapeHtml(n.title)}</h3>
-                        ${String(n.body || '').trim() ? `<p class="notice-preview-one-line">${escapeHtml(String(n.body).replace(/\s+/g, ' ').trim())}</p>` : ''}
-                      </div>
-                    `;
-                  }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-
-      container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml + noticeListHtml;
-      bindTodayWorshipCarousel();
-      if (totalUnreadNotices > 0 || (blocks || []).some(b => isBlockUnread(b, user))) {
+      if (homeNoticesLoaded && (totalUnreadNotices > 0 || (blocks || []).some(b => isBlockUnread(b, user)))) {
         scheduleAutoMarkSeenForArea('home');
       }
     }
@@ -18035,7 +18056,7 @@
               <div><b>설교제목:</b> ${twCfg.sermonTitle ? escapeHtml(twCfg.sermonTitle) : '<span style="color:#94A3B8;">미입력</span>'}</div>
               <div><b>본문:</b> ${twCfg.scripture ? escapeHtml(twCfg.scripture.split(/\r?\n/)[0]) : '<span style="color:#94A3B8;">미입력</span>'}</div>
               <div><b>찬양리스트:</b> ${pCnt > 0 ? `${pCnt}곡 직접 입력` : '<span style="color:#6B21A8;">최신 찬양 콘티 자동 연동</span>'}</div>
-              <div><b>광고:</b> ${aCnt > 0 ? `${aCnt}건 직접 입력` : '<span style="color:#B45309;">홈 광고 최신 3건 자동 연동</span>'}</div>
+              <div><b>광고:</b> <span style="color:#B45309;">홈 광고 ${liveNotices.length}건 실시간 연동 (제목·한 줄 미리보기·전체 보기)</span></div>
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
               <span style="font-size:11.5px; font-weight:800; color:#475569;">자동 넘김 간격</span>
@@ -18120,7 +18141,7 @@
           })}
           <div data-acc-body="content_unified" class="${isManageSectionOpen('content_unified', true) ? '' : 'hidden'}">
             <div class="info-box" style="margin-top:0; margin-bottom:10px;">
-              등록한 글은 홈 화면 캘린더 아래 <b>광고</b> 목록에 하나로 묶여 표시됩니다.
+              등록한 글은 홈 화면 달력 위 <b>[오늘의 예배 → 광고]</b> 탭에 제목과 한 줄 미리보기로 표시되며, 누르면 전체 내용을 볼 수 있습니다.
             </div>
             <div style="margin-bottom:10px;">
               <button class="btn-full btn-dark" type="button" style="width:100%; padding:11px 12px; font-size:13.5px; border-radius:12px;" onclick="openAddNoticeModal()">+ 새 광고 등록</button>
@@ -18438,7 +18459,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=293" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=294" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
