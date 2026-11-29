@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=296" />
+  <link rel="manifest" href="./manifest.json?v=297" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=296" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=296" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=297" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=297" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5652,7 +5652,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=296" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=297" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -7479,7 +7479,7 @@
         <button class="close-btn" data-close="sermonTabsModal">✕</button>
       </div>
       <div class="info-box" style="margin-top:0; margin-bottom:11px;">
-        • 주일이나 특별 예배 날짜를 추가하면 <b>최신 날짜순으로 상단 날짜 탭</b>이 만들어집니다.<br>
+        • 주일이나 특별 예배 날짜를 추가하고, <b>최신순 · 오래된순 · ▲/▼ 버튼</b>으로 날짜 순서를 자유롭게 변경할 수 있습니다.<br>
         • 같은 날짜 안에서도 <b>라이트 청년부 예배</b>와 <b>구미제일감리교회 예배</b>가 배지·필터로 명확하게 구분됩니다.
       </div>
       <div class="form-group" style="margin-bottom:10px;">
@@ -7517,7 +7517,7 @@
         <button class="close-btn" data-close="ccmTabsModal">✕</button>
       </div>
       <div class="info-box" style="margin-top:0; margin-bottom:11px;">
-        • 주일이나 특별 예배 날짜를 추가하면 <b>최신 날짜순으로 상단 날짜 탭</b>이 만들어집니다.<br>
+        • 주일이나 특별 예배 날짜를 추가하고, <b>최신순 · 오래된순 · ▲/▼ 버튼</b>으로 찬양 날짜 순서를 자유롭게 변경할 수 있습니다.<br>
         • 탭 이름을 수정하면 해당 주에 등록된 찬양 곡들의 탭 표시 이름도 함께 바뀝니다.
       </div>
       <div class="form-group" style="margin-bottom:10px;">
@@ -7694,8 +7694,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 296;
-    const APP_CACHE_NAME = 'right-youth-app-v10.196';
+    const APP_CLIENT_BUILD = 297;
+    const APP_CACHE_NAME = 'right-youth-app-v10.197';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -9026,7 +9026,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=296" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=297" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9050,8 +9050,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=296', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=296', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=297', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=297', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -18610,7 +18610,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=296" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=297" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -40034,12 +40034,16 @@ ${handleUrl}`);
       const ia = getVideoSermonDateInfo(a);
       const ib = getVideoSermonDateInfo(b);
       if (!withinSingleTab) {
-        if (ia.date !== ib.date) {
-          if (ia.date && ib.date) return ib.date.localeCompare(ia.date);
-          if (ia.date) return -1;
-          if (ib.date) return 1;
+        const mode = sermonDateSortLocal || getSermonDateSortMode();
+        if (mode === 'custom') {
+          const tabs = getConfiguredSermonDateTabs('custom');
+          const idxMap = new Map(tabs.map((t, i) => [t.date || `lbl:${t.label}`, i]));
+          const pa = idxMap.has(ia.key) ? idxMap.get(ia.key) : 9999;
+          const pb = idxMap.has(ib.key) ? idxMap.get(ib.key) : 9999;
+          if (pa !== pb) return pa - pb;
         }
-        if (ia.key !== ib.key) return String(ia.label).localeCompare(String(ib.label), 'ko');
+        const dateCmp = compareDateTabEntries(ia, ib, mode === 'asc' ? 'asc' : 'desc');
+        if (dateCmp !== 0) return dateCmp;
       }
       const wa = getSermonWorshipType(a);
       const wb = getSermonWorshipType(b);
@@ -40255,12 +40259,9 @@ ${handleUrl}`);
       const sortMode = getSermonDateSortMode();
       const tabs = getConfiguredSermonDateTabs(sortMode);
       const sermonVids = (videoItems || []).filter(v => v.status === 'approved' && isSermonVideo(v));
-      if (tabs.length === 0) {
-        return '<div class="card" style="text-align:center; color:#64748B; font-size:12.5px; padding:16px 12px;">등록된 설교 날짜 탭이 없습니다. 위에서 주일 날짜를 추가하거나 설교 영상을 바로 등록해 주세요.</div>';
-      }
       const sortBarHtml = `
         <div class="date-order-bar">
-          <span style="font-size:11.5px; font-weight:800; color:#334155;">예배 날짜 순서</span>
+          <span style="font-size:11.5px; font-weight:800; color:#334155;">설교 날짜 순서</span>
           <div class="date-order-btn-group">
             <button class="date-order-chip ${sortMode === 'desc' ? 'active' : ''}" type="button" onclick="handleSortSermonDateTabs('desc')">최신순 ↓</button>
             <button class="date-order-chip ${sortMode === 'asc' ? 'active' : ''}" type="button" onclick="handleSortSermonDateTabs('asc')">오래된순 ↑</button>
@@ -40268,6 +40269,9 @@ ${handleUrl}`);
           </div>
         </div>
       `;
+      if (tabs.length === 0) {
+        return sortBarHtml + '<div class="card" style="text-align:center; color:#64748B; font-size:12.5px; padding:16px 12px;">등록된 설교 날짜 탭이 없습니다. 위에서 주일 날짜를 추가하거나 설교 영상을 바로 등록해 주세요.</div>';
+      }
       return sortBarHtml + tabs.map((tab, idx) => {
         const key = tab.date || `lbl:${tab.label}`;
         const list = sermonVids.filter(v => getVideoSermonDateInfo(v).key === key);
@@ -40580,12 +40584,16 @@ ${handleUrl}`);
       const ia = getVideoContiInfo(a);
       const ib = getVideoContiInfo(b);
       if (!withinSingleTab) {
-        if (ia.date !== ib.date) {
-          if (ia.date && ib.date) return ib.date.localeCompare(ia.date);
-          if (ia.date) return -1;
-          if (ib.date) return 1;
+        const mode = ccmDateSortLocal || getCcmDateSortMode();
+        if (mode === 'custom') {
+          const tabs = getConfiguredCcmDateTabs('custom');
+          const idxMap = new Map(tabs.map((t, i) => [t.date || `lbl:${t.label}`, i]));
+          const pa = idxMap.has(ia.key) ? idxMap.get(ia.key) : 9999;
+          const pb = idxMap.has(ib.key) ? idxMap.get(ib.key) : 9999;
+          if (pa !== pb) return pa - pb;
         }
-        if (ia.key !== ib.key) return String(ia.label).localeCompare(String(ib.label), 'ko');
+        const dateCmp = compareDateTabEntries(ia, ib, mode === 'asc' ? 'asc' : 'desc');
+        if (dateCmp !== 0) return dateCmp;
       }
       const ordDiff = ia.order - ib.order;
       if (ordDiff !== 0) return ordDiff;
@@ -40797,12 +40805,9 @@ ${handleUrl}`);
       const sortMode = getCcmDateSortMode();
       const tabs = getConfiguredCcmDateTabs(sortMode);
       const ccmVids = (videoItems || []).filter(v => v.status === 'approved' && isCcmVideo(v));
-      if (tabs.length === 0) {
-        return '<div class="card" style="text-align:center; color:#64748B; font-size:12.5px; padding:16px 12px;">등록된 찬양 콘티 날짜 탭이 없습니다. 위에서 주일 날짜를 추가하거나 콘티 곡을 바로 등록해 주세요.</div>';
-      }
       const sortBarHtml = `
         <div class="date-order-bar">
-          <span style="font-size:11.5px; font-weight:800; color:#334155;">예배 날짜 순서</span>
+          <span style="font-size:11.5px; font-weight:800; color:#334155;">찬양 날짜 순서</span>
           <div class="date-order-btn-group">
             <button class="date-order-chip ${sortMode === 'desc' ? 'active' : ''}" type="button" onclick="handleSortCcmDateTabs('desc')">최신순 ↓</button>
             <button class="date-order-chip ${sortMode === 'asc' ? 'active' : ''}" type="button" onclick="handleSortCcmDateTabs('asc')">오래된순 ↑</button>
@@ -40810,6 +40815,9 @@ ${handleUrl}`);
           </div>
         </div>
       `;
+      if (tabs.length === 0) {
+        return sortBarHtml + '<div class="card" style="text-align:center; color:#64748B; font-size:12.5px; padding:16px 12px;">등록된 찬양 콘티 날짜 탭이 없습니다. 위에서 주일 날짜를 추가하거나 콘티 곡을 바로 등록해 주세요.</div>';
+      }
       return sortBarHtml + tabs.map((tab, idx) => {
         const key = tab.date || `lbl:${tab.label}`;
         const cnt = ccmVids.filter(v => getVideoContiInfo(v).key === key).length;
@@ -41439,7 +41447,7 @@ ${handleUrl}`);
           <div class="sermon-subtabs-head">
             <span class="sermon-subtabs-label">주간 설교 날짜 선택</span>
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-              ${dateTabsSorted.length > 1 ? `<button class="btn-sm" type="button" style="padding:2.5px 7px; font-size:10.5px;" onclick="toggleSermonDateOrder()" title="예배 날짜 순서 변경">${sermonOrderBtnLabel}</button>` : ''}
+              <button class="btn-sm" type="button" style="padding:2.5px 8px; font-size:10.5px; background:#EFF6FF; border-color:#BFDBFE; color:#1D4ED8;" onclick="toggleSermonDateOrder()" title="설교 날짜 순서 변경">${sermonOrderBtnLabel}</button>
               ${isAdmin ? '<button class="btn-sm" type="button" style="padding:2.5px 7px; font-size:10.5px;" onclick="openSermonTabsModal()">+ 날짜 탭 관리</button>' : ''}
             </div>
           </div>
@@ -41613,7 +41621,7 @@ ${handleUrl}`);
           <div class="sermon-subtabs-head">
             <span class="ccm-subtabs-label">주간 찬양 콘티 날짜 선택</span>
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-              ${dateTabsSorted.length > 1 ? `<button class="btn-sm" type="button" style="padding:2.5px 7px; font-size:10.5px;" onclick="toggleCcmDateOrder()" title="예배 날짜 순서 변경">${ccmOrderBtnLabel}</button>` : ''}
+              <button class="btn-sm" type="button" style="padding:2.5px 8px; font-size:10.5px; background:#F3E8FF; border-color:#DDD6FE; color:#6B21A8;" onclick="toggleCcmDateOrder()" title="찬양 날짜 순서 변경">${ccmOrderBtnLabel}</button>
               ${isAdmin ? '<button class="btn-sm" type="button" style="padding:2.5px 7px; font-size:10.5px;" onclick="openCcmTabsModal()">+ 날짜 탭 관리</button>' : ''}
             </div>
           </div>
