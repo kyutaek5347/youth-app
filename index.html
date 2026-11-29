@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=300" />
+  <link rel="manifest" href="./manifest.json?v=301" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=300" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=300" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=301" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=301" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5833,7 +5833,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=300" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=301" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -7874,8 +7874,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 300;
-    const APP_CACHE_NAME = 'right-youth-app-v10.200';
+    const APP_CLIENT_BUILD = 301;
+    const APP_CACHE_NAME = 'right-youth-app-v10.201';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -9206,7 +9206,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=300" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=301" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9230,8 +9230,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=300', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=300', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=301', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=301', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -15607,7 +15607,7 @@
           targetLabel: `${getTabIcon('manageContent')} ${getTabLabel('manageContent')} 열기`,
           steps: [
             `<b>오늘의 예배 관리:</b> 홈 달력 위에 표시되는 <b>설교제목 · 본문 · 찬양리스트 · 광고</b> 4개 탭을 편집하고 자동 전환 간격(끄기/3·5·7·10초)을 설정합니다. 찬양리스트를 비워두면 최신 찬양 콘티가 자동 연동되며, <b>[광고]</b> 탭은 아래 <b>홈 광고 관리</b>와 실시간 연동됩니다.`,
-            `<b>${hLbl} 구글 캘린더 연동 (이용자 열람 전용):</b> 구글 캘린더 ID·iCal 주소·삽입 코드를 저장하면 홈 달력에 날짜별 일정 1줄 미리보기·좌우 스와이프 월 이동·날짜 클릭 상세 보기가 연동됩니다. 이용자 화면에는 외부 열기·수정 버튼이 노출되지 않습니다.`,
+            `<b>${hLbl} 구글 캘린더 연동 (PC·모바일 · 이용자 열람 전용):</b> PC 또는 모바일 브라우저(데스크톱 사이트 모드)의 calendar.google.com에서 공개 사용 설정(읽기 전용) 후 캘린더 ID·삽입 코드를 저장하면 홈 달력에 자동 연동됩니다. 최초 연동 후 일정 추가·수정은 스마트폰 구글 캘린더 앱에서 바로 할 수 있으며, 이용자 화면에는 외부 열기·수정 버튼이 노출되지 않습니다.`,
             '<b>홈 광고 · 역할별 공개 · 임시저장/예약 & 새가족:</b> <b>[+ 새 광고 등록]</b>에서 전체 또는 선택한 역할만 볼 수 있는 광고와 임시저장·예약 게시(KST)를 관리하고, 노란색 카드의 <b>[명단·멘트·색 수정]</b>에서 새가족 환영 카드를 편집합니다.'
           ],
           tip: '예약 게시 항목은 보안상 관리자 전용 서버(adminNotices/adminBlocks)에 격리되어 있으며, 지정 시각 이후 관리자가 앱에 접속 중이거나 앱을 열 때 즉시 자동 공개됩니다.'
@@ -18439,12 +18439,17 @@
             </div>
             ${buildInlineSaveStatusHtml('home_cal')}
             <details style="margin-top:8px; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12px; color:#475569; line-height:1.55;">
-              <summary style="cursor:pointer; font-weight:800; color:#1E293B;">구글 캘린더 연동 방법 (3단계)</summary>
+              <summary style="cursor:pointer; font-weight:800; color:#1E293B;">구글 캘린더 연동 방법 (PC · 모바일 3단계)</summary>
               <ol style="margin:7px 0 0; padding-left:18px;">
-                <li>PC에서 <b>Google 캘린더</b>를 열고 왼쪽 <b>내 캘린더</b>에서 청년부 캘린더 옆 <b>⋮ → 설정 및 공유</b>로 들어갑니다.</li>
-                <li><b>일정에 대한 액세스 권한</b>에서 <b>공개 사용 설정 → 모든 일정 세부정보 보기(읽기 전용)</b>만 체크하고, <b>특정 사용자와 공유</b>에 일반 이용자의 일정 변경 권한이 없도록 유지합니다.</li>
-                <li>아래 <b>캘린더 통합</b>에서 <b>캘린더 ID</b>(또는 <b>삽입 코드</b> 전체)를 복사해 위 입력칸에 붙여넣고 <b>[캘린더 연동 저장]</b>을 누릅니다.</li>
+                <li><b>PC 또는 모바일 웹 브라우저(Chrome · Safari)</b>에서 <b>calendar.google.com</b>을 엽니다.<br>
+                  <span style="color:#64748B;">• 스마트폰·태블릿은 구글 캘린더 앱에 설정 메뉴가 없으므로, 브라우저 메뉴에서 <b>[데스크톱 사이트]</b>로 전환해 접속하세요. (앱으로 자동 이동되면 시크릿/개인정보 보호 탭에서 열기)</span>
+                </li>
+                <li>왼쪽 <b>내 캘린더</b>에서 청년부 캘린더 옆 <b>⋮ → 설정 및 공유</b>로 들어가 <b>일정에 대한 액세스 권한</b>에서 <b>공개 사용 설정 → 모든 일정 세부정보 보기(읽기 전용)</b>만 체크합니다. (<b>특정 사용자와 공유</b>에 일반 이용자의 일정 변경 권한이 없도록 유지)</li>
+                <li>같은 화면 아래 <b>캘린더 통합</b>에서 <b>캘린더 ID</b>(또는 <b>삽입 코드</b> 전체)를 복사해 위 입력칸에 붙여넣고 <b>[캘린더 연동 저장]</b>을 누릅니다.</li>
               </ol>
+              <div style="margin-top:7px; padding-top:7px; border-top:1px dashed #CBD5E1; font-size:11.5px; color:#334155;">
+                최초 1회 연동 후에는 <b>스마트폰 구글 캘린더 앱</b>에서 평소처럼 일정을 추가·수정·삭제하면 라이트 청년부 앱에 자동 반영됩니다.
+              </div>
             </details>
           </div>
         ` : ''}
@@ -18797,7 +18802,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=300" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=301" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
