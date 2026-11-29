@@ -204,6 +204,12 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ===== 6.5. 백그라운드 푸시 토큰 (FCM · 본인 기기 등록/수정 및 관리자 발송용 조회) =====
+    match /fcmTokens/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update, delete: if isAdmin() || (isApprovedMember() && request.auth.uid == uid);
+    }
+
     // ===== 7. 이용자 문의 사항 =====
     match /inquiries/{docId} {
       allow read: if isAdmin() || isObserver() || (

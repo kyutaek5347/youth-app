@@ -1,4 +1,4 @@
-const CACHE_NAME = 'right-youth-app-v10.206';
+const CACHE_NAME = 'right-youth-app-v10.207';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // 외부 API(Firebase Auth, Firestore, CDN 등)는 가로채지 않고 직접 통신
+  // 외부 API(Firebase Auth, Firestore, FCM, CDN 등)는 가로채지 않고 직접 통신
   if (url.origin !== self.location.origin) return;
 
   const isHtml =
@@ -82,14 +82,50 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+// 백그라운드 웹 푸시(FCM HTTP v1) 수신 처리 (앱이 완전히 닫혀 있어도 OS 알림 표시)
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    if (event.data) payload = event.data.json();
+  } catch (e1) {
+    try {
+      payload = { notification: { title: '라이트 청년부', body: event.data ? event.data.text() : '' } };
+    } catch (e2) {}
+  }
+
+  const notif = (payload && payload.notification && typeof payload.notification === 'object') ? payload.notification : {};
+  const data = (payload && payload.data && typeof payload.data === 'object') ? payload.data : {};
+  const title = String(notif.title || data.title || '라이트 청년부').trim();
+  const body = String(notif.body || data.body || '새 예배·출석 안내가 도착했습니다.').trim();
+  const tag = String(notif.tag || data.tag || ('right-youth-push-' + Date.now())).trim();
+  const targetUrl = String(data.url || './').trim() || './';
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: './icon-192.png?v=307',
+      badge: './badge-96.png?v=307',
+      tag,
+      renotify: true,
+      data: { url: targetUrl, kind: String(data.kind || '') }
+    })
+  );
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const targetUrl = (event.notification && event.notification.data && event.notification.data.url)
+    ? String(event.notification.data.url)
+    : './';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) {
+          try { client.postMessage({ type: 'PUSH_OPEN_HOME' }); } catch (e) {}
+          return client.focus();
+        }
       }
-      if (clients.openWindow) return clients.openWindow('./');
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });

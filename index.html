@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=306" />
+  <link rel="manifest" href="./manifest.json?v=307" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=306" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=306" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=307" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=307" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -1723,6 +1723,85 @@
       color: #991B1B;
       font-size: 12.5px;
       line-height: 1.5;
+    }
+    .worship-change-home-card {
+      border-radius: 18px;
+      padding: 16px 17px;
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.20), 0 3px 8px rgba(15, 23, 42, 0.12);
+    }
+    .worship-change-home-card.skip {
+      background: linear-gradient(135deg, #991B1B 0%, #DC2626 60%, #EA580C 100%);
+    }
+    .worship-change-home-card.relocate {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #4F46E5 100%);
+    }
+    .worship-change-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.34);
+      color: #FEF08A;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .worship-change-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .worship-change-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .worship-change-meta-chip {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3.5px 9px;
+      border-radius: 8px;
+    }
+    .worship-change-body {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.94);
+      line-height: 1.54;
+      margin: 0;
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+    .fcm-status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .fcm-status-tile {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #334155;
+    }
+    .fcm-status-tile.ok {
+      background: #ECFDF5;
+      border-color: #86EFAC;
+      color: #065F46;
+    }
+    .fcm-status-tile.warn {
+      background: #FFFBEB;
+      border-color: #FCD34D;
+      color: #92400E;
     }
     .att-cal-cell {
       height: 40px;
@@ -5929,7 +6008,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=306" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=307" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6393,6 +6472,17 @@
       </div>
 
       <div id="notifDetailGroup">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">예배 출석 · 일정 변경 푸시 알림</div>
+            <div class="setting-sub">주일 예배 출석 시작, 예배 없음(휴무), 예배 장소 변경 공지 알림</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="notifWorshipPushToggle" onchange="toggleNotifOption('worshipPush', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
         <div class="setting-row">
           <div>
             <div id="notifHomeTitle" class="setting-title">메인 화면 새 소식 알림</div>
@@ -7307,6 +7397,96 @@
     </div>
   </div>
 
+  <!-- 관리자: 특정 주일 예배 변경 (휴무 · 장소 변경 / 타처 예배 공지 푸시) 모달 -->
+  <div id="worshipChangeModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="wcModalTitle" class="modal-title">주일 예배 일정 변경 · 공지 푸시</h3>
+        <button class="close-btn" data-close="worshipChangeModal">✕</button>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" for="wcDateInput">대상 주일 날짜</label>
+        <div class="combo-input-row">
+          <input id="wcDateInput" type="text" inputmode="numeric" maxlength="10" class="form-input" style="flex:1;" placeholder="2026.12.06" oninput="formatDateTyping(this); onWorshipChangeDateEdited();" />
+          <button class="combo-picker-btn" type="button" title="달력에서 선택" onclick="openNativePicker('wcDatePicker', 'wcDateInput', 'date')"><span class="ui-svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.2"/><line x1="8" y1="2.8" x2="8" y2="6.2"/><line x1="16" y1="2.8" x2="16" y2="6.2"/><line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/></svg></span></button>
+          <input id="wcDatePicker" type="date" class="hidden-native-picker" onchange="syncPickerToText('wcDatePicker', 'wcDateInput', 'date'); onWorshipChangeDateEdited();" />
+        </div>
+        <div id="wcDateQuickRow" class="quick-preset-row" style="margin-top:6px; margin-bottom:0;"></div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">해당 주일 예배 상태 선택</label>
+        <div class="qr-mode-grid" style="margin:0;">
+          <button id="wcModeNormalBtn" class="qr-mode-btn" type="button" onclick="setWorshipChangeMode('normal')">정상 예배<small>기본 시간·장소</small></button>
+          <button id="wcModeSkipBtn" class="qr-mode-btn" type="button" onclick="setWorshipChangeMode('skip')">예배 없음<small>휴무 · 출석 끄기</small></button>
+          <button id="wcModeRelocateBtn" class="qr-mode-btn" type="button" onclick="setWorshipChangeMode('relocate')">장소 변경<small>타처·연합 예배</small></button>
+        </div>
+      </div>
+
+      <div id="wcRelocateFields" class="hidden" style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:12px; padding:11px 12px; margin-bottom:10px;">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label class="form-label" for="wcVenueInput" style="color:#1E3A8A;">변경된 예배 장소 (필수)</label>
+          <input id="wcVenueInput" class="form-input" style="background:#fff;" maxlength="40" placeholder="예: 본당 대예배실, 구미 수련회장, 비전홀" />
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label class="form-label" for="wcLabelInput" style="color:#1E3A8A;">예배 명칭 (선택 · 비워두면 기본 명칭)</label>
+          <input id="wcLabelInput" class="form-input" style="background:#fff;" maxlength="24" placeholder="예: 전교인 연합예배, 야외예배" />
+        </div>
+        <div class="form-grid-2" style="margin-bottom:8px;">
+          <div>
+            <label class="form-label" for="wcStartInput" style="font-size:11.5px; color:#1E3A8A; margin-bottom:4px;">출석 시작 시간</label>
+            <input id="wcStartInput" type="text" inputmode="numeric" maxlength="5" class="form-input" style="background:#fff;" placeholder="14:00" oninput="formatTimeTyping(this)" />
+          </div>
+          <div>
+            <label class="form-label" for="wcEndInput" style="font-size:11.5px; color:#1E3A8A; margin-bottom:4px;">출석 종료 시간</label>
+            <input id="wcEndInput" type="text" inputmode="numeric" maxlength="5" class="form-input" style="background:#fff;" placeholder="15:30" oninput="formatTimeTyping(this)" />
+          </div>
+        </div>
+        <div class="setting-row" style="padding:4px 0 0; border:none;">
+          <div>
+            <div class="setting-title" style="font-size:12.5px; color:#1E3A8A;">변경된 장소에서도 개인 출석체크 진행</div>
+            <div class="setting-sub" style="font-size:11px; color:#3B82F6;">끄면 공지 배너·푸시만 보내고 출석 카드는 열지 않습니다.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wcAttEnabledInput" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="wcNoticeFields" class="hidden">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label class="form-label" for="wcMessageInput">회원 공지 및 푸시 알림 문구</label>
+          <div id="wcTemplateChips" class="quick-preset-row" style="margin-bottom:6px;"></div>
+          <textarea id="wcMessageInput" class="form-textarea" style="min-height:76px;" maxlength="240" placeholder="예: 전교인 연합예배로 인해 이번 주 청년부 예배는 본당에서 함께 드립니다."></textarea>
+        </div>
+
+        <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+          <label class="checkbox-row" style="margin:0 0 8px; cursor:pointer;">
+            <input type="checkbox" id="wcSendNowCheck" checked />
+            <span><b>저장 즉시 전체 회원에게 공지 푸시 알림 발송</b></span>
+          </label>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:6px; border-top:1px dashed #CBD5E1;">
+            <label class="checkbox-row" style="margin:0; cursor:pointer; flex:1 1 170px;">
+              <input type="checkbox" id="wcDayReminderCheck" checked />
+              <span><b>해당 주일 당일 자동 재알림</b></span>
+            </label>
+            <div class="combo-input-row" style="width:128px;">
+              <input id="wcDayReminderTimeInput" type="text" inputmode="numeric" maxlength="5" class="form-input" style="flex:1; padding:6px 8px; font-size:12.5px; background:#fff;" value="10:00" placeholder="10:00" oninput="formatTimeTyping(this)" />
+              <button class="combo-picker-btn" type="button" style="width:32px; height:32px;" title="시계 선택" onclick="openNativePicker('wcDayReminderTimePicker', 'wcDayReminderTimeInput', 'time')"><span class="ui-svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span></button>
+              <input id="wcDayReminderTimePicker" type="time" class="hidden-native-picker" onchange="syncPickerToText('wcDayReminderTimePicker', 'wcDayReminderTimeInput', 'time')" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button id="saveWorshipChangeBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:12px;" onclick="handleSaveWorshipChange()">저장하기</button>
+        <button class="btn-outline" type="button" data-close="worshipChangeModal">취소</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 관리자: 예배 없는 날(예배X · 메인 출석체크 끄기) 달력 선택 모달 -->
   <div id="skipSundayModal" class="modal-backdrop">
     <div class="modal">
@@ -8008,8 +8188,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 306;
-    const APP_CACHE_NAME = 'right-youth-app-v10.206';
+    const APP_CLIENT_BUILD = 307;
+    const APP_CACHE_NAME = 'right-youth-app-v10.207';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8018,7 +8198,7 @@
         window.history.replaceState({}, '', _bootUrl.pathname + (_bootUrl.search || '') + (_bootUrl.hash || ''));
       }
     } catch {}
-    const SHEET_SCHEMA_VERSION = 'v10.206-calendar-direct';
+    const SHEET_SCHEMA_VERSION = 'v10.207-fcm-push';
     const SHEET_SCHEMA_TABS = [
       { id: 'attendance', name: '주간 출석부 (날짜별 탭)', isWeeklyAttendance: true, kind: 'state', addedIn: 'v10.151', rebuildable: true, desc: '예배·행사 날짜별 셀 주간 출석부 탭 (예: 26.11.29 · 구버전 누적 출석부 폐기)' },
       { id: 'members', name: '회원 명단', kind: 'state', addedIn: 'v10.20', rebuildable: true, desc: '성명·역할·가입일·상태·이전이름 (생일 열 폐기)' },
@@ -8036,6 +8216,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.207',
+        date: '2026.11.29',
+        added: ['FCM 백그라운드 푸시 발송(send_fcm_push · sync_push_state · checkAndSendWorshipPushScheduled)', '예배 출석 시작 자동 푸시 및 휴무·장소 변경 공지 푸시(즉시 발송 + 당일 자동 재알림)'],
+        removed: [],
+        changed: ['개인 출석체크(출석O/출석X) 유지 및 장소 변경 시 변경된 장소·시간으로 자동 반영']
+      },
       {
         version: 'v10.206',
         date: '2026.11.29',
@@ -8307,10 +8494,20 @@
       regularLabel: '청년부 예배',
       regularStart: '14:00',
       regularEnd: '15:30',
+      defaultVenue: '다니엘 성전',
       skippedSundays: [],
+      worshipChanges: {},
+      pushConfig: {
+        vapidKey: '',
+        attendanceStartPushEnabled: true,
+        leadMin: 0,
+        defaultDayReminderTime: '10:00'
+      },
       specialEvents: [],
       sessionNames: {}
     };
+    const KEY_FCM_TOKEN_CACHE = 'right_youth_fcm_token_v1';
+    const KEY_INAPP_WORSHIP_PUSH_SEEN = 'right_youth_inapp_worship_push_v1';
     const KEY_NEWCOMER_NOTIFIED = 'right_youth_newcomer_notified_v1';
     // 기존 기기에 남아 있던 성경·QT 잔여 로컬 기록 즉시 영구 폐기
     (function purgeLegacyFeatureStorage() {
@@ -9308,6 +9505,7 @@
           : true;
         return {
           enabled: raw.enabled !== undefined ? !!raw.enabled : true,
+          worshipPush: raw.worshipPush !== undefined ? !!raw.worshipPush : true,
           homeNews: raw.homeNews !== undefined ? !!raw.homeNews : legacyHome,
           memberPending: raw.memberPending !== undefined ? !!raw.memberPending : true,
           adminEntry: raw.adminEntry !== undefined ? !!raw.adminEntry : true,
@@ -9318,7 +9516,7 @@
           adminChat: raw.adminChat !== undefined ? !!raw.adminChat : true
         };
       } catch {
-        return { enabled: true, homeNews: true, memberPending: true, adminEntry: true, inquiryNew: true, inquiryReply: true, newVideo: true, videoPending: true, adminChat: true };
+        return { enabled: true, worshipPush: true, homeNews: true, memberPending: true, adminEntry: true, inquiryNew: true, inquiryReply: true, newVideo: true, videoPending: true, adminChat: true };
       }
     }
 
@@ -9351,7 +9549,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=306" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=307" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9375,8 +9573,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=306', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=306', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=307', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=307', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -9400,6 +9598,7 @@
 
     function dispatchAppNotification({ type, icon, title, body, onClick }) {
       if (!notifPrefs.enabled) return;
+      if (type === 'worship_push' && !notifPrefs.worshipPush) return;
       if ((type === 'notice' || type === 'banner') && !notifPrefs.homeNews) return;
       if (type === 'member' && !notifPrefs.memberPending) return;
       if (type === 'admin_entry' && !notifPrefs.adminEntry) return;
@@ -9413,6 +9612,343 @@
       sendDeviceNotification(title, body);
     }
 
+
+    // --- 백그라운드 웹 푸시(FCM HTTP v1) 토큰 자동 등록 엔진 (외부 SDK 파일 불필요 · CSP 완전 준수) ---
+    let myFcmToken = '';
+    let myFcmRegStatus = 'idle'; // 'idle' | 'ready' | 'no_vapid' | 'unsupported' | 'denied' | 'error'
+    let myFcmLastError = '';
+    let fcmRegInFlight = false;
+    let fcmTokensList = [];
+    let fcmTokensPermError = false;
+    let unsubFcmTokens = null;
+    let pushStateSyncDebounceTimer = null;
+    let wcModalMode = 'skip';
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        if (ev && ev.data && ev.data.type === 'PUSH_OPEN_HOME') {
+          const u = getCurrentUser();
+          if (u) switchMainTab('home');
+        }
+      });
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (String(base64String || '').trim() + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    function arrayBufferToBase64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function generateFirebaseFid() {
+      const bytes = new Uint8Array(17);
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < 17; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      bytes[0] = 0x70 + (bytes[0] & 0x0f);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 22);
+    }
+
+    function getConfiguredVapidKey() {
+      return String((attendanceConfig && attendanceConfig.pushConfig && attendanceConfig.pushConfig.vapidKey) || '').trim();
+    }
+
+    function detectPushPlatformLabel() {
+      if (isIOS) return isStandalone ? 'iOS PWA' : 'iOS Safari';
+      if (/Android/i.test(navigator.userAgent || '')) return isStandalone ? 'Android PWA' : 'Android Web';
+      return 'PC Web';
+    }
+
+    async function obtainFcmTokenNative(vapidKey) {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('push_unsupported');
+      }
+      const reg = swRegistration || await navigator.serviceWorker.ready;
+      if (!reg || !reg.pushManager) throw new Error('sw_push_unavailable');
+
+      let sub = await reg.pushManager.getSubscription();
+      const targetKey = urlBase64ToUint8Array(vapidKey);
+      if (sub) {
+        try {
+          const existingKey = sub.options && sub.options.applicationServerKey
+            ? new Uint8Array(sub.options.applicationServerKey)
+            : null;
+          const sameKey = existingKey && existingKey.length === targetKey.length
+            && existingKey.every((v, idx) => v === targetKey[idx]);
+          if (!sameKey) {
+            await sub.unsubscribe().catch(() => {});
+            sub = null;
+          }
+        } catch {}
+      }
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: targetKey
+        });
+      }
+      const p256dhBuf = sub.getKey('p256dh');
+      const authBuf = sub.getKey('auth');
+      if (!sub.endpoint || !p256dhBuf || !authBuf) {
+        throw new Error('push_subscription_keys_missing');
+      }
+      const p256dh = arrayBufferToBase64Url(p256dhBuf);
+      const auth = arrayBufferToBase64Url(authBuf);
+
+      // 캐시된 동일 endpoint+vapidKey 토큰 재사용
+      try {
+        const cached = JSON.parse(localStorage.getItem(KEY_FCM_TOKEN_CACHE) || 'null');
+        if (cached && cached.token && cached.endpoint === sub.endpoint && cached.vapidKey === vapidKey && (Date.now() - Number(cached.ts || 0)) < 7 * 86400000) {
+          return String(cached.token);
+        }
+      } catch {}
+
+      // 1단계: Firebase Installations API로 설치 인증 토큰 발급
+      const fid = generateFirebaseFid();
+      const fisResp = await fetch(`https://firebaseinstallations.googleapis.com/v1/projects/${firebaseConfig.projectId}/installations`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'x-goog-api-key': firebaseConfig.apiKey
+        },
+        body: JSON.stringify({
+          fid,
+          appId: firebaseConfig.appId,
+          authVersion: 'FIS_v2',
+          sdkVersion: 'w:0.6.4'
+        })
+      });
+      if (!fisResp.ok) throw new Error(`FIS HTTP ${fisResp.status}`);
+      const fisData = await fisResp.json();
+      const fisAuthToken = fisData && fisData.authToken && fisData.authToken.token;
+      if (!fisAuthToken) throw new Error('FIS authToken missing');
+
+      // 2단계: FCM Registrations API로 공식 FCM 기기 토큰 발급
+      const fcmResp = await fetch(`https://fcmregistrations.googleapis.com/v1/projects/${firebaseConfig.projectId}/registrations`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'x-goog-api-key': firebaseConfig.apiKey,
+          'x-goog-firebase-installations-auth': fisAuthToken
+        },
+        body: JSON.stringify({
+          web: {
+            applicationPubKey: vapidKey,
+            auth,
+            endpoint: sub.endpoint,
+            p256dh
+          }
+        })
+      });
+      if (!fcmResp.ok) throw new Error(`FCM Reg HTTP ${fcmResp.status}`);
+      const fcmData = await fcmResp.json();
+      const token = String((fcmData && fcmData.token) || '').trim();
+      if (!token) throw new Error('FCM token missing');
+
+      try {
+        localStorage.setItem(KEY_FCM_TOKEN_CACHE, JSON.stringify({
+          token,
+          endpoint: sub.endpoint,
+          vapidKey,
+          ts: Date.now()
+        }));
+      } catch {}
+      return token;
+    }
+
+    async function ensureFcmPushRegistered(forceRefresh = false) {
+      if (fcmRegInFlight) return myFcmToken;
+      const user = getCurrentUser();
+      if (!fbUser || !user) return '';
+      if (!user.isSuperAdmin && (!myMemberDoc || myMemberDoc.status !== 'approved')) return '';
+
+      const perm = getNotifPermissionState();
+      if (perm === 'unsupported' || !('PushManager' in window)) {
+        myFcmRegStatus = 'unsupported';
+        return '';
+      }
+      if (perm === 'denied') {
+        myFcmRegStatus = 'denied';
+        return '';
+      }
+      if (perm !== 'granted') {
+        myFcmRegStatus = 'idle';
+        return '';
+      }
+      const vapidKey = getConfiguredVapidKey();
+      if (!vapidKey || vapidKey.length < 40) {
+        myFcmRegStatus = 'no_vapid';
+        return '';
+      }
+
+      if (forceRefresh) {
+        try { localStorage.removeItem(KEY_FCM_TOKEN_CACHE); } catch {}
+      }
+
+      fcmRegInFlight = true;
+      try {
+        const token = await obtainFcmTokenNative(vapidKey);
+        myFcmToken = token;
+        myFcmRegStatus = 'ready';
+        myFcmLastError = '';
+        await db.collection('fcmTokens').doc(fbUser.uid).set({
+          uid: fbUser.uid,
+          name: String(user.name || currentAdminName || '회원').slice(0, 24),
+          isAdmin: !!user.isSuperAdmin,
+          token,
+          worshipPush: !!(notifPrefs.enabled && notifPrefs.worshipPush),
+          platform: detectPushPlatformLabel(),
+          updatedAt: formatKstDateTime(),
+          updatedTs: Date.now()
+        }, { merge: true });
+        if (document.getElementById('notifModal') && document.getElementById('notifModal').classList.contains('open')) {
+          renderNotifModalState();
+        }
+        return token;
+      } catch (err) {
+        console.warn('FCM push registration error:', err);
+        myFcmRegStatus = 'error';
+        myFcmLastError = String((err && err.message) || err || '등록 오류');
+        if (document.getElementById('notifModal') && document.getElementById('notifModal').classList.contains('open')) {
+          renderNotifModalState();
+        }
+        return '';
+      } finally {
+        fcmRegInFlight = false;
+      }
+    }
+
+    async function syncMyFcmPrefOnly() {
+      if (!fbUser) return;
+      const wantPush = !!(notifPrefs.enabled && notifPrefs.worshipPush);
+      if (wantPush && getNotifPermissionState() === 'granted' && !myFcmToken) {
+        await ensureFcmPushRegistered(false);
+        return;
+      }
+      if (myFcmToken) {
+        db.collection('fcmTokens').doc(fbUser.uid).set({
+          worshipPush: wantPush,
+          updatedAt: formatKstDateTime(),
+          updatedTs: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
+    }
+
+    function buildWorshipPushSyncPayload() {
+      const cfg = attendanceConfig || DEFAULT_ATTENDANCE_CONFIG;
+      const pCfg = (cfg.pushConfig && typeof cfg.pushConfig === 'object') ? cfg.pushConfig : {};
+      const activeTokens = (fcmTokensList || [])
+        .filter(t => t && t.token && t.worshipPush !== false)
+        .map(t => ({
+          uid: String(t.uid || t.id || ''),
+          token: String(t.token || ''),
+          worshipPush: t.worshipPush !== false
+        }));
+      return {
+        action: 'sync_push_state',
+        tokens: activeTokens,
+        worshipPushConfig: {
+          regularEnabled: cfg.regularEnabled !== false,
+          regularLabel: String(cfg.regularLabel || '청년부 예배'),
+          regularStart: String(cfg.regularStart || '14:00'),
+          regularEnd: String(cfg.regularEnd || '15:30'),
+          defaultVenue: String(cfg.defaultVenue || '다니엘 성전'),
+          skippedSundays: Array.isArray(cfg.skippedSundays) ? cfg.skippedSundays : [],
+          worshipChanges: (cfg.worshipChanges && typeof cfg.worshipChanges === 'object') ? cfg.worshipChanges : {},
+          specialEvents: Array.isArray(cfg.specialEvents) ? cfg.specialEvents : [],
+          pushConfig: {
+            attendanceStartPushEnabled: pCfg.attendanceStartPushEnabled !== false,
+            leadMin: Number(pCfg.leadMin || 0),
+            defaultDayReminderTime: String(pCfg.defaultDayReminderTime || '10:00')
+          },
+          appUrl: getCanonicalAppBaseUrl()
+        }
+      };
+    }
+
+    async function syncPushStateToGas(silent = true) {
+      const u = getCurrentUser();
+      const url = getAdminSheetUrl();
+      if (!u || !u.isSuperAdmin || !url) return null;
+      try {
+        const res = await postToGoogleSheet(buildWorshipPushSyncPayload(), url, true, 15000);
+        if (res && res.ok && res.readable && res.data) {
+          if (sheetLiveInspection && sheetLiveInspection.data) {
+            sheetLiveInspection.data.fcmReady = !!res.data.fcmReady;
+            sheetLiveInspection.data.pushTokenCount = Number(res.data.tokenCount || 0);
+            if (res.data.pushTrigger) sheetLiveInspection.data.pushTrigger = res.data.pushTrigger;
+          }
+          if (!silent) {
+            showToast(`백그라운드 푸시 예약·기기 ${Number(res.data.tokenCount || 0)}대가 서버에 동기화되었습니다!`, 'ok');
+          }
+        } else if (!silent) {
+          showToast('Apps Script(v10.207)가 배포되어 있는지 확인해 주세요.', 'warn');
+        }
+        return res;
+      } catch {
+        return null;
+      }
+    }
+
+    function schedulePushStateSyncToGas() {
+      const u = getCurrentUser();
+      if (!u || !u.isSuperAdmin || !getAdminSheetUrl()) return;
+      if (pushStateSyncDebounceTimer) clearTimeout(pushStateSyncDebounceTimer);
+      pushStateSyncDebounceTimer = setTimeout(() => {
+        pushStateSyncDebounceTimer = null;
+        syncPushStateToGas(true).catch(() => {});
+      }, 1600);
+    }
+
+    async function sendFcmPushViaGas({ title, body, tag = '', kind = 'worship_push', onlyTokens = null }) {
+      const url = getAdminSheetUrl();
+      if (!url) return { ok: false, error: '시트(Apps Script) URL이 연결되지 않았습니다.' };
+      const targetTokens = Array.isArray(onlyTokens)
+        ? onlyTokens.filter(Boolean)
+        : (fcmTokensList || []).filter(t => t && t.token && t.worshipPush !== false).map(t => String(t.token));
+      if (targetTokens.length === 0) {
+        return { ok: false, error: '알림을 허용한 등록 기기가 없습니다.' };
+      }
+      const res = await postToGoogleSheet({
+        action: 'send_fcm_push',
+        tokens: targetTokens,
+        title: String(title || '라이트 청년부'),
+        body: String(body || ''),
+        tag: String(tag || ('ry-push-' + Date.now())),
+        kind: String(kind || 'worship_push'),
+        url: getCanonicalAppBaseUrl()
+      }, url, true, 30000);
+      if (res && res.ok && res.readable && res.data && res.data.ok) {
+        const invalid = Array.isArray(res.data.invalidTokens) ? res.data.invalidTokens : [];
+        if (invalid.length > 0) {
+          const invSet = new Set(invalid.map(String));
+          (fcmTokensList || []).forEach(docItem => {
+            if (docItem && invSet.has(String(docItem.token))) {
+              db.collection('fcmTokens').doc(String(docItem.id || docItem.uid)).delete().catch(() => {});
+            }
+          });
+        }
+        return { ok: true, sent: Number(res.data.sent || 0), failed: Number(res.data.failed || 0), invalidCount: invalid.length };
+      }
+      const errMsg = (res && res.data && res.data.error) ? String(res.data.error) : ((res && res.reason) || '전송 실패');
+      return { ok: false, error: errMsg };
+    }
+
     function renderNotifModalState() {
       const user = getCurrentUser();
       const canManageMembers = !!(user && user.isSuperAdmin);
@@ -9424,6 +9960,11 @@
       if (nhSub) nhSub.textContent = `${homeLbl} 화면에 새 광고, 오늘의 예배, 새신자 소식이 올라올 때`;
 
       document.getElementById('notifMasterToggle').checked = notifPrefs.enabled;
+      const wpEl = document.getElementById('notifWorshipPushToggle');
+      if (wpEl) {
+        wpEl.checked = notifPrefs.worshipPush !== false;
+        wpEl.disabled = !notifPrefs.enabled;
+      }
       document.getElementById('notifHomeToggle').checked = notifPrefs.homeNews;
       document.getElementById('notifMemberToggle').checked = notifPrefs.memberPending;
       const admEntEl = document.getElementById('notifAdminEntryToggle');
@@ -9465,8 +10006,26 @@
       const reqBtn = document.getElementById('reqPermBtn');
 
       if (perm === 'granted') {
-        box.className = 'info-box';
-        box.innerHTML = '<b>기기 알림 권한이 허용되어 있습니다.</b><br>앱이 열려 있거나 실행 중인 동안 새 소식이 올라오면 즉시 알림을 띄워 드립니다.';
+        const hasVapid = !!getConfiguredVapidKey();
+        if (myFcmRegStatus === 'ready' && myFcmToken) {
+          box.className = 'info-box';
+          box.style.background = '#ECFDF5';
+          box.style.borderColor = '#86EFAC';
+          box.style.color = '#065F46';
+          box.innerHTML = '<b>백그라운드 푸시 알림 등록 완료!</b><br>앱이 완전히 꺼져 있어도 주일 예배 출석 시작 및 휴무·장소 변경 공지 푸시 알림이 도착합니다.';
+        } else if (!hasVapid) {
+          box.className = 'info-box';
+          box.style.background = '';
+          box.style.borderColor = '';
+          box.style.color = '';
+          box.innerHTML = '<b>기기 알림 권한이 허용되어 있습니다.</b><br>관리자가 백그라운드 푸시(FCM VAPID 키)를 등록하면 앱이 꺼져 있을 때도 푸시 알림이 도착합니다.';
+        } else {
+          box.className = 'info-box';
+          box.style.background = '';
+          box.style.borderColor = '';
+          box.style.color = '';
+          box.innerHTML = `<b>기기 알림 허용됨 · 백그라운드 푸시 연결 중</b>${myFcmLastError ? `<br><span style="color:#B45309;">(${escapeHtml(myFcmLastError)})</span>` : '<br>잠시 후 자동 등록됩니다.'}`;
+        }
         reqBtn.classList.add('hidden');
       } else if (perm === 'denied') {
         box.className = 'info-box warn';
@@ -9498,6 +10057,7 @@
           await Notification.requestPermission();
         } catch {}
       }
+      await syncMyFcmPrefOnly();
       renderNotifModalState();
       showToast(checked ? '알림이 켜졌습니다.' : '알림이 꺼졌습니다.');
     };
@@ -9506,7 +10066,9 @@
       notifPrefs[key] = checked;
       saveNotifPrefs();
       renderNotifModalState();
+      if (key === 'worshipPush') syncMyFcmPrefOnly().catch(() => {});
       const labels = {
+        worshipPush: '예배 출석 · 일정 변경 푸시',
         homeNews: `${getTabLabel('home')} 새 소식`,
         newVideo: '새 설교 · 찬양 영상',
         inquiryReply: '내 문의 답변',
@@ -9529,7 +10091,8 @@
         if (result === 'granted') {
           notifPrefs.enabled = true;
           saveNotifPrefs();
-          showToast('기기 알림이 허용되었습니다!');
+          const tok = await ensureFcmPushRegistered(true);
+          showToast(tok ? '백그라운드 푸시 알림까지 등록 완료되었습니다!' : '기기 알림이 허용되었습니다!', 'ok');
         } else if (result === 'denied') {
           showToast('알림 권한이 거부되었습니다.');
         }
@@ -10319,6 +10882,9 @@
       adminChatSending = false;
       if (unsubSheetSecret) { unsubSheetSecret(); unsubSheetSecret = null; }
       if (unsubCellRoster) { unsubCellRoster(); unsubCellRoster = null; }
+      if (unsubFcmTokens) { unsubFcmTokens(); unsubFcmTokens = null; }
+      fcmTokensList = [];
+      fcmTokensPermError = false;
       adminCellRoster = structuredClone(DEFAULT_CELL_ROSTER);
       adminWeeklyAuto = structuredClone(DEFAULT_WEEKLY_AUTO_CONFIG);
       adminSheetUrl = '';
@@ -12747,6 +13313,25 @@
         adminLogArchiveSheetUrl = '';
       }
 
+      if (needsAllMembers && !unsubFcmTokens) {
+        unsubFcmTokens = db.collection('fcmTokens').onSnapshot(snap => {
+          fcmTokensPermError = false;
+          fcmTokensList = snap.docs.map(d => ({ ...(d.data() || {}), id: String(d.id) }));
+          schedulePushStateSyncToGas();
+          if (currentMainTab === 'manage' && currentManageSubTab === 'worship') {
+            renderManageWorship(document.getElementById('manageContent'), getCurrentUser());
+          }
+        }, () => {
+          fcmTokensPermError = true;
+          fcmTokensList = [];
+        });
+      } else if (!needsAllMembers && unsubFcmTokens) {
+        unsubFcmTokens();
+        unsubFcmTokens = null;
+        fcmTokensList = [];
+        fcmTokensPermError = false;
+      }
+
       if (canReadManage && !unsubCellRoster) {
         unsubCellRoster = db.collection('config').doc('cellRoster').onSnapshot(doc => {
           if (doc.exists) {
@@ -13351,18 +13936,34 @@
             delete rawAtt.cellRoster;
             delete rawAtt.weeklyAuto;
             delete rawAtt.sheetUrl;
+            const rawPush = (rawAtt.pushConfig && typeof rawAtt.pushConfig === 'object') ? rawAtt.pushConfig : {};
             attendanceConfig = {
               ...DEFAULT_ATTENDANCE_CONFIG,
               ...rawAtt,
               regularDay: 0,
+              defaultVenue: String(rawAtt.defaultVenue || DEFAULT_ATTENDANCE_CONFIG.defaultVenue).trim() || '다니엘 성전',
               skippedSundays: Array.isArray(rawAtt.skippedSundays) ? rawAtt.skippedSundays.map(String) : [],
+              worshipChanges: (rawAtt.worshipChanges && typeof rawAtt.worshipChanges === 'object') ? rawAtt.worshipChanges : {},
+              pushConfig: {
+                vapidKey: String(rawPush.vapidKey || '').trim(),
+                attendanceStartPushEnabled: rawPush.attendanceStartPushEnabled !== false,
+                leadMin: [0, 10, 15, 30].includes(Number(rawPush.leadMin)) ? Number(rawPush.leadMin) : 0,
+                defaultDayReminderTime: normalizeTimeInput(rawPush.defaultDayReminderTime) || '10:00'
+              },
               specialEvents: Array.isArray(rawAtt.specialEvents) ? rawAtt.specialEvents : [],
               sessionNames: (rawAtt.sessionNames && typeof rawAtt.sessionNames === 'object') ? rawAtt.sessionNames : {}
             };
           } else {
             attendanceConfig = structuredClone(DEFAULT_ATTENDANCE_CONFIG);
           }
-          // sheetUrl(config/sheetSecret)과 cellRoster·weeklyAuto(config/cellRoster)는 관리자 전용 문서에서 별도 격리 동기화
+          // 알림이 이미 허용된 기기는 VAPID 키 로드 즉시 FCM 토큰 자동 등록
+          if (getNotifPermissionState() === 'granted' && getConfiguredVapidKey()) {
+            ensureFcmPushRegistered(false).catch(() => {});
+          }
+          // 관리자 접속 시 최신 예배·푸시 예약 설정을 Apps Script로 자동 동기화
+          schedulePushStateSyncToGas();
+          // 앱이 열려 있을 때 새 휴무·장소 변경 공지가 올라오면 인앱/기기 알림 즉시 표시
+          checkInAppWorshipChangeAlert();
           if (document.getElementById('skipSundayModal').classList.contains('open')) {
             renderSkipSundayCalendarModal();
           }
@@ -18358,13 +18959,14 @@
       }
 
       const visibleNotices = notices.filter(canSeeItemOnHome);
+      const worshipChangeBannerHtml = buildWorshipChangeHomeBannerHtml(user);
       const attendanceHtml = buildAttendanceHomeCardHtml(user);
       const newcomerInner = buildNewcomerAutoBannerCardInner(user);
       const newcomerHtml = newcomerInner ? `<div class="home-block">${newcomerInner}</div>` : '';
       const todayWorshipHtml = buildTodayWorshipSectionHtml(user, visibleNotices);
       const homeCalendarHtml = buildHomeCalendarSectionHtml(user);
 
-      container.innerHTML = attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml;
+      container.innerHTML = worshipChangeBannerHtml + attendanceHtml + newcomerHtml + todayWorshipHtml + homeCalendarHtml;
       bindTodayWorshipCarousel();
 
       const totalUnreadNotices = visibleNotices.filter(n => isNoticeUnread(n, user)).length;
@@ -19294,7 +19896,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=306" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=307" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -25751,10 +26353,171 @@
       return iso ? iso.replace(/-/g, '.') : String(raw || '').trim().replace(/-/g, '.');
     }
 
+    function getWorshipChangeForDate(dateRaw, cfg = attendanceConfig) {
+      const dot = normalizeDateDotKey(dateRaw);
+      if (!dot) return null;
+      const map = (cfg && cfg.worshipChanges && typeof cfg.worshipChanges === 'object') ? cfg.worshipChanges : {};
+      const item = map[dot];
+      if (!item || typeof item !== 'object') return null;
+      const mode = String(item.mode || '').trim();
+      if (mode !== 'skip' && mode !== 'relocate') return null;
+      return {
+        date: dot,
+        mode,
+        venue: String(item.venue || '').trim(),
+        label: String(item.label || '').trim(),
+        start: normalizeTimeInput(item.start) || '',
+        end: normalizeTimeInput(item.end) || '',
+        attendanceEnabled: item.attendanceEnabled !== false,
+        message: String(item.message || '').trim(),
+        dayReminderEnabled: item.dayReminderEnabled !== false,
+        dayReminderTime: normalizeTimeInput(item.dayReminderTime) || '10:00',
+        updatedAt: String(item.updatedAt || ''),
+        updatedTs: Number(item.updatedTs || 0),
+        updatedBy: String(item.updatedBy || '')
+      };
+    }
+
     function isSundayWorshipSkipped(dateRaw, cfg = attendanceConfig) {
       const dot = normalizeDateDotKey(dateRaw);
+      const ch = getWorshipChangeForDate(dot, cfg);
+      if (ch && ch.mode === 'skip') return true;
       const skipped = (cfg && Array.isArray(cfg.skippedSundays)) ? cfg.skippedSundays : [];
       return skipped.some(d => normalizeDateDotKey(d) === dot);
+    }
+
+    function getUpcomingWorshipChanges(cfg = attendanceConfig, maxDaysAhead = 6) {
+      const now = getKstNowInfo();
+      const map = (cfg && cfg.worshipChanges && typeof cfg.worshipChanges === 'object') ? cfg.worshipChanges : {};
+      const maxInfo = getKstDateOffsetInfo(maxDaysAhead);
+      const list = [];
+      Object.keys(map).forEach(k => {
+        const ch = getWorshipChangeForDate(k, cfg);
+        if (!ch) return;
+        const iso = normalizeDateAnyInput(ch.date);
+        if (!iso) return;
+        if (iso >= now.iso && iso <= maxInfo.iso) {
+          list.push(ch);
+        }
+      });
+      list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      return list;
+    }
+
+    function buildWorshipChangeHomeBannerHtml(user) {
+      const cfg = attendanceConfig || DEFAULT_ATTENDANCE_CONFIG;
+      const upcoming = getUpcomingWorshipChanges(cfg, 6);
+      if (upcoming.length === 0) return '';
+      const now = getKstNowInfo();
+      return upcoming.map(ch => {
+        const isToday = ch.date === now.dot;
+        const dateTitle = isToday ? `오늘 (${formatDateWithDowKo(ch.date)})` : formatDateWithDowKo(ch.date);
+        if (ch.mode === 'skip') {
+          const msg = ch.message || '이번 주 라이트 청년부 예배는 휴무입니다. 일정을 확인해 주세요.';
+          return `
+            <div class="home-block">
+              <div class="worship-change-home-card skip">
+                <span class="worship-change-pill">예배 휴무 공지 · ${escapeHtml(dateTitle)}</span>
+                <h2 class="worship-change-title">${escapeHtml(dateTitle)} 청년부 예배가 없습니다</h2>
+                <p class="worship-change-body">${escapeHtml(msg)}</p>
+              </div>
+            </div>
+          `;
+        }
+        const effLabel = ch.label || cfg.regularLabel || '청년부 예배';
+        const effStart = ch.start || cfg.regularStart || '14:00';
+        const effEnd = ch.end || cfg.regularEnd || '15:30';
+        const msg = ch.message || `${ch.venue || '지정된 외부 장소'}에서 예배를 드립니다.`;
+        return `
+          <div class="home-block">
+            <div class="worship-change-home-card relocate">
+              <span class="worship-change-pill">예배 장소 변경 공지 · ${escapeHtml(dateTitle)}</span>
+              <h2 class="worship-change-title">${escapeHtml(effLabel)} 장소 변경 안내</h2>
+              <div class="worship-change-meta">
+                ${ch.venue ? `<span class="worship-change-meta-chip">변경 장소: ${escapeHtml(ch.venue)}</span>` : ''}
+                <span class="worship-change-meta-chip">시간: ${escapeHtml(effStart)}~${escapeHtml(effEnd)}</span>
+                <span class="worship-change-meta-chip">${ch.attendanceEnabled ? '개인 출석체크 진행' : '출석체크 없음'}</span>
+              </div>
+              <p class="worship-change-body">${escapeHtml(msg)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function readInAppWorshipPushSeenMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_INAPP_WORSHIP_PUSH_SEEN) || '{}');
+        return (raw && typeof raw === 'object') ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function markInAppWorshipPushSeen(key) {
+      try {
+        const map = readInAppWorshipPushSeenMap();
+        map[key] = Date.now();
+        const keys = Object.keys(map);
+        if (keys.length > 60) {
+          keys.sort((a, b) => Number(map[a] || 0) - Number(map[b] || 0))
+            .slice(0, keys.length - 40)
+            .forEach(k => delete map[k]);
+        }
+        localStorage.setItem(KEY_INAPP_WORSHIP_PUSH_SEEN, JSON.stringify(map));
+      } catch {}
+    }
+
+    function checkInAppWorshipChangeAlert() {
+      const user = getCurrentUser();
+      if (!user || user.isSuperAdmin) return;
+      if (!notifPrefs.enabled || !notifPrefs.worshipPush) return;
+      const upcoming = getUpcomingWorshipChanges(attendanceConfig, 6);
+      if (upcoming.length === 0) return;
+      const seen = readInAppWorshipPushSeenMap();
+      const nowTs = Date.now();
+      upcoming.forEach(ch => {
+        if (!ch.updatedTs || (nowTs - ch.updatedTs) > 24 * 60 * 60 * 1000) return;
+        const key = `wc_${ch.date}_${ch.updatedTs}`;
+        if (seen[key]) return;
+        markInAppWorshipPushSeen(key);
+        const title = ch.mode === 'skip'
+          ? `${formatDateWithDowKo(ch.date)} 청년부 예배 휴무 공지`
+          : `${formatDateWithDowKo(ch.date)} 예배 장소 변경 공지`;
+        const body = ch.mode === 'skip'
+          ? (ch.message || '해당 주일에는 청년부 예배가 없습니다.')
+          : `${ch.venue ? `변경 장소: ${ch.venue} · ` : ''}${ch.message || '변경된 장소를 확인해 주세요.'}`;
+        dispatchAppNotification({
+          type: 'worship_push',
+          icon: '⛪',
+          title,
+          body,
+          onClick: () => switchMainTab('home')
+        });
+      });
+    }
+
+    function checkInAppAttendanceStartAlert(user) {
+      if (!user || user.isSuperAdmin) return;
+      if (!notifPrefs.enabled || !notifPrefs.worshipPush) return;
+      const pCfg = (attendanceConfig && attendanceConfig.pushConfig) ? attendanceConfig.pushConfig : {};
+      if (pCfg.attendanceStartPushEnabled === false) return;
+      const activeSessions = getActiveAttendanceSessions();
+      if (activeSessions.length === 0) return;
+      const seen = readInAppWorshipPushSeenMap();
+      activeSessions.forEach(sess => {
+        if (getMyAttendanceForSession(sess.sessionId)) return;
+        const key = `att_start_${sess.sessionId}`;
+        if (seen[key]) return;
+        markInAppWorshipPushSeen(key);
+        dispatchAppNotification({
+          type: 'worship_push',
+          icon: '✅',
+          title: `${sess.label} 출석체크가 시작되었습니다`,
+          body: `${sess.venue ? `장소: ${sess.venue} · ` : ''}${sess.start}~${sess.end} · 홈 화면에서 출석O / 출석X를 눌러 주세요!`,
+          onClick: () => switchMainTab('home')
+        });
+      });
     }
 
     function getEventDateRangeIso(ev) {
@@ -25824,11 +26587,18 @@
       const cfg = attendanceConfig || DEFAULT_ATTENDANCE_CONFIG;
       const list = [];
 
-      // 1) 매주 일요일 정기 예배 (관리자가 해당 주 [예배X]를 누르지 않으면 매주 자동 활성화 · 알림 없음)
-      const start = String(cfg.regularStart || '14:00');
-      const end = String(cfg.regularEnd || '15:30');
-      const baseLabel = String(cfg.regularLabel || '청년부 예배').trim() || '청년부 예배';
-      if (now.dow === 0 && !isSundayWorshipSkipped(now.dot, cfg) && now.hhmm >= start && now.hhmm <= end) {
+      // 1) 매주 일요일 정기 예배 (휴무/장소 변경 설정 자동 반영)
+      const todayChange = getWorshipChangeForDate(now.dot, cfg);
+      const relocatedNoAtt = !!(todayChange && todayChange.mode === 'relocate' && todayChange.attendanceEnabled === false);
+      const start = (todayChange && todayChange.mode === 'relocate' && todayChange.start) ? todayChange.start : String(cfg.regularStart || '14:00');
+      const end = (todayChange && todayChange.mode === 'relocate' && todayChange.end) ? todayChange.end : String(cfg.regularEnd || '15:30');
+      const baseLabel = (todayChange && todayChange.mode === 'relocate' && todayChange.label)
+        ? todayChange.label
+        : (String(cfg.regularLabel || '청년부 예배').trim() || '청년부 예배');
+      const venue = (todayChange && todayChange.mode === 'relocate' && todayChange.venue)
+        ? todayChange.venue
+        : String(cfg.defaultVenue || '다니엘 성전').trim();
+      if (now.dow === 0 && !isSundayWorshipSkipped(now.dot, cfg) && !relocatedNoAtt && now.hhmm >= start && now.hhmm <= end) {
         const sessionId = `${now.compact}_regular`;
         const label = getCustomSessionLabel(sessionId, baseLabel);
         list.push({
@@ -25837,6 +26607,8 @@
           colTitle: `${now.dot}(${DAY_SHORT_KO[now.dow]}) ${label}`,
           displayTitle: `${now.dot} (${DAY_SHORT_KO[now.dow]}) · ${label}`,
           label,
+          venue,
+          isRelocated: !!(todayChange && todayChange.mode === 'relocate'),
           start,
           end,
           isSpecial: false
@@ -25893,7 +26665,7 @@
       return pendingSessions.map(sess => `
         <div class="home-block">
           <div class="attendance-home-card">
-            <span class="attendance-live-badge"><span class="attendance-live-dot"></span><span>${escapeHtml(sess.label)} 출석 진행 중 · ${escapeHtml(sess.start)}~${escapeHtml(sess.end)}</span></span>
+            <span class="attendance-live-badge"><span class="attendance-live-dot"></span><span>${escapeHtml(sess.label)} 출석 진행 중 · ${escapeHtml(sess.start)}~${escapeHtml(sess.end)}${sess.venue ? ` · ${escapeHtml(sess.venue)}` : ''}</span></span>
             <h2 class="attendance-home-title">오늘 ${escapeHtml(sess.label)}에 참석하시나요?</h2>
             <p class="attendance-home-desc">아래에서 <b>출석O</b> 또는 <b>출석X</b>를 눌러 주세요. (1인 1회 · 완료 후 카드 자동 숨김)</p>
             <div class="att-choice-grid">
@@ -26030,6 +26802,7 @@
       const u = getCurrentUser();
       if (!u) return;
       if (currentMainTab === 'home') {
+        checkInAppAttendanceStartAlert(u);
         renderHomeView(u);
       } else if (currentMainTab === 'manage' && currentManageSubTab === 'content') {
         renderManageContent(document.getElementById('manageContent'), u);
@@ -28200,9 +28973,394 @@
       }
     }
 
+
+    function getUpcomingSundaysList(count = 4) {
+      const now = getKstNowInfo();
+      const firstOffset = now.dow === 0 ? 0 : (7 - now.dow);
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const info = getKstDateOffsetInfo(firstOffset + i * 7);
+        out.push(info);
+      }
+      return out;
+    }
+
+    window.openWorshipChangeModal = (presetDot = '', presetMode = '') => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const sundays = getUpcomingSundaysList(4);
+      const targetDot = normalizeDateDotKey(presetDot) || sundays[0].dot;
+
+      const dateInp = document.getElementById('wcDateInput');
+      if (dateInp) dateInp.value = targetDot;
+      const quickRow = document.getElementById('wcDateQuickRow');
+      if (quickRow) {
+        quickRow.innerHTML = sundays.map((s, idx) => `
+          <button class="quick-preset-chip" type="button" onclick="pickWorshipChangeQuickDate('${escapeJsAttr(s.dot)}')">${idx === 0 ? '이번 주' : (idx === 1 ? '다음 주' : '')} ${Number(s.m)}.${Number(s.d)}(일)</button>
+        `).join('');
+      }
+
+      loadWorshipChangeIntoModal(targetDot, presetMode);
+      document.getElementById('worshipChangeModal').classList.add('open');
+    };
+
+    window.pickWorshipChangeQuickDate = (dotDate) => {
+      const dateInp = document.getElementById('wcDateInput');
+      if (dateInp) dateInp.value = dotDate;
+      loadWorshipChangeIntoModal(dotDate, '');
+    };
+
+    window.onWorshipChangeDateEdited = () => {
+      const raw = (document.getElementById('wcDateInput') || {}).value || '';
+      const dot = normalizeDateDotKey(raw);
+      if (/^\d{4}\.\d{2}\.\d{2}$/.test(dot)) {
+        loadWorshipChangeIntoModal(dot, '');
+      }
+    };
+
+    function loadWorshipChangeIntoModal(dotDate, forcedMode = '') {
+      const cfg = attendanceConfig || DEFAULT_ATTENDANCE_CONFIG;
+      const existing = getWorshipChangeForDate(dotDate, cfg);
+      const isSkipLegacy = isSundayWorshipSkipped(dotDate, cfg);
+      const mode = forcedMode || (existing ? existing.mode : (isSkipLegacy ? 'skip' : 'normal'));
+
+      const venueEl = document.getElementById('wcVenueInput');
+      const labelEl = document.getElementById('wcLabelInput');
+      const startEl = document.getElementById('wcStartInput');
+      const endEl = document.getElementById('wcEndInput');
+      const attEl = document.getElementById('wcAttEnabledInput');
+      const msgEl = document.getElementById('wcMessageInput');
+      const sendNowEl = document.getElementById('wcSendNowCheck');
+      const remChk = document.getElementById('wcDayReminderCheck');
+      const remTime = document.getElementById('wcDayReminderTimeInput');
+
+      if (venueEl) venueEl.value = (existing && existing.venue) || '';
+      if (labelEl) labelEl.value = (existing && existing.label) || '';
+      if (startEl) startEl.value = (existing && existing.start) || cfg.regularStart || '14:00';
+      if (endEl) endEl.value = (existing && existing.end) || cfg.regularEnd || '15:30';
+      if (attEl) attEl.checked = existing ? (existing.attendanceEnabled !== false) : true;
+      if (msgEl) msgEl.value = (existing && existing.message) || '';
+      if (sendNowEl) sendNowEl.checked = true;
+      if (remChk) remChk.checked = existing ? (existing.dayReminderEnabled !== false) : true;
+      if (remTime) remTime.value = (existing && existing.dayReminderTime) || (cfg.pushConfig && cfg.pushConfig.defaultDayReminderTime) || '10:00';
+
+      setWorshipChangeMode(mode);
+    }
+
+    window.setWorshipChangeMode = (mode) => {
+      wcModalMode = ['normal', 'skip', 'relocate'].includes(mode) ? mode : 'normal';
+      const bNorm = document.getElementById('wcModeNormalBtn');
+      const bSkip = document.getElementById('wcModeSkipBtn');
+      const bRel = document.getElementById('wcModeRelocateBtn');
+      if (bNorm) bNorm.classList.toggle('active', wcModalMode === 'normal');
+      if (bSkip) bSkip.classList.toggle('active', wcModalMode === 'skip');
+      if (bRel) bRel.classList.toggle('active', wcModalMode === 'relocate');
+
+      const relBox = document.getElementById('wcRelocateFields');
+      const notBox = document.getElementById('wcNoticeFields');
+      if (relBox) relBox.classList.toggle('hidden', wcModalMode !== 'relocate');
+      if (notBox) notBox.classList.toggle('hidden', wcModalMode === 'normal');
+
+      const tplBox = document.getElementById('wcTemplateChips');
+      if (tplBox) {
+        if (wcModalMode === 'skip') {
+          tplBox.innerHTML = [
+            { lbl: '명절 휴무', txt: '명절 연휴로 인해 이번 주 라이트 청년부 예배는 쉽니다. 가족과 평안한 시간 보내세요!' },
+            { lbl: '수련회 대체', txt: '청년부 수련회 일정으로 이번 주 주일 청년부 예배는 진행하지 않습니다.' },
+            { lbl: '연합예배 대체', txt: '교회 전체 일정으로 인해 이번 주 청년부 단독 예배는 휴무입니다.' }
+          ].map(t => `<button class="quick-preset-chip" type="button" onclick="applyWorshipChangeMsgTemplate('${escapeJsAttr(t.txt)}')">${t.lbl}</button>`).join('');
+        } else if (wcModalMode === 'relocate') {
+          tplBox.innerHTML = [
+            { lbl: '본당 연합예배', txt: '이번 주 청년부 예배는 본당 대예배실에서 연합예배로 드립니다. 늦지 않게 함께 모여 주세요!' },
+            { lbl: '외부 장소 예배', txt: '이번 주 예배는 변경된 외부 장소에서 진행됩니다. 집결 시간과 장소를 꼭 확인해 주세요!' },
+            { lbl: '타 성전 이동', txt: '성전 사정으로 이번 주 예배 장소가 임시 변경되었습니다. 변경된 장소로 모여 주세요.' }
+          ].map(t => `<button class="quick-preset-chip" type="button" onclick="applyWorshipChangeMsgTemplate('${escapeJsAttr(t.txt)}')">${t.lbl}</button>`).join('');
+        }
+      }
+
+      const saveBtn = document.getElementById('saveWorshipChangeBtn');
+      if (saveBtn) {
+        saveBtn.textContent = wcModalMode === 'normal'
+          ? '정상 예배로 복구 저장'
+          : (wcModalMode === 'skip' ? '예배 휴무 저장 · 공지 반영' : '장소 변경 저장 · 공지 반영');
+      }
+    };
+
+    window.applyWorshipChangeMsgTemplate = (txt) => {
+      const el = document.getElementById('wcMessageInput');
+      if (el) { el.value = txt; el.focus(); }
+    };
+
+    window.handleSaveWorshipChange = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const rawDate = (document.getElementById('wcDateInput') || {}).value || '';
+      const dotDate = normalizeDateDotKey(rawDate);
+      if (!/^\d{4}\.\d{2}\.\d{2}$/.test(dotDate)) {
+        return showToast('대상 주일 날짜를 올바르게 입력해 주세요. (예: 2026.12.06)');
+      }
+
+      const cfg = attendanceConfig || DEFAULT_ATTENDANCE_CONFIG;
+      const nextChanges = structuredClone((cfg.worshipChanges && typeof cfg.worshipChanges === 'object') ? cfg.worshipChanges : {});
+      let nextSkipped = Array.isArray(cfg.skippedSundays) ? cfg.skippedSundays.map(normalizeDateDotKey).filter(Boolean) : [];
+
+      const sendNow = !!(document.getElementById('wcSendNowCheck') && document.getElementById('wcSendNowCheck').checked);
+      let pushPayload = null;
+      let auditAction = '';
+      let auditDetail = '';
+
+      if (wcModalMode === 'normal') {
+        delete nextChanges[dotDate];
+        nextSkipped = nextSkipped.filter(d => d !== dotDate);
+        auditAction = '주일 예배 정상 복구';
+        auditDetail = `${formatDateWithDowKo(dotDate)} 정상 예배로 복구`;
+      } else if (wcModalMode === 'skip') {
+        const message = String((document.getElementById('wcMessageInput') || {}).value || '').trim().slice(0, 240);
+        if (message && !enforceInputSecurity(message, '예배 휴무 공지', true)) return;
+        const dayReminderEnabled = !!(document.getElementById('wcDayReminderCheck') && document.getElementById('wcDayReminderCheck').checked);
+        const dayReminderTime = normalizeTimeInput((document.getElementById('wcDayReminderTimeInput') || {}).value) || '10:00';
+
+        nextChanges[dotDate] = {
+          date: dotDate,
+          mode: 'skip',
+          venue: '',
+          label: '',
+          start: '',
+          end: '',
+          attendanceEnabled: false,
+          message: message || `${formatDateWithDowKo(dotDate)} 라이트 청년부 예배는 휴무입니다.`,
+          dayReminderEnabled,
+          dayReminderTime,
+          updatedAt: formatKstDateTime(),
+          updatedTs: Date.now(),
+          updatedBy: String(user.name || currentAdminName || '관리자')
+        };
+        if (!nextSkipped.includes(dotDate)) nextSkipped.push(dotDate);
+        nextSkipped.sort();
+        auditAction = '주일 예배 휴무(예배X) 공지 설정';
+        auditDetail = `${formatDateWithDowKo(dotDate)} · ${nextChanges[dotDate].message}`;
+        if (sendNow) {
+          pushPayload = {
+            title: `[라이트 청년부] ${formatDateWithDowKo(dotDate)} 예배 휴무 공지`,
+            body: nextChanges[dotDate].message,
+            tag: `ry-wc-skip-${dotDate}`
+          };
+        }
+      } else {
+        const venue = String((document.getElementById('wcVenueInput') || {}).value || '').trim().slice(0, 40);
+        const label = String((document.getElementById('wcLabelInput') || {}).value || '').trim().slice(0, 24);
+        const start = normalizeTimeInput((document.getElementById('wcStartInput') || {}).value) || cfg.regularStart || '14:00';
+        const end = normalizeTimeInput((document.getElementById('wcEndInput') || {}).value) || cfg.regularEnd || '15:30';
+        const attendanceEnabled = !!(document.getElementById('wcAttEnabledInput') && document.getElementById('wcAttEnabledInput').checked);
+        const message = String((document.getElementById('wcMessageInput') || {}).value || '').trim().slice(0, 240);
+        const dayReminderEnabled = !!(document.getElementById('wcDayReminderCheck') && document.getElementById('wcDayReminderCheck').checked);
+        const dayReminderTime = normalizeTimeInput((document.getElementById('wcDayReminderTimeInput') || {}).value) || '10:00';
+
+        if (!venue) return showToast('변경된 예배 장소를 입력해 주세요.');
+        if (start >= end) return showToast('종료 시간은 시작 시간보다 뒤여야 합니다.');
+        if (!enforceInputSecurity(`${venue}
+${label}
+${message}`, '예배 장소 변경 공지', true)) return;
+
+        const finalMsg = message || `${formatDateWithDowKo(dotDate)} 예배는 [${venue}]에서 드립니다. (${start}~${end})`;
+        nextChanges[dotDate] = {
+          date: dotDate,
+          mode: 'relocate',
+          venue,
+          label,
+          start,
+          end,
+          attendanceEnabled,
+          message: finalMsg,
+          dayReminderEnabled,
+          dayReminderTime,
+          updatedAt: formatKstDateTime(),
+          updatedTs: Date.now(),
+          updatedBy: String(user.name || currentAdminName || '관리자')
+        };
+        nextSkipped = nextSkipped.filter(d => d !== dotDate);
+        auditAction = '주일 예배 장소 변경 공지 설정';
+        auditDetail = `${formatDateWithDowKo(dotDate)} · 장소: ${venue} · 출석체크: ${attendanceEnabled ? '진행' : '꺼짐'}`;
+        if (sendNow) {
+          pushPayload = {
+            title: `[라이트 청년부] ${formatDateWithDowKo(dotDate)} 예배 장소 변경 안내`,
+            body: `변경 장소: ${venue} (${start}~${end}) · ${finalMsg}`,
+            tag: `ry-wc-relocate-${dotDate}`
+          };
+        }
+      }
+
+      const btn = document.getElementById('saveWorshipChangeBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+      try {
+        await db.collection('config').doc('attendance').set({
+          skippedSundays: nextSkipped,
+          worshipChanges: nextChanges
+        }, { merge: true });
+        attendanceConfig.skippedSundays = nextSkipped;
+        attendanceConfig.worshipChanges = nextChanges;
+
+        if (getWeeklyAutoConfig().enabled && getAdminSheetUrl()) {
+          syncWeeklyAutoScheduleToGas(true).catch(() => {});
+        }
+        await syncPushStateToGas(true);
+
+        let pushMsg = '';
+        if (pushPayload) {
+          const pRes = await sendFcmPushViaGas(pushPayload);
+          if (pRes && pRes.ok) {
+            pushMsg = ` · 푸시 ${pRes.sent}대 발송 완료!`;
+          } else {
+            pushMsg = ` (푸시 안내: ${(pRes && pRes.error) || 'FCM 설정 확인 필요'})`;
+          }
+        }
+
+        recordAuditLog({
+          actorType: 'admin',
+          category: '예배·출석',
+          action: auditAction,
+          target: formatDateWithDowKo(dotDate),
+          detail: auditDetail + pushMsg
+        });
+        document.getElementById('worshipChangeModal').classList.remove('open');
+        showToast(`${auditAction} 완료!${pushMsg}`, 'ok');
+      } catch (err) {
+        handleDbError(err, '예배 일정 변경 저장');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '저장하기'; }
+      }
+    };
+
+    window.resendWorshipChangePushNow = async (dotDate) => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const ch = getWorshipChangeForDate(dotDate, attendanceConfig);
+      if (!ch) return;
+      if (!confirm(`[${formatDateWithDowKo(ch.date)}] 공지 푸시 알림을 등록된 모든 기기에 지금 발송할까요?`)) return;
+      const title = ch.mode === 'skip'
+        ? `[라이트 청년부] ${formatDateWithDowKo(ch.date)} 예배 휴무 공지`
+        : `[라이트 청년부] ${formatDateWithDowKo(ch.date)} 예배 장소 변경 안내`;
+      const body = ch.mode === 'skip'
+        ? (ch.message || '해당 주일에는 청년부 예배가 없습니다.')
+        : `변경 장소: ${ch.venue} · ${ch.message || '변경된 예배 장소를 확인해 주세요.'}`;
+      showToast('전체 회원에게 공지 푸시 알림을 발송하는 중입니다...');
+      const res = await sendFcmPushViaGas({ title, body, tag: `ry-wc-manual-${ch.date}-${Date.now()}` });
+      if (res && res.ok) {
+        showToast(`공지 푸시 알림을 ${res.sent}대에 발송했습니다!${res.failed > 0 ? ` (실패 ${res.failed})` : ''}`, 'ok');
+      } else {
+        showToast(`푸시 발송 실패: ${(res && res.error) || 'FCM 설정을 확인해 주세요.'}`, 'warn');
+      }
+    };
+
+    window.clearWorshipChangeForDate = async (dotDate) => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const targetDot = normalizeDateDotKey(dotDate);
+      if (!targetDot || !confirm(`[${formatDateWithDowKo(targetDot)}] 예배 변경(휴무/장소 변경)을 해제하고 정상 예배로 복구할까요?`)) return;
+      const nextChanges = structuredClone((attendanceConfig && attendanceConfig.worshipChanges) || {});
+      delete nextChanges[targetDot];
+      const nextSkipped = (attendanceConfig.skippedSundays || []).map(normalizeDateDotKey).filter(d => d !== targetDot);
+      try {
+        await db.collection('config').doc('attendance').set({
+          skippedSundays: nextSkipped,
+          worshipChanges: nextChanges
+        }, { merge: true });
+        attendanceConfig.skippedSundays = nextSkipped;
+        attendanceConfig.worshipChanges = nextChanges;
+        syncPushStateToGas(true).catch(() => {});
+        showToast(`[${formatDateWithDowKo(targetDot)}] 정상 예배로 복구되었습니다.`, 'ok');
+      } catch (err) {
+        handleDbError(err, '예배 정상 복구');
+      }
+    };
+
+    window.handleSaveFcmVapidKey = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const rawKey = String((document.getElementById('cfgFcmVapidKeyInput') || {}).value || '').trim();
+      if (rawKey && (rawKey.length < 40 || /\s/.test(rawKey))) {
+        setInlineSaveStatus('fcm_push', 'err', '올바른 Firebase 웹 푸시 인증서 공개 키(VAPID 키)를 입력해 주세요.');
+        return showToast('올바른 VAPID 키 형식이 아닙니다.', 'err');
+      }
+      const curPush = (attendanceConfig && attendanceConfig.pushConfig) ? attendanceConfig.pushConfig : {};
+      const nextPush = {
+        ...curPush,
+        vapidKey: rawKey
+      };
+      setInlineSaveStatus('fcm_push', 'loading', 'VAPID 공개 키를 저장하고 푸시 연결을 확인하는 중입니다...');
+      try {
+        await db.collection('config').doc('attendance').set({ pushConfig: nextPush }, { merge: true });
+        attendanceConfig.pushConfig = nextPush;
+        let regMsg = '';
+        if (rawKey && getNotifPermissionState() === 'granted') {
+          const tok = await ensureFcmPushRegistered(true);
+          regMsg = tok ? ' · 내 기기 푸시 토큰 등록 완료!' : ' · 내 기기 토큰 등록 확인 필요';
+        }
+        const syncRes = await syncPushStateToGas(true);
+        const srvOk = !!(syncRes && syncRes.readable && syncRes.data && syncRes.data.fcmReady);
+        setInlineSaveStatus('fcm_push', srvOk ? 'ok' : 'warn', rawKey
+          ? `VAPID 키 저장 완료${regMsg}${srvOk ? ' · Apps Script FCM 서버 정상 연결됨!' : ' · Apps Script 스크립트 속성에 서비스 계정 JSON을 등록해 주세요.'}`
+          : 'VAPID 키가 초기화되었습니다.');
+        showToast(rawKey ? 'VAPID 키가 저장되었습니다!' : 'VAPID 키가 삭제되었습니다.', 'ok');
+        renderManageWorship(document.getElementById('manageContent'), user);
+      } catch (err) {
+        setInlineSaveStatus('fcm_push', 'err', 'VAPID 키 저장에 실패했습니다.');
+        handleDbError(err, 'VAPID 키 저장');
+      }
+    };
+
+    window.handleTestBackgroundFcmPush = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      if (!getConfiguredVapidKey()) {
+        return showToast('먼저 Firebase 웹 푸시 인증서 키(VAPID 키)를 저장해 주세요.', 'warn');
+      }
+      if (getNotifPermissionState() !== 'granted') {
+        await requestDeviceNotifPermission();
+        if (getNotifPermissionState() !== 'granted') return;
+      }
+      setInlineSaveStatus('fcm_push', 'loading', '내 기기 푸시 토큰을 확인하고 백그라운드 푸시를 발송하는 중입니다...');
+      const tok = await ensureFcmPushRegistered(false);
+      if (!tok) {
+        setInlineSaveStatus('fcm_push', 'err', `기기 푸시 토큰 발급 실패: ${myFcmLastError || '권한·VAPID 키·HTTPS 환경 확인 필요'}`);
+        return showToast('기기 푸시 토큰 발급에 실패했습니다.', 'err');
+      }
+      const res = await sendFcmPushViaGas({
+        title: '[라이트 청년부] 백그라운드 푸시 테스트',
+        body: '축하합니다! 앱이 꺼져 있어도 예배 출석 및 휴무·장소 변경 푸시 알림이 정상 도착합니다.',
+        tag: 'ry-fcm-test-' + Date.now(),
+        kind: 'worship_push',
+        onlyTokens: [tok]
+      });
+      if (res && res.ok && res.sent > 0) {
+        setInlineSaveStatus('fcm_push', 'ok', '백그라운드 푸시 테스트 발송 성공! 스마트폰 알림창을 확인해 주세요.');
+        showToast('백그라운드 푸시 테스트를 발송했습니다!', 'ok');
+      } else {
+        setInlineSaveStatus('fcm_push', 'err', `백그라운드 푸시 발송 실패: ${(res && res.error) || 'Apps Script v10.207 및 서비스 계정 JSON을 확인해 주세요.'}`);
+        showToast(`푸시 발송 실패: ${(res && res.error) || '설정 확인 필요'}`, 'warn');
+      }
+    };
+
+    window.handleManualSyncPushServer = async () => {
+      setInlineSaveStatus('fcm_push', 'loading', '푸시 등록 기기와 예배 예약을 구글 서버에 동기화하는 중입니다...');
+      const res = await syncPushStateToGas(false);
+      if (res && res.ok && res.readable && res.data) {
+        const readyTxt = res.data.fcmReady ? 'FCM 서버 정상' : '서비스 계정 JSON 미등록';
+        setInlineSaveStatus('fcm_push', res.data.fcmReady ? 'ok' : 'warn', `동기화 완료 · 등록 기기 ${Number(res.data.tokenCount || 0)}대 · ${readyTxt}`);
+        const u = getCurrentUser();
+        if (u && currentMainTab === 'manage' && currentManageSubTab === 'worship') {
+          renderManageWorship(document.getElementById('manageContent'), u);
+        }
+      } else {
+        setInlineSaveStatus('fcm_push', 'err', 'Apps Script 연결 실패 · 시트 연동 주소와 v10.207 새 버전 배포를 확인해 주세요.');
+      }
+    };
+
     window.setManageWorshipFilter = (f) => {
-      manageWorshipFilter = ['all', 'regular', 'events'].includes(f) ? f : 'all';
+      manageWorshipFilter = ['all', 'regular', 'changes', 'push', 'events'].includes(f) ? f : 'all';
       if (manageWorshipFilter === 'regular') manageSectionOpen['worship_att'] = true;
+      if (manageWorshipFilter === 'changes') manageSectionOpen['worship_changes_sec'] = true;
+      if (manageWorshipFilter === 'push') manageSectionOpen['worship_fcm_sec'] = true;
       if (manageWorshipFilter === 'events') manageSectionOpen['worship_special_events_sec'] = true;
       const u = getCurrentUser();
       if (u && currentMainTab === 'manage' && currentManageSubTab === 'worship') {
@@ -28212,55 +29370,82 @@
 
     function renderManageWorship(el, user) {
       const cfg = attendanceConfig || DEFAULT_ATTENDANCE_CONFIG;
+      const pCfg = (cfg.pushConfig && typeof cfg.pushConfig === 'object') ? cfg.pushConfig : {};
       const now = getKstNowInfo();
       const todayDot = now.dot;
       const daysToThisSun = now.dow === 0 ? 0 : (7 - now.dow);
       const thisSunInfo = getKstDateOffsetInfo(daysToThisSun);
-      const thisSunSkipped = isSundayWorshipSkipped(thisSunInfo.dot, cfg);
       const thisSunShort = `${Number(thisSunInfo.m)}.${Number(thisSunInfo.d)}`;
 
-      const upcomingSkipped = (Array.isArray(cfg.skippedSundays) ? cfg.skippedSundays : [])
+      const allChangesMap = (cfg.worshipChanges && typeof cfg.worshipChanges === 'object') ? cfg.worshipChanges : {};
+      const upcomingChanges = Object.keys(allChangesMap)
+        .map(k => getWorshipChangeForDate(k, cfg))
+        .filter(ch => ch && ch.date >= todayDot)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const legacyOnlySkipped = (Array.isArray(cfg.skippedSundays) ? cfg.skippedSundays : [])
         .map(normalizeDateDotKey)
-        .filter(d => d >= todayDot)
+        .filter(d => d >= todayDot && !allChangesMap[d])
         .sort();
+      const totalChangesCnt = upcomingChanges.length + legacyOnlySkipped.length;
 
       const wf = manageWorshipFilter || 'all';
       const showRegular = wf === 'all' || wf === 'regular';
+      const showChanges = wf === 'all' || wf === 'changes';
+      const showPush = wf === 'all' || wf === 'push';
       const showEvents = wf === 'all' || wf === 'events';
       const worshipAttOpen = isManageSectionOpen('worship_att', true);
+      const worshipChangesOpen = isManageSectionOpen('worship_changes_sec', true);
+      const worshipFcmOpen = isManageSectionOpen('worship_fcm_sec', !pCfg.vapidKey);
       const specialEvOpen = isManageSectionOpen('worship_special_events_sec', true);
       const attTabIcon = getTabIcon('manageAttendance');
       const attTabLabel = getTabLabel('manageAttendance');
       const evCount = (cfg.specialEvents || []).length;
 
+      const attPushOn = pCfg.attendanceStartPushEnabled !== false;
+      const leadMin = Number(pCfg.leadMin || 0);
+      const hasVapid = !!String(pCfg.vapidKey || '').trim();
+      const activeTokenCnt = (fcmTokensList || []).filter(t => t && t.token && t.worshipPush !== false).length;
+      const inspData = (sheetLiveInspection && sheetLiveInspection.data) ? sheetLiveInspection.data : null;
+      const fcmServerReady = !!(inspData && inspData.fcmReady);
+      const pushTrig = (inspData && inspData.pushTrigger) ? inspData.pushTrigger : null;
+      const pushTrigLive = !!(pushTrig && pushTrig.activeRecently);
+
       el.innerHTML = `
         <div class="filter-row" style="margin-bottom:10px;" data-ts-bar="manage_worship_filter" data-ts-body="#manageContent">
           <button class="filter-chip ${wf === 'all' ? 'active' : ''}" type="button" onclick="setManageWorshipFilter('all')">전체</button>
-          <button class="filter-chip ${wf === 'regular' ? 'active' : ''}" type="button" onclick="setManageWorshipFilter('regular')">${escapeHtml(getTabIcon('manageWorship'))} 정기 예배 설정</button>
-          <button class="filter-chip ${wf === 'events' ? 'active' : ''}" type="button" onclick="setManageWorshipFilter('events')">📅 특별 행사 (${evCount})</button>
+          <button class="filter-chip ${wf === 'regular' ? 'active' : ''}" type="button" onclick="setManageWorshipFilter('regular')">정기 예배 · 출석 푸시</button>
+          <button class="filter-chip ${wf === 'changes' ? 'active' : ''}" type="button" onclick="setManageWorshipFilter('changes')">휴무 · 장소 변경 (${totalChangesCnt})</button>
+          <button class="filter-chip ${wf === 'push' ? 'active' : ''}" type="button" onclick="setManageWorshipFilter('push')">푸시 연동 (${activeTokenCnt}대)</button>
+          <button class="filter-chip ${wf === 'events' ? 'active' : ''}" type="button" onclick="setManageWorshipFilter('events')">특별 행사 (${evCount})</button>
         </div>
 
         ${showRegular ? `
-        <!-- 1) 매주 일요일 정기 예배 설정 -->
+        <!-- 1) 매주 일요일 정기 예배 & 출석 시작 푸시 설정 -->
         ${buildManageAccordionBar({
           key: 'worship_att',
-          titleHtml: `${escapeHtml(getTabIcon('manageWorship'))} 매주 일요일 정기 예배 설정`,
-          badgeHtml: `<span class="tag green">매주 일요일 · ${escapeHtml(cfg.regularStart || '14:00')}~${escapeHtml(cfg.regularEnd || '15:30')}</span>`,
+          titleHtml: '매주 일요일 정기 예배 · 출석 시작 푸시',
+          badgeHtml: `<span class="tag ${attPushOn ? 'green' : 'slate'}">일요일 ${escapeHtml(cfg.regularStart || '14:00')}~${escapeHtml(cfg.regularEnd || '15:30')} · 푸시 ${attPushOn ? 'ON' : 'OFF'}</span>`,
           defaultOpen: true
         })}
         <div data-acc-body="worship_att" class="${worshipAttOpen ? '' : 'hidden'}">
           <div class="card">
             <div style="font-size:12px; color:#475569; line-height:1.52; margin-bottom:11px; background:#F8FAFC; border:1px solid var(--border); border-radius:11px; padding:9px 11px;">
-              • 매주 일요일 설정된 시간에 회원 홈 화면에 출석체크(출석O/출석X)가 자동으로 열립니다. <b>(알림 미발송)</b><br>
-              • 예배가 없는 일요일은 아래 <b>[🚫 예배X]</b> 버튼으로 끄면 그날 메인 화면에 출석체크가 뜨지 않습니다.
+              • 매주 일요일 설정 시간에 회원 홈 화면에 <b>개인 출석체크(출석O / 출석X)</b>가 열리고, 백그라운드 출석 시작 푸시 알림이 자동 발송됩니다.<br>
+              • 휴무(예배 없음)로 지정된 주일에는 출석체크와 출석 푸시가 자동으로 꺼집니다.
             </div>
-            <div class="form-group" style="margin-bottom:9px;">
-              <label class="form-label" for="cfgAttRegularLabel" style="font-size:12px; margin-bottom:4px;">주일 예배 명칭</label>
-              <input id="cfgAttRegularLabel" class="form-input" style="background:#fff;" maxlength="16" value="${escapeHtml(cfg.regularLabel || '청년부 예배')}" placeholder="예: 주일 청년부 예배" />
+            <div class="form-grid-2" style="margin-bottom:9px;">
+              <div>
+                <label class="form-label" for="cfgAttRegularLabel" style="font-size:12px; margin-bottom:4px;">주일 예배 명칭</label>
+                <input id="cfgAttRegularLabel" class="form-input" style="background:#fff;" maxlength="16" value="${escapeHtml(cfg.regularLabel || '청년부 예배')}" placeholder="예: 청년부 예배" />
+              </div>
+              <div>
+                <label class="form-label" for="cfgAttDefaultVenue" style="font-size:12px; margin-bottom:4px;">기본 예배 장소</label>
+                <input id="cfgAttDefaultVenue" class="form-input" style="background:#fff;" maxlength="36" value="${escapeHtml(cfg.defaultVenue || '다니엘 성전')}" placeholder="예: 다니엘 성전" />
+              </div>
             </div>
             <div class="form-grid-2" style="margin-bottom:10px;">
               <div>
-                <label class="form-label" for="cfgAttRegularStart" style="font-size:12px; margin-bottom:4px;">시작 시간 (KST)</label>
+                <label class="form-label" for="cfgAttRegularStart" style="font-size:12px; margin-bottom:4px;">출석 시작 시간 (KST)</label>
                 <div class="combo-input-row">
                   <input id="cfgAttRegularStart" type="text" inputmode="numeric" maxlength="5" class="form-input" style="flex:1; background:#fff;" value="${escapeHtml(cfg.regularStart || '14:00')}" placeholder="14:00" oninput="formatTimeTyping(this)" />
                   <button class="combo-picker-btn" type="button" title="시계에서 선택" onclick="openNativePicker('cfgAttRegularStartPicker', 'cfgAttRegularStart', 'time')">${renderMonoSvg('clock', 16)}</button>
@@ -28268,7 +29453,7 @@
                 </div>
               </div>
               <div>
-                <label class="form-label" for="cfgAttRegularEnd" style="font-size:12px; margin-bottom:4px;">종료 시간 (KST)</label>
+                <label class="form-label" for="cfgAttRegularEnd" style="font-size:12px; margin-bottom:4px;">출석 종료 시간 (KST)</label>
                 <div class="combo-input-row">
                   <input id="cfgAttRegularEnd" type="text" inputmode="numeric" maxlength="5" class="form-input" style="flex:1; background:#fff;" value="${escapeHtml(cfg.regularEnd || '15:30')}" placeholder="15:30" oninput="formatTimeTyping(this)" />
                   <button class="combo-picker-btn" type="button" title="시계에서 선택" onclick="openNativePicker('cfgAttRegularEndPicker', 'cfgAttRegularEnd', 'time')">${renderMonoSvg('clock', 16)}</button>
@@ -28276,52 +29461,173 @@
                 </div>
               </div>
             </div>
-            <button id="saveAttScheduleBtn" class="btn-full btn-dark" type="button" style="padding:10.5px; font-size:13.5px;" onclick="handleSaveAttendanceSchedule()">💾 주일 예배 시간 저장 · 수정</button>
-            ${buildInlineSaveStatusHtml('att_schedule')}
 
-            <!-- 예배 없는 날(예배X · 출석체크 끄기) 바로 설정 -->
-            <div style="margin-top:11px; padding-top:10px; border-top:1px dashed #CBD5E1;">
-              <div style="font-size:12px; font-weight:800; color:#0F172A; margin-bottom:7px;">🚫 예배 없는 날 설정 (메인 출석체크 끄기)</div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn-sm ${thisSunSkipped ? 'approve' : 'danger'}" type="button" style="flex:1; padding:9px 8px; font-size:12px;" onclick="toggleSkipSundayWorship('${escapeJsAttr(thisSunInfo.dot)}')">
-                  ${thisSunSkipped ? `✅ 이번 주(${thisSunShort} 일) 예배O 복구` : `🚫 이번 주(${thisSunShort} 일) 예배X`}
-                </button>
-                <button class="btn-sm primary" type="button" style="flex:1; padding:9px 8px; font-size:12px;" onclick="openSkipSundayModal()">📅 달력에서 예배X 선택</button>
-              </div>
-              ${upcomingSkipped.length > 0 ? `
-                <div style="margin-top:9px; font-size:11.5px; color:#991B1B; line-height:1.6;">
-                  <b>🚫 출석체크 꺼짐(예배X) 지정된 주일:</b>
-                  <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
-                    ${upcomingSkipped.map(d => `
-                      <button class="btn-sm danger" type="button" style="padding:3px 8px; font-size:11px;" onclick="toggleSkipSundayWorship('${escapeJsAttr(d)}')">${escapeHtml(formatDateWithDowKo(d))} 예배X 해제 ✕</button>
-                    `).join('')}
-                  </div>
+            <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:11px; padding:10px 11px; margin-bottom:10px;">
+              <div class="setting-row" style="padding:0 0 8px;">
+                <div>
+                  <div class="setting-title" style="font-size:13px;">주일·행사 출석 시작 푸시 알림</div>
+                  <div class="setting-sub" style="font-size:11.5px;">출석체크가 열릴 때 모든 회원 기기로 푸시 알림 자동 발송</div>
                 </div>
-              ` : ''}
+                <label class="switch">
+                  <input type="checkbox" id="cfgAttStartPushToggle" ${attPushOn ? 'checked' : ''} />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px;">
+                <label class="form-label" for="cfgAttStartPushLeadSelect" style="margin:0; font-size:12px;">출석 푸시 발송 시점</label>
+                <select id="cfgAttStartPushLeadSelect" class="form-select" style="width:auto; min-width:145px; padding:6px 10px; font-size:12.5px; background:#fff;">
+                  <option value="0" ${leadMin === 0 ? 'selected' : ''}>출석 시작 정시</option>
+                  <option value="10" ${leadMin === 10 ? 'selected' : ''}>시작 10분 전</option>
+                  <option value="15" ${leadMin === 15 ? 'selected' : ''}>시작 15분 전</option>
+                  <option value="30" ${leadMin === 30 ? 'selected' : ''}>시작 30분 전</option>
+                </select>
+              </div>
             </div>
+
+            <button id="saveAttScheduleBtn" class="btn-full btn-dark" type="button" style="padding:10.5px; font-size:13.5px;" onclick="handleSaveAttendanceSchedule()">주일 예배 · 출석 푸시 설정 저장</button>
+            ${buildInlineSaveStatusHtml('att_schedule')}
 
             <div style="display:flex; gap:6px; margin-top:9px;">
               <button class="btn-sm" type="button" style="flex:1; padding:8px;" onclick="switchManageSubTab('attendance')">${escapeHtml(attTabIcon)} ${escapeHtml(attTabLabel)} 달력에서 출석 명단 보기 ↗</button>
             </div>
           </div>
         </div>
+        ` : ''}
 
+        ${showChanges ? `
+        <!-- 2) 특정 주일 예배 변경 (휴무 · 장소 변경 / 타처 예배 공지 푸시) -->
+        ${buildManageAccordionBar({
+          key: 'worship_changes_sec',
+          titleHtml: '예배 휴무 · 장소 변경 공지 푸시',
+          badgeHtml: `<span class="tag ${totalChangesCnt > 0 ? 'warm' : 'slate'}">${totalChangesCnt}건 예정</span>`,
+          actionHtml: `<button class="btn-admin" type="button" style="padding:6px 10px; font-size:11.5px;" onclick="openWorshipChangeModal('${escapeJsAttr(thisSunInfo.dot)}', 'relocate')">+ 변경 등록</button>`,
+          defaultOpen: true,
+          marginTop: showRegular ? '10px' : ''
+        })}
+        <div data-acc-body="worship_changes_sec" class="${worshipChangesOpen ? '' : 'hidden'}">
+          <div class="card">
+            <div style="font-size:12px; color:#475569; line-height:1.52; margin-bottom:10px; background:#F8FAFC; border:1px solid var(--border); border-radius:11px; padding:9px 11px;">
+              • 청년부 예배가 없는 주일(<b>휴무</b>)이나 다른 곳에서 예배를 드리는 주일(<b>장소 변경·연합예배</b>)을 등록하면 회원 홈 상단에 안내 카드가 뜨고 <b>공지 푸시 알림(즉시 + 당일 재알림)</b>이 발송됩니다.
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn-sm danger" type="button" style="flex:1; padding:9px 8px; font-size:12px;" onclick="openWorshipChangeModal('${escapeJsAttr(thisSunInfo.dot)}', 'skip')">
+                이번 주(${thisSunShort} 일) 예배 없음 공지
+              </button>
+              <button class="btn-sm primary" type="button" style="flex:1; padding:9px 8px; font-size:12px;" onclick="openWorshipChangeModal('${escapeJsAttr(thisSunInfo.dot)}', 'relocate')">
+                이번 주(${thisSunShort} 일) 장소 변경 공지
+              </button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+              <button class="btn-sm" type="button" style="flex:1; padding:7.5px; font-size:12px;" onclick="openSkipSundayModal()">달력에서 휴무(예배X) 빠르게 선택</button>
+            </div>
+
+            ${upcomingChanges.length === 0 && legacyOnlySkipped.length === 0
+              ? '<div style="font-size:12.5px; color:#94A3B8; text-align:center; padding:10px 0;">예정된 예배 휴무·장소 변경 일정이 없습니다.</div>'
+              : `
+                ${upcomingChanges.map(ch => `
+                  <div class="att-record-row" style="align-items:flex-start;">
+                    <div style="flex:1; min-width:170px;">
+                      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:3px;">
+                        <span class="tag ${ch.mode === 'skip' ? 'red' : 'warm'}" style="font-size:10.5px;">${ch.mode === 'skip' ? '예배 없음 (휴무)' : '장소 변경'}</span>
+                        <strong style="font-size:13.5px; color:#0F172A;">${escapeHtml(formatDateWithDowKo(ch.date))}</strong>
+                      </div>
+                      ${ch.mode === 'relocate' ? `<div style="font-size:12px; font-weight:700; color:#1D4ED8; margin-bottom:2px;">변경 장소: ${escapeHtml(ch.venue)} · ${escapeHtml(ch.start || cfg.regularStart)}~${escapeHtml(ch.end || cfg.regularEnd)} · ${ch.attendanceEnabled ? '출석체크 진행' : '출석체크 꺼짐'}</div>` : ''}
+                      <div style="font-size:12px; color:#475569; line-height:1.45;">${escapeHtml(ch.message || '')}</div>
+                      <div style="font-size:11px; color:#64748B; margin-top:3px;">당일 재알림: ${ch.dayReminderEnabled ? `ON (${escapeHtml(ch.dayReminderTime)})` : 'OFF'}</div>
+                    </div>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap; flex-shrink:0;">
+                      <button class="btn-sm approve" type="button" onclick="resendWorshipChangePushNow('${escapeJsAttr(ch.date)}')">푸시 발송</button>
+                      <button class="btn-sm" type="button" onclick="openWorshipChangeModal('${escapeJsAttr(ch.date)}', '${escapeJsAttr(ch.mode)}')">수정</button>
+                      <button class="btn-sm danger" type="button" onclick="clearWorshipChangeForDate('${escapeJsAttr(ch.date)}')">복구</button>
+                    </div>
+                  </div>
+                `).join('')}
+                ${legacyOnlySkipped.map(d => `
+                  <div class="att-record-row">
+                    <div>
+                      <span class="tag red" style="font-size:10.5px;">예배X (휴무)</span>
+                      <strong style="font-size:13px; margin-left:4px;">${escapeHtml(formatDateWithDowKo(d))}</strong>
+                    </div>
+                    <div style="display:flex; gap:4px;">
+                      <button class="btn-sm" type="button" onclick="openWorshipChangeModal('${escapeJsAttr(d)}', 'skip')">공지 문구 추가</button>
+                      <button class="btn-sm danger" type="button" onclick="toggleSkipSundayWorship('${escapeJsAttr(d)}')">복구</button>
+                    </div>
+                  </div>
+                `).join('')}
+              `}
+          </div>
+        </div>
+        ` : ''}
+
+        ${showPush ? `
+        <!-- 3) 백그라운드 푸시(FCM) 서버 연동 설정 (관리자 1회 설정) -->
+        ${buildManageAccordionBar({
+          key: 'worship_fcm_sec',
+          titleHtml: '백그라운드 푸시(FCM) 연동 설정',
+          badgeHtml: `<span class="tag ${hasVapid && fcmServerReady ? 'green' : 'warm'}">${hasVapid && fcmServerReady ? `연결 완료 · ${activeTokenCnt}대` : '설정 필요'}</span>`,
+          defaultOpen: !hasVapid,
+          marginTop: (showRegular || showChanges) ? '10px' : ''
+        })}
+        <div data-acc-body="worship_fcm_sec" class="${worshipFcmOpen ? '' : 'hidden'}">
+          <div class="card">
+            <div class="fcm-status-grid">
+              <div class="fcm-status-tile ${hasVapid ? 'ok' : 'warn'}">
+                <div style="font-weight:800;">1. 웹 푸시 VAPID 키</div>
+                <div>${hasVapid ? '등록 완료' : '미등록 (아래 입력)'}</div>
+              </div>
+              <div class="fcm-status-tile ${fcmServerReady ? 'ok' : 'warn'}">
+                <div style="font-weight:800;">2. Apps Script FCM</div>
+                <div>${fcmServerReady ? '서비스 계정 연결됨' : '서비스 계정 설정 필요'}</div>
+              </div>
+              <div class="fcm-status-tile ${activeTokenCnt > 0 ? 'ok' : ''}">
+                <div style="font-weight:800;">3. 푸시 수신 등록 기기</div>
+                <div><b>${activeTokenCnt}대</b>${fcmTokensPermError ? ' (규칙 게시 필요)' : ''}</div>
+              </div>
+              <div class="fcm-status-tile ${pushTrigLive ? 'ok' : 'warn'}">
+                <div style="font-weight:800;">4. 자동 발송 트리거</div>
+                <div>${pushTrigLive ? `작동 중 (${escapeHtml(pushTrig.lastCheckAt || '')})` : '10분 트리거 등록 권장'}</div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" for="cfgFcmVapidKeyInput">Firebase 웹 푸시 인증서 키 (VAPID 공개 키)</label>
+              <input id="cfgFcmVapidKeyInput" class="form-input" value="${escapeHtml(pCfg.vapidKey || '')}" placeholder="Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서 키 쌍 붙여넣기" />
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+              <button class="btn-full btn-dark" type="button" style="flex:1; padding:10px; font-size:12.5px;" onclick="handleSaveFcmVapidKey()">VAPID 키 저장</button>
+              <button class="btn-sm approve" type="button" style="padding:0 11px;" onclick="handleTestBackgroundFcmPush()">내 기기 푸시 테스트</button>
+              <button class="btn-sm" type="button" style="padding:0 10px;" onclick="handleManualSyncPushServer()">서버 동기화</button>
+            </div>
+            ${buildInlineSaveStatusHtml('fcm_push')}
+
+            <details style="margin-top:8px; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:11.5px; color:#475569; line-height:1.58;">
+              <summary style="cursor:pointer; font-weight:800; color:#1E293B;">최초 1회 백그라운드 푸시(FCM) 설정 방법 (3분)</summary>
+              <ol style="margin:7px 0 0; padding-left:18px;">
+                <li><b>Firestore 보안 규칙 게시:</b> Firebase Console → Firestore Database → 규칙에 최신 <code>firestore.rules</code>(<code>fcmTokens</code> 포함)를 붙여넣고 <b>게시</b>합니다.</li>
+                <li><b>VAPID 공개 키 발급:</b> Firebase Console → 프로젝트 설정(⚙️) → <b>클라우드 메시징</b> → <b>웹 구성 → 웹 푸시 인증서 → 키 쌍 생성</b> 후 키 문자열을 복사해 위 입력칸에 저장합니다.</li>
+                <li><b>서비스 계정 JSON 등록 (Apps Script):</b> Firebase Console → 프로젝트 설정(⚙️) → <b>서비스 계정 → 새 비공개 키 생성</b>으로 JSON 파일을 다운로드한 뒤, 구글 시트 Apps Script(<code>v10.207</code> 배포) → 왼쪽 <b>프로젝트 설정(⚙️) → 스크립트 속성</b>에 속성 이름 <code>FCM_SERVICE_ACCOUNT_JSON</code>, 값으로 JSON 파일 전체 텍스트를 붙여넣고 저장합니다.</li>
+                <li><b>자동 예약 트리거 1회 추가:</b> Apps Script 왼쪽 <b>트리거 → [+ 트리거 추가]</b>에서 함수 <code>checkAndSendWorshipPushScheduled</code> · <b>시간 기반</b> · <b>분 타이머</b> · <b>10분마다</b>로 등록합니다.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
         ` : ''}
 
         ${showEvents ? `
-        <!-- 2) 특별 행사 출석 (수련회 · 성탄절 등 달력 기간 지정) -->
+        <!-- 4) 특별 행사 출석 (수련회 · 성탄절 등 달력 기간 지정) -->
         ${buildManageAccordionBar({
           key: 'worship_special_events_sec',
-          titleHtml: '📅 특별 행사 출석 (수련회 · 성탄절 등)',
+          titleHtml: '특별 행사 출석 (수련회 · 성탄절 등)',
           badgeHtml: `<span class="tag slate">${evCount}건</span>`,
           actionHtml: `<button class="btn-admin" type="button" style="padding:6px 10px; font-size:11.5px;" onclick="openSpecialEventModal()">+ 행사 추가</button>`,
           defaultOpen: true,
-          marginTop: showRegular ? '10px' : ''
+          marginTop: (showRegular || showChanges || showPush) ? '10px' : ''
         })}
         <div data-acc-body="worship_special_events_sec" class="${specialEvOpen ? '' : 'hidden'}">
           <div class="card">
             <div style="font-size:12px; color:#64748B; line-height:1.5; margin-bottom:10px;">
-              수련회·성탄절 등 주일 예배 외 특별 일정은 <b>[+ 행사 추가]</b>에서 달력 날짜(며칠~며칠)와 행사 이름을 지정하면 해당 기간·시간에만 출석체크가 표시됩니다.
+              수련회·성탄절 등 주일 예배 외 특별 일정은 <b>[+ 행사 추가]</b>에서 달력 날짜(며칠~며칠)와 행사 이름을 지정하면 해당 기간·시간에 출석체크와 출석 시작 푸시가 자동 작동합니다.
             </div>
             ${(cfg.specialEvents || []).length === 0
               ? '<div style="font-size:12.5px; color:#94A3B8; text-align:center; padding:12px 0;">등록된 특별 행사 일정이 없습니다.</div>'
@@ -28332,7 +29638,7 @@
                       <div style="font-size:11.5px; color:#64748B;">${escapeHtml(formatEventRangeLabelKo(ev))} · ${escapeHtml(ev.start || '00:00')}~${escapeHtml(ev.end || '23:59')}</div>
                     </div>
                     <div style="display:flex; gap:5px;">
-                      <button class="btn-sm" type="button" onclick="openEditSpecialEventModal('${escapeJsAttr(ev.id)}')">✏️ 수정</button>
+                      <button class="btn-sm" type="button" onclick="openEditSpecialEventModal('${escapeJsAttr(ev.id)}')">수정</button>
                       <button class="btn-sm danger" type="button" onclick="deleteSpecialEvent('${escapeJsAttr(ev.id)}')">삭제</button>
                     </div>
                   </div>
@@ -31906,38 +33212,60 @@
 
     window.handleSaveAttendanceSchedule = async () => {
       const regularLabel = (document.getElementById('cfgAttRegularLabel').value || '').trim() || '청년부 예배';
+      const defaultVenue = ((document.getElementById('cfgAttDefaultVenue') || {}).value || '').trim().slice(0, 36) || '다니엘 성전';
       const regularStart = normalizeTimeInput(document.getElementById('cfgAttRegularStart').value);
       const regularEnd = normalizeTimeInput(document.getElementById('cfgAttRegularEnd').value);
+      const attPushEnabled = !!(document.getElementById('cfgAttStartPushToggle') && document.getElementById('cfgAttStartPushToggle').checked);
+      const leadMinRaw = Number((document.getElementById('cfgAttStartPushLeadSelect') || {}).value || 0);
+      const leadMin = [0, 10, 15, 30].includes(leadMinRaw) ? leadMinRaw : 0;
+
       if (!regularStart || !regularEnd) return showToast('시간을 HH:MM 형식(예: 14:00)으로 올바르게 입력해 주세요.');
       if (regularStart >= regularEnd) return showToast('종료 시간은 시작 시간보다 뒤여야 합니다.');
-      if (!enforceInputSecurity(regularLabel, '주일 예배 명칭', true)) return;
+      if (!enforceInputSecurity(`${regularLabel}
+${defaultVenue}`, '주일 예배 설정', true)) return;
+
+      const curPush = (attendanceConfig && attendanceConfig.pushConfig) ? attendanceConfig.pushConfig : {};
+      const nextPush = {
+        ...curPush,
+        attendanceStartPushEnabled: attPushEnabled,
+        leadMin
+      };
 
       const btn = document.getElementById('saveAttScheduleBtn');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ 저장 중...'; }
-      setInlineSaveStatus('att_schedule', 'loading', '⏳ 주일 예배 시간을 저장하는 중입니다...');
+      if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+      setInlineSaveStatus('att_schedule', 'loading', '주일 예배 및 출석 푸시 설정을 저장하는 중입니다...');
       try {
         await db.collection('config').doc('attendance').set({
           regularEnabled: true,
           regularDay: 0,
           regularLabel,
+          defaultVenue,
           regularStart,
-          regularEnd
+          regularEnd,
+          pushConfig: nextPush
         }, { merge: true });
+        attendanceConfig.regularLabel = regularLabel;
+        attendanceConfig.defaultVenue = defaultVenue;
+        attendanceConfig.regularStart = regularStart;
+        attendanceConfig.regularEnd = regularEnd;
+        attendanceConfig.pushConfig = nextPush;
+        syncPushStateToGas(true).catch(() => {});
+        const leadTxt = leadMin > 0 ? `${leadMin}분 전` : '정시';
         recordAuditLog({
           actorType: 'admin',
           category: '예배·출석',
-          action: '주일 예배 시간 설정·수정',
+          action: '주일 예배·출석 푸시 설정 저장',
           target: regularLabel,
-          detail: `매주 일요일 ${regularStart}~${regularEnd} (알림 미발송)`
+          detail: `매주 일요일 ${regularStart}~${regularEnd} · 장소: ${defaultVenue} · 출석 푸시: ${attPushEnabled ? `켜짐(${leadTxt})` : '꺼짐'}`
         });
-        setInlineSaveStatus('att_schedule', 'ok', `✅ 저장 완료: 매주 일요일 [${regularLabel}] ${regularStart}~${regularEnd}`);
-        showToast(`✅ 매주 일요일 [${regularLabel}] ${regularStart}~${regularEnd} 저장되었습니다!`, 'ok');
+        setInlineSaveStatus('att_schedule', 'ok', `저장 완료: 매주 일요일 [${regularLabel}] ${regularStart}~${regularEnd} (${defaultVenue}) · 출석 푸시 ${attPushEnabled ? `ON (${leadTxt})` : 'OFF'}`);
+        showToast('주일 예배 및 출석 푸시 설정이 저장되었습니다!', 'ok');
       } catch (err) {
-        setInlineSaveStatus('att_schedule', 'err', '❌ 주일 예배 시간 저장에 실패했습니다. 네트워크와 권한을 확인해 주세요.');
+        setInlineSaveStatus('att_schedule', 'err', '주일 예배 설정 저장에 실패했습니다. 네트워크와 권한을 확인해 주세요.');
         handleDbError(err, '예배 시간 저장');
       } finally {
         const liveBtn = document.getElementById('saveAttScheduleBtn');
-        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '💾 주일 예배 시간 저장 · 수정'; }
+        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '주일 예배 · 출석 푸시 설정 저장'; }
       }
     };
 
@@ -32429,6 +33757,8 @@
         || String(data.version || '').includes('v10.155')
         || String(data.version || '').includes('v10.156')
         || String(data.version || '').includes('v10.206')
+        || String(data.version || '').includes('v10.207')
+        || data.supportsFcmPush === true
         || data.supportsCalendarFetch === true
         || data.supportsLogRetention === true
         || data.supportsWeeklyAttendance === true
