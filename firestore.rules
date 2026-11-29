@@ -20,19 +20,22 @@ service cloud.firestore {
     }
 
     function isApprovedMember() {
-      return hasMemberDoc() && get(myMemberPath()).data.status == 'approved';
+      return hasMemberDoc() && get(myMemberPath()).data.get('status', '') == 'approved';
     }
 
     function myRoleId() {
-      return isApprovedMember() ? get(myMemberPath()).data.roleId : '';
+      return isApprovedMember()
+        ? (get(myMemberPath()).data.get('roleId', '') != ''
+            ? get(myMemberPath()).data.get('roleId', 'role_youth')
+            : 'role_youth')
+        : '';
     }
 
     function isObserver() {
       return isApprovedMember() && (
         myRoleId() == 'role_observer' ||
         (exists(/databases/$(database)/documents/config/roles) &&
-         get(/databases/$(database)/documents/config/roles).data.observerRoleIds != null &&
-         myRoleId() in get(/databases/$(database)/documents/config/roles).data.observerRoleIds)
+         myRoleId() in get(/databases/$(database)/documents/config/roles).data.get('observerRoleIds', []))
       );
     }
 
@@ -40,14 +43,12 @@ service cloud.firestore {
       return isApprovedMember() && (
         myRoleId() == 'role_cell_leader' ||
         (exists(/databases/$(database)/documents/config/roles) &&
-         get(/databases/$(database)/documents/config/roles).data.metaById != null &&
-         myRoleId() in get(/databases/$(database)/documents/config/roles).data.metaById &&
-         get(/databases/$(database)/documents/config/roles).data.metaById[myRoleId()].name.matches('.*셀장.*'))
+         myRoleId() in get(/databases/$(database)/documents/config/roles).data.get('metaById', {}) &&
+         get(/databases/$(database)/documents/config/roles).data.get('metaById', {})[myRoleId()].get('name', '').matches('.*셀장.*'))
       );
     }
 
     // ===== 1. 시스템 설정 문서 (config) =====
-    // 회원가입·점검 화면 진입 시 로그인 전 읽기 허용 문서
     match /config/roles {
       allow read: if true;
       allow write: if isAdmin();
@@ -61,7 +62,6 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 로그인 사용자 공용 설정 문서
     match /config/app {
       allow read: if isSignedIn();
       allow write: if isAdmin();
@@ -83,7 +83,6 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 관리자·참관자 전용 문서 (일반 회원 열람 불가)
     match /config/adminRegistry {
       allow read: if isAdmin() || isObserver();
       allow write: if isAdmin();
@@ -93,7 +92,6 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 최고 관리자 절대 기밀 문서 (참관자·일반 회원 전면 차단)
     match /config/adminSecret {
       allow read, write: if isAdmin();
     }
@@ -101,13 +99,13 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // ===== 2. 관리자 → 셀장 전용 링크 (v10.188 관리자 전용 공유 · 셀장/관리자 열람) =====
+    // ===== 2. 관리자 → 셀장 전용 링크 =====
     match /cellLeaderLinks/{docId} {
       allow read: if isAdmin() || isCellLeader();
       allow create, update, delete: if isAdmin();
     }
 
-    // ===== 2.5. 최고 관리자 전용 채팅 (v10.192 신규 · 일반 회원 및 참관자 전면 차단) =====
+    // ===== 2.5. 최고 관리자 전용 채팅 =====
     match /adminChats/{docId} {
       allow read, create, update, delete: if isAdmin();
     }
@@ -126,9 +124,9 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (
         isSignedIn() &&
-        resource.data.used == false &&
-        request.resource.data.used == true &&
-        request.resource.data.newUid == request.auth.uid
+        resource.data.get('used', true) == false &&
+        request.resource.data.get('used', false) == true &&
+        request.resource.data.get('newUid', '') == request.auth.uid
       );
     }
 
@@ -139,10 +137,11 @@ service cloud.firestore {
         isSignedIn() &&
         request.auth.uid == uid &&
         (
-          request.resource.data.status == 'pending' ||
-          (request.resource.data.resetKey is string &&
+          request.resource.data.get('status', '') == 'pending' ||
+          (request.resource.data.get('resetKey', '') is string &&
+           request.resource.data.get('resetKey', '') != '' &&
            exists(/databases/$(database)/documents/passwordResets/$(request.resource.data.resetKey)) &&
-           get(/databases/$(database)/documents/passwordResets/$(request.resource.data.resetKey)).data.used == false)
+           get(/databases/$(database)/documents/passwordResets/$(request.resource.data.resetKey)).data.get('used', true) == false)
         )
       );
       allow update: if isAdmin() || (
@@ -152,7 +151,7 @@ service cloud.firestore {
       );
       allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid) || (
         isSignedIn() &&
-        resource.data.status == 'reset_pending'
+        resource.data.get('status', '') == 'reset_pending'
       );
     }
 
@@ -167,11 +166,10 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // ===== 5. 홈 광고 · 배너 (공개 vs 관리자·예약·임시저장 서버 분리) =====
+    // ===== 5. 홈 광고 · 배너 =====
     match /notices/{docId} {
       allow read: if isAdmin() || isObserver() || (
         isApprovedMember() &&
-        resource.data.visibleTo is list &&
         ('__all__' in resource.data.visibleTo || myRoleId() in resource.data.visibleTo)
       );
       allow write: if isAdmin();
@@ -185,7 +183,6 @@ service cloud.firestore {
     match /homeBlocks/{docId} {
       allow read: if isAdmin() || isObserver() || (
         isApprovedMember() &&
-        resource.data.visibleTo is list &&
         ('__all__' in resource.data.visibleTo || myRoleId() in resource.data.visibleTo)
       );
       allow write: if isAdmin();
