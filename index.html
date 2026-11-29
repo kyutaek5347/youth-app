@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=297" />
+  <link rel="manifest" href="./manifest.json?v=298" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=297" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=297" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=298" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=298" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -5652,7 +5652,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=297" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=298" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6222,9 +6222,8 @@
         <button class="close-btn" data-close="homeCalDayModal">✕</button>
       </div>
       <div id="homeCalDayModalBody"></div>
-      <div style="display:flex; gap:8px; margin-top:12px;">
-        <button id="homeCalDayOpenGoogleBtn" class="btn-outline" type="button" style="flex:1; padding:11px; font-size:13px;" onclick="openLinkedGoogleCalendarExternal()">구글 캘린더 열기 ↗</button>
-        <button class="btn-dark" type="button" style="border:none; border-radius:10px; padding:11px 18px; font-size:13px; font-weight:800; cursor:pointer;" data-close="homeCalDayModal">닫기</button>
+      <div style="display:flex; margin-top:12px;">
+        <button class="btn-dark" type="button" style="width:100%; border:none; border-radius:10px; padding:11px 18px; font-size:13px; font-weight:800; cursor:pointer;" data-close="homeCalDayModal">닫기</button>
       </div>
     </div>
   </div>
@@ -7694,8 +7693,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 297;
-    const APP_CACHE_NAME = 'right-youth-app-v10.197';
+    const APP_CLIENT_BUILD = 298;
+    const APP_CACHE_NAME = 'right-youth-app-v10.198';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -9026,7 +9025,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=297" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=298" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9050,8 +9049,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=297', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=297', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=298', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=298', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -17314,7 +17313,7 @@
           if (deniedHttpCode === 403 || deniedHttpCode === 404) {
             homeCalEventsError = '구글 캘린더가 비공개 상태이거나 캘린더 ID가 올바르지 않습니다. (Google 캘린더 설정 → [공개 사용 설정]을 체크해 주세요)';
           } else {
-            homeCalEventsError = '일정 미리보기 서버 응답이 지연되고 있습니다. [다시 불러오기] 또는 [구글 원본 달력 보기]를 눌러 주세요.';
+            homeCalEventsError = '일정을 불러오는 중 일시적인 지연이 발생했습니다. 잠시 후 [다시 불러오기]를 눌러 주세요.';
           }
         }
       } catch (err) {
@@ -17368,12 +17367,18 @@
     };
 
     window.toggleHomeCalendarFallbackIframe = (useIframe) => {
-      homeCalShowFallbackIframe = !!useIframe;
       const u = getCurrentUser();
-      if (u && currentMainTab === 'home') renderHomeView(u);
+      if (!u || !u.isSuperAdmin) {
+        homeCalShowFallbackIframe = false;
+        return;
+      }
+      homeCalShowFallbackIframe = !!useIframe;
+      if (currentMainTab === 'home') renderHomeView(u);
     };
 
     window.openLinkedGoogleCalendarExternal = () => {
+      const u = getCurrentUser();
+      if (!u || !u.isSuperAdmin) return;
       const openUrl = buildGoogleCalendarOpenUrl(homeCalendarConfig);
       if (!openUrl) return showToast('연동된 구글 캘린더가 없습니다.');
       openExternalLinkSafely(openUrl, homeCalendarConfig.title || '구글 캘린더');
@@ -17395,6 +17400,8 @@
         titleEl.innerHTML = `${renderMonoSvg('calendar', 18)}<span>${y}년 ${m}월 ${d}일 (${DAY_SHORT_KO[dow] || ''})</span>`;
       }
 
+      const curU = getCurrentUser();
+      const isAdminModal = !!(curU && curU.isSuperAdmin);
       const bodyEl = document.getElementById('homeCalDayModalBody');
       if (bodyEl) {
         if (list.length === 0) {
@@ -17402,12 +17409,12 @@
             <div class="card" style="text-align:center; padding:26px 14px; color:#64748B; margin-bottom:0;">
               <div class="empty-state-svg">${renderMonoSvg('calendar', 26)}</div>
               <div style="font-size:13.5px; font-weight:800; color:#334155;">등록된 일정이 없습니다.</div>
-              <div style="font-size:12px; margin-top:4px;">구글 캘린더에 일정을 추가하면 이곳에 자동으로 표시됩니다.</div>
+              <div style="font-size:12px; margin-top:4px;">${isAdminModal ? '관리자 구글 캘린더에 일정을 추가하면 이곳에 자동으로 표시됩니다.' : '이 날짜에는 예정된 청년부 일정이 없습니다.'}</div>
             </div>
           `;
         } else {
           bodyEl.innerHTML = `
-            <div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:9px;">총 ${list.length}건의 구글 캘린더 일정</div>
+            <div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:9px;">총 ${list.length}건의 일정 (열람 전용)</div>
             ${list.map(ev => {
               let timeText = '종일';
               if (ev.allDay) {
@@ -17436,9 +17443,6 @@
           `;
         }
       }
-
-      const openBtn = document.getElementById('homeCalDayOpenGoogleBtn');
-      if (openBtn) openBtn.classList.toggle('hidden', !buildGoogleCalendarOpenUrl(homeCalendarConfig));
 
       document.getElementById('homeCalDayModal').classList.add('open');
       const u = getCurrentUser();
@@ -17538,9 +17542,8 @@
     function buildHomeCalendarSectionHtml(user) {
       const cfg = normalizeHomeCalendarConfig(homeCalendarConfig);
       const isLinked = !!(cfg.calendarId || cfg.icsUrl);
-      const embedUrl = buildGoogleCalendarEmbedUrl(cfg);
-      const openUrl = buildGoogleCalendarOpenUrl(cfg);
       const isAdmin = !!(user && user.isSuperAdmin);
+      const embedUrl = isAdmin ? buildGoogleCalendarEmbedUrl(cfg) : '';
 
       if (!isLinked) {
         return `
@@ -17578,7 +17581,7 @@
       }
 
       let bodyHtml = '';
-      if (homeCalShowFallbackIframe && embedUrl) {
+      if (isAdmin && homeCalShowFallbackIframe && embedUrl) {
         bodyHtml = `
           <div id="homeCalendarFrameWrap" class="home-cal-frame-wrap">
             <iframe class="home-cal-iframe" src="${escapeHtml(embedUrl)}" title="${escapeHtml(cfg.title)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -17602,7 +17605,7 @@
             <div style="font-size:13px; font-weight:800; color:#991B1B; margin-bottom:4px;">${escapeHtml(homeCalEventsError)}</div>
             <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:10px;">
               <button class="btn-sm primary" type="button" onclick="refreshHomeCalendarEvents()">다시 불러오기</button>
-              ${embedUrl ? `<button class="btn-sm" type="button" onclick="toggleHomeCalendarFallbackIframe(true)">구글 원본 달력 보기</button>` : ''}
+              ${isAdmin && embedUrl ? `<button class="btn-sm" type="button" onclick="toggleHomeCalendarFallbackIframe(true)">구글 원본 달력 보기</button>` : ''}
             </div>
           </div>
         `;
@@ -17672,8 +17675,7 @@
             <div class="home-cal-head">
               <span class="home-cal-title-wrap">${renderMonoSvg('calendar', 16)}<span>${escapeHtml(cfg.title)}</span></span>
               <div class="home-cal-actions">
-                <button class="home-cal-action-btn" type="button" title="구글 캘린더 새로고침" onclick="refreshHomeCalendarEvents()">새로고침</button>
-                ${openUrl ? `<button class="home-cal-action-btn" type="button" onclick="openExternalLinkSafely('${escapeJsAttr(openUrl)}', '${escapeJsAttr(cfg.title)}')">열기 ↗</button>` : ''}
+                <button class="home-cal-action-btn" type="button" title="캘린더 새로고침" onclick="refreshHomeCalendarEvents()">새로고침</button>
                 ${isAdmin ? `<button class="home-cal-action-btn" type="button" onclick="jumpToManageHomeCalendar()">설정</button>` : ''}
               </div>
             </div>
@@ -18102,7 +18104,8 @@
 
       const calCfg = normalizeHomeCalendarConfig(homeCalendarConfig);
       const calLinked = !!((calCfg.calendarId && isValidGoogleCalendarId(calCfg.calendarId)) || calCfg.icsUrl);
-      const calOpenUrl = calLinked ? buildGoogleCalendarOpenUrl(calCfg) : '';
+      const isSuperAdminUser = !!(user && user.isSuperAdmin);
+      const calOpenUrl = (isSuperAdminUser && calLinked) ? buildGoogleCalendarOpenUrl(calCfg) : '';
       const liveNotices = notices.filter(n => getPublishState(n) === 'live');
       const pendingNotices = notices.filter(n => getPublishState(n) !== 'live');
 
@@ -18163,11 +18166,13 @@
            </div>`
         : '';
 
-      const calInputValue = calCfg.icsUrl
-        ? calCfg.icsUrl
-        : (calCfg.extraIds && calCfg.extraIds.length > 0
-            ? [calCfg.calendarId, ...calCfg.extraIds].join(', ')
-            : calCfg.calendarId);
+      const calInputValue = isSuperAdminUser
+        ? (calCfg.icsUrl
+            ? calCfg.icsUrl
+            : (calCfg.extraIds && calCfg.extraIds.length > 0
+                ? [calCfg.calendarId, ...calCfg.extraIds].join(', ')
+                : calCfg.calendarId))
+        : (calLinked ? '최고 관리자 전용 (보안상 비공개)' : '');
 
       el.innerHTML = `
         <div class="stats-grid-3">
@@ -18236,9 +18241,9 @@
             </div>
             <div class="form-group" style="margin-bottom:8px;">
               <label class="form-label" for="cfgHomeCalSourceInput">구글 캘린더 ID · 공개 URL · 삽입 코드(iframe)</label>
-              <input id="cfgHomeCalSourceInput" class="form-input" value="${escapeHtml(calInputValue)}" placeholder="예: xxxxx@group.calendar.google.com 또는 구글 캘린더 삽입 코드 붙여넣기" />
-              ${calCfg.calendarId ? `<div style="font-size:11.5px; color:#475569; margin-top:5px; word-break:break-all;">현재 연동 ID: <code>${escapeHtml(calCfg.calendarId)}</code></div>` : ''}
-              ${calCfg.calendarId && /@gmail\.com$/i.test(calCfg.calendarId) ? `
+              <input id="cfgHomeCalSourceInput" class="form-input" value="${escapeHtml(calInputValue)}" ${isSuperAdminUser ? '' : 'readonly'} placeholder="예: xxxxx@group.calendar.google.com 또는 구글 캘린더 삽입 코드 붙여넣기" />
+              ${isSuperAdminUser && calCfg.calendarId ? `<div style="font-size:11.5px; color:#475569; margin-top:5px; word-break:break-all;">현재 연동 ID: <code>${escapeHtml(calCfg.calendarId)}</code></div>` : ''}
+              ${isSuperAdminUser && calCfg.calendarId && /@gmail\.com$/i.test(calCfg.calendarId) ? `
                 <div class="info-box warn" style="margin-top:7px; padding:9px 10px; font-size:11.5px;">
                   <b>개인 기본 캘린더(<code>@gmail.com</code>)가 연결되어 있습니다.</b><br>
                   교회·청년부 전용 캘린더를 따로 만드셨다면 Google 캘린더 왼쪽 <b>내 캘린더</b>에서 해당 교회 캘린더의 <b>⋮ → 설정 및 공유 → 캘린더 ID (<code>...@group.calendar.google.com</code>)</b>를 복사해 넣어 주세요.
@@ -18247,15 +18252,14 @@
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
               <button id="saveHomeCalBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:10px 12px; font-size:13px;" onclick="handleSaveHomeCalendarConfig()">캘린더 연동 저장</button>
-              ${calLinked ? `<button class="btn-outline" type="button" style="padding:10px 12px; font-size:12.5px;" onclick="openExternalLinkSafely('${escapeJsAttr(calOpenUrl)}', '${escapeJsAttr(calCfg.title)}')">열기 ↗</button>` : ''}
-              ${calLinked ? `<button class="btn-sm danger" type="button" style="padding:0 11px;" onclick="handleClearHomeCalendarConfig()">해제</button>` : ''}
+              ${isSuperAdminUser && calLinked ? `<button class="btn-sm danger" type="button" style="padding:0 11px;" onclick="handleClearHomeCalendarConfig()">해제</button>` : ''}
             </div>
             ${buildInlineSaveStatusHtml('home_cal')}
             <details style="margin-top:8px; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12px; color:#475569; line-height:1.55;">
               <summary style="cursor:pointer; font-weight:800; color:#1E293B;">구글 캘린더 연동 방법 (3단계)</summary>
               <ol style="margin:7px 0 0; padding-left:18px;">
                 <li>PC에서 <b>Google 캘린더</b>를 열고 왼쪽 <b>내 캘린더</b>에서 청년부 캘린더 옆 <b>⋮ → 설정 및 공유</b>로 들어갑니다.</li>
-                <li><b>일정에 대한 액세스 권한</b>에서 <b>공개 사용 설정</b>을 체크합니다. (비공개 상태면 청년부원에게 일정이 보이지 않습니다.)</li>
+                <li><b>일정에 대한 액세스 권한</b>에서 <b>공개 사용 설정 → 모든 일정 세부정보 보기(읽기 전용)</b>만 체크하고, <b>특정 사용자와 공유</b>에 일반 이용자의 일정 변경 권한이 없도록 유지합니다.</li>
                 <li>아래 <b>캘린더 통합</b>에서 <b>캘린더 ID</b>(또는 <b>삽입 코드</b> 전체)를 복사해 위 입력칸에 붙여넣고 <b>[캘린더 연동 저장]</b>을 누릅니다.</li>
               </ol>
             </details>
@@ -18610,7 +18614,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=297" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=298" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
