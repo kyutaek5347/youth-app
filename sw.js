@@ -1,4 +1,4 @@
-const CACHE_NAME = 'right-youth-app-v10.208';
+const CACHE_NAME = 'right-youth-app-v10.209';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -96,32 +96,39 @@ self.addEventListener('push', (event) => {
   const notif = (payload && payload.notification && typeof payload.notification === 'object') ? payload.notification : {};
   const data = (payload && payload.data && typeof payload.data === 'object') ? payload.data : {};
   const title = String(notif.title || data.title || '라이트 청년부').trim();
-  const body = String(notif.body || data.body || '새 예배·출석 안내가 도착했습니다.').trim();
+  const body = String(notif.body || data.body || '새 알림이 도착했습니다.').trim();
   const tag = String(notif.tag || data.tag || ('right-youth-push-' + Date.now())).trim();
-  const targetUrl = String(data.url || './').trim() || './';
+  const route = String(data.route || 'home').trim() || 'home';
+  const baseTargetUrl = String(data.url || './').trim() || './';
+  let openUrl = baseTargetUrl;
+  try {
+    const u = new URL(baseTargetUrl, self.location.href);
+    if (route && route !== 'home') u.searchParams.set('push_route', route);
+    openUrl = u.href;
+  } catch (e3) {}
 
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: './icon-192.png?v=308',
-      badge: './badge-96.png?v=308',
+      icon: './icon-192.png?v=309',
+      badge: './badge-96.png?v=309',
       tag,
       renotify: true,
-      data: { url: targetUrl, kind: String(data.kind || '') }
+      data: { url: openUrl, route, kind: String(data.kind || '') }
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification && event.notification.data && event.notification.data.url)
-    ? String(event.notification.data.url)
-    : './';
+  const nData = (event.notification && event.notification.data) ? event.notification.data : {};
+  const targetUrl = nData.url ? String(nData.url) : './';
+  const route = nData.route ? String(nData.route) : 'home';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ('focus' in client) {
-          try { client.postMessage({ type: 'PUSH_OPEN_HOME' }); } catch (e) {}
+          try { client.postMessage({ type: 'PUSH_NAVIGATE', route }); } catch (e) {}
           return client.focus();
         }
       }

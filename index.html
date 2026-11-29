@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=308" />
+  <link rel="manifest" href="./manifest.json?v=309" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=308" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=308" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=309" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=309" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6008,7 +6008,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=308" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=309" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8188,8 +8188,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 308;
-    const APP_CACHE_NAME = 'right-youth-app-v10.208';
+    const APP_CLIENT_BUILD = 309;
+    const APP_CACHE_NAME = 'right-youth-app-v10.209';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8198,7 +8198,7 @@
         window.history.replaceState({}, '', _bootUrl.pathname + (_bootUrl.search || '') + (_bootUrl.hash || ''));
       }
     } catch {}
-    const SHEET_SCHEMA_VERSION = 'v10.207-fcm-push';
+    const SHEET_SCHEMA_VERSION = 'v10.209-full-push';
     const SHEET_SCHEMA_TABS = [
       { id: 'attendance', name: '주간 출석부 (날짜별 탭)', isWeeklyAttendance: true, kind: 'state', addedIn: 'v10.151', rebuildable: true, desc: '예배·행사 날짜별 셀 주간 출석부 탭 (예: 26.11.29 · 구버전 누적 출석부 폐기)' },
       { id: 'members', name: '회원 명단', kind: 'state', addedIn: 'v10.20', rebuildable: true, desc: '성명·역할·가입일·상태·이전이름 (생일 열 폐기)' },
@@ -8216,6 +8216,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.209',
+        date: '2026.11.29',
+        added: ['앱 전체 알림 백그라운드 푸시 확대 (공지·배너·설교/찬양 영상·셀장 링크·새가족·문의 답변·이름변경 결과·관리자 채팅)', '회원→관리자 10분 자동 감지 푸시 (가입 승인·이름변경 신청·새 문의·새 관리자 요청·영상 검토)', '푸시 알림 클릭 시 해당 화면(설교·찬양·문의·채팅 등) 자동 이동 및 개인 알림 설정 연동'],
+        removed: [],
+        changed: ['관리자 다중 기기 개별 푸시 토큰 분리 저장으로 관리자 간 토큰 덮어쓰기 원천 차단']
+      },
       {
         version: 'v10.207',
         date: '2026.11.29',
@@ -9549,7 +9556,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=308" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=309" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9573,8 +9580,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=308', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=308', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=309', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=309', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -9625,13 +9632,124 @@
     let fcmServerLiveState = { fcmReady: false, tokenCount: 0, pushTrigger: null };
     let wcModalMode = 'skip';
 
+    let pendingPushRoute = '';
+    try {
+      const _prParams = new URLSearchParams(window.location.search);
+      const _prVal = (_prParams.get('push_route') || '').trim();
+      if (_prVal) {
+        pendingPushRoute = _prVal;
+        _prParams.delete('push_route');
+        const _prClean = window.location.pathname + (_prParams.toString() ? '?' + _prParams.toString() : '') + (window.location.hash || '');
+        window.history.replaceState({}, '', _prClean);
+      }
+    } catch {}
+
+    function navigateByPushRoute(rawRoute) {
+      const route = String(rawRoute || '').trim();
+      const user = getCurrentUser();
+      if (!route || !user) return false;
+      if (route === 'home') {
+        switchMainTab('home');
+        return true;
+      }
+      if (route === 'sermon') {
+        switchMainTab('sermon');
+        return true;
+      }
+      if (route === 'ccm') {
+        switchMainTab('ccm');
+        return true;
+      }
+      if (route === 'celllinks') {
+        switchMainTab('home');
+        if (typeof openCellLeaderLinksModal === 'function' && canViewCellLeaderLinks(user)) {
+          setTimeout(() => openCellLeaderLinksModal(), 80);
+        }
+        return true;
+      }
+      if (route === 'inquiry') {
+        switchMainTab('settings');
+        if (typeof openInquiryModal === 'function') {
+          setTimeout(() => openInquiryModal(), 80);
+        }
+        return true;
+      }
+      if (route === 'account') {
+        switchMainTab('settings');
+        if (typeof openAccountModal === 'function') {
+          setTimeout(() => openAccountModal(), 80);
+        }
+        return true;
+      }
+      if (route.startsWith('manage:') && user.isSuperAdmin) {
+        const sub = route.slice('manage:'.length);
+        currentMainTab = 'manage';
+        currentManageSubTab = sub || 'content';
+        if (sub === 'admins') manageAdminsFilter = 'pending';
+        if (sub === 'adminchat' && typeof markAdminChatAsSeen === 'function') markAdminChatAsSeen();
+        applyScreen();
+        return true;
+      }
+      switchMainTab('home');
+      return true;
+    }
+
+    function consumePendingPushRouteIfReady() {
+      if (!pendingPushRoute) return;
+      const user = getCurrentUser();
+      if (!user) return;
+      const r = pendingPushRoute;
+      pendingPushRoute = '';
+      setTimeout(() => navigateByPushRoute(r), 120);
+    }
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', (ev) => {
-        if (ev && ev.data && ev.data.type === 'PUSH_OPEN_HOME') {
+        if (!ev || !ev.data) return;
+        if (ev.data.type === 'PUSH_NAVIGATE') {
+          const r = String(ev.data.route || 'home');
+          if (!navigateByPushRoute(r)) pendingPushRoute = r;
+        } else if (ev.data.type === 'PUSH_OPEN_HOME') {
           const u = getCurrentUser();
           if (u) switchMainTab('home');
         }
       });
+    }
+
+    function getOrCreatePushDeviceId() {
+      const k = 'right_youth_push_dev_id_v1';
+      try {
+        let v = localStorage.getItem(k);
+        if (v && /^[a-z0-9_]{6,24}$/i.test(v)) return v;
+        v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(k, v);
+        return v;
+      } catch {
+        return 'd_fallback';
+      }
+    }
+
+    function getMyFcmTokenDocId(user = getCurrentUser()) {
+      if (!fbUser) return '';
+      if (user && user.isSuperAdmin) {
+        return `admin_${getOrCreatePushDeviceId()}`;
+      }
+      return String(fbUser.uid);
+    }
+
+    function buildMyFcmPrefsSnapshot() {
+      return {
+        enabled: !!notifPrefs.enabled,
+        worshipPush: notifPrefs.worshipPush !== false,
+        homeNews: notifPrefs.homeNews !== false,
+        newVideo: notifPrefs.newVideo !== false,
+        inquiryReply: notifPrefs.inquiryReply !== false,
+        memberPending: notifPrefs.memberPending !== false,
+        adminEntry: notifPrefs.adminEntry !== false,
+        inquiryNew: notifPrefs.inquiryNew !== false,
+        videoPending: notifPrefs.videoPending !== false,
+        adminChat: notifPrefs.adminChat !== false
+      };
     }
 
     function urlBase64ToUint8Array(base64String) {
@@ -9807,16 +9925,30 @@
         myFcmToken = token;
         myFcmRegStatus = 'ready';
         myFcmLastError = '';
-        await db.collection('fcmTokens').doc(fbUser.uid).set({
+        const myDocId = getMyFcmTokenDocId(user);
+        const myRoleId = user.isSuperAdmin ? 'role_admin' : String((user.role && user.role.id) || (myMemberDoc && myMemberDoc.roleId) || 'role_youth');
+        const myIsCellLeader = !user.isSuperAdmin && isCellLeaderRoleUser(user);
+        const prefsSnap = buildMyFcmPrefsSnapshot();
+        await db.collection('fcmTokens').doc(myDocId).set({
           uid: fbUser.uid,
+          docId: myDocId,
           name: String(user.name || currentAdminName || '회원').slice(0, 24),
           isAdmin: !!user.isSuperAdmin,
+          roleId: myRoleId,
+          isCellLeader: myIsCellLeader,
           token,
-          worshipPush: !!(notifPrefs.enabled && notifPrefs.worshipPush),
+          worshipPush: !!(prefsSnap.enabled && prefsSnap.worshipPush),
+          prefs: prefsSnap,
           platform: detectPushPlatformLabel(),
           updatedAt: formatKstDateTime(),
           updatedTs: Date.now()
         }, { merge: true });
+        if (user.isSuperAdmin && myDocId !== fbUser.uid) {
+          const legacySame = (fcmTokensList || []).find(x => String(x.id) === String(fbUser.uid) && String(x.token) === String(token));
+          if (legacySame) {
+            db.collection('fcmTokens').doc(String(fbUser.uid)).delete().catch(() => {});
+          }
+        }
         if (document.getElementById('notifModal') && document.getElementById('notifModal').classList.contains('open')) {
           renderNotifModalState();
         }
@@ -9835,30 +9967,91 @@
     }
 
     async function syncMyFcmPrefOnly() {
-      if (!fbUser) return;
-      const wantPush = !!(notifPrefs.enabled && notifPrefs.worshipPush);
-      if (wantPush && getNotifPermissionState() === 'granted' && !myFcmToken) {
+      const user = getCurrentUser();
+      if (!fbUser || !user) return;
+      const prefsSnap = buildMyFcmPrefsSnapshot();
+      if (prefsSnap.enabled && getNotifPermissionState() === 'granted' && !myFcmToken) {
         await ensureFcmPushRegistered(false);
         return;
       }
       if (myFcmToken) {
-        db.collection('fcmTokens').doc(fbUser.uid).set({
-          worshipPush: wantPush,
+        const myDocId = getMyFcmTokenDocId(user);
+        const myRoleId = user.isSuperAdmin ? 'role_admin' : String((user.role && user.role.id) || (myMemberDoc && myMemberDoc.roleId) || 'role_youth');
+        const myIsCellLeader = !user.isSuperAdmin && isCellLeaderRoleUser(user);
+        db.collection('fcmTokens').doc(myDocId).set({
+          name: String(user.name || currentAdminName || '회원').slice(0, 24),
+          isAdmin: !!user.isSuperAdmin,
+          roleId: myRoleId,
+          isCellLeader: myIsCellLeader,
+          worshipPush: !!(prefsSnap.enabled && prefsSnap.worshipPush),
+          prefs: prefsSnap,
           updatedAt: formatKstDateTime(),
           updatedTs: Date.now()
         }, { merge: true }).catch(() => {});
       }
     }
 
+    function resolveTokenDocContext(t) {
+      if (!t || !t.token) return null;
+      const isAdmin = !!t.isAdmin;
+      let roleId = String(t.roleId || '').trim();
+      let isCellLeader = !!t.isCellLeader;
+      if (!isAdmin) {
+        const mem = (members || []).find(m => String(m.id) === String(t.uid || t.id));
+        if (mem) {
+          roleId = String(mem.roleId || roleId || 'role_youth');
+          const rObj = getRoleById(roleId);
+          isCellLeader = roleId === 'role_cell_leader' || String((rObj && rObj.name) || '').includes('셀장');
+        } else if (!roleId) {
+          roleId = 'role_youth';
+        }
+      } else {
+        roleId = 'role_admin';
+        isCellLeader = false;
+      }
+      const rawP = (t.prefs && typeof t.prefs === 'object') ? t.prefs : {};
+      const enabled = rawP.enabled !== undefined ? !!rawP.enabled : true;
+      const prefs = {
+        enabled,
+        worshipPush: rawP.worshipPush !== undefined ? !!rawP.worshipPush : (t.worshipPush !== false),
+        homeNews: rawP.homeNews !== undefined ? !!rawP.homeNews : true,
+        newVideo: rawP.newVideo !== undefined ? !!rawP.newVideo : true,
+        inquiryReply: rawP.inquiryReply !== undefined ? !!rawP.inquiryReply : true,
+        memberPending: rawP.memberPending !== undefined ? !!rawP.memberPending : true,
+        adminEntry: rawP.adminEntry !== undefined ? !!rawP.adminEntry : true,
+        inquiryNew: rawP.inquiryNew !== undefined ? !!rawP.inquiryNew : true,
+        videoPending: rawP.videoPending !== undefined ? !!rawP.videoPending : true,
+        adminChat: rawP.adminChat !== undefined ? !!rawP.adminChat : true
+      };
+      return {
+        docId: String(t.docId || t.id || t.uid || ''),
+        uid: String(t.uid || t.id || ''),
+        name: String(t.name || ''),
+        isAdmin,
+        roleId,
+        isCellLeader,
+        token: String(t.token || '').trim(),
+        worshipPush: !!(prefs.enabled && prefs.worshipPush),
+        prefs
+      };
+    }
+
     function buildWorshipPushSyncPayload() {
       const cfg = attendanceConfig || DEFAULT_ATTENDANCE_CONFIG;
       const pCfg = (cfg.pushConfig && typeof cfg.pushConfig === 'object') ? cfg.pushConfig : {};
       const activeTokens = (fcmTokensList || [])
-        .filter(t => t && t.token && t.worshipPush !== false)
+        .map(resolveTokenDocContext)
+        .filter(t => t && t.token && t.prefs.enabled !== false)
         .map(t => ({
-          uid: String(t.uid || t.id || ''),
-          token: String(t.token || ''),
-          worshipPush: t.worshipPush !== false
+          uid: t.uid,
+          docId: t.docId,
+          name: t.name,
+          isAdmin: t.isAdmin,
+          roleId: t.roleId,
+          isCellLeader: t.isCellLeader,
+          token: t.token,
+          worshipPush: t.worshipPush,
+          prefs: t.prefs
         }));
       return {
         action: 'sync_push_state',
@@ -9924,12 +10117,12 @@
       }, 1600);
     }
 
-    async function sendFcmPushViaGas({ title, body, tag = '', kind = 'worship_push', onlyTokens = null }) {
+    async function sendFcmPushViaGas({ title, body, tag = '', kind = 'worship_push', route = 'home', onlyTokens = null }) {
       const url = getAdminSheetUrl();
       if (!url) return { ok: false, error: '시트(Apps Script) URL이 연결되지 않았습니다.' };
       const targetTokens = Array.isArray(onlyTokens)
         ? onlyTokens.filter(Boolean)
-        : (fcmTokensList || []).filter(t => t && t.token && t.worshipPush !== false).map(t => String(t.token));
+        : (fcmTokensList || []).map(resolveTokenDocContext).filter(t => t && t.token && t.worshipPush).map(t => t.token);
       if (targetTokens.length === 0) {
         return { ok: false, error: '알림을 허용한 등록 기기가 없습니다.' };
       }
@@ -9940,6 +10133,7 @@
         body: String(body || ''),
         tag: String(tag || ('ry-push-' + Date.now())),
         kind: String(kind || 'worship_push'),
+        route: String(route || 'home'),
         url: getCleanAppBaseUrl()
       }, url, true, 30000);
       if (res && res.ok && res.readable && res.data && res.data.ok) {
@@ -9957,6 +10151,48 @@
       const errMsg = (res && res.data && res.data.error) ? String(res.data.error) : ((res && res.reason) || '전송 실패');
       return { ok: false, error: errMsg };
     }
+
+    function sendTargetedBackgroundPush({
+      prefKey = 'homeNews',
+      audience = 'all',
+      targetRoles = [],
+      targetUid = '',
+      excludeMyToken = true,
+      title = '라이트 청년부',
+      body = '',
+      route = 'home',
+      tag = ''
+    }) {
+      const u = getCurrentUser();
+      if (!u || !u.isSuperAdmin || !getAdminSheetUrl()) return Promise.resolve(null);
+      const roleSet = new Set((Array.isArray(targetRoles) ? targetRoles : []).map(String));
+      const allResolved = (fcmTokensList || []).map(resolveTokenDocContext).filter(Boolean);
+      const matched = allResolved.filter(t => {
+        if (!t.token || !t.prefs || t.prefs.enabled === false) return false;
+        if (prefKey && t.prefs[prefKey] === false) return false;
+        if (excludeMyToken && myFcmToken && t.token === myFcmToken) return false;
+
+        if (audience === 'uid') return String(t.uid) === String(targetUid);
+        if (audience === 'other_admins' || audience === 'admin') return !!t.isAdmin;
+        if (audience === 'cell_leaders') return !!t.isCellLeader;
+        if (audience === 'roles') {
+          if (t.isAdmin) return true;
+          return roleSet.has(String(t.roleId));
+        }
+        return true;
+      });
+      const tokens = Array.from(new Set(matched.map(t => t.token)));
+      if (tokens.length === 0) return Promise.resolve(null);
+      return sendFcmPushViaGas({
+        title: String(title || '라이트 청년부').slice(0, 80),
+        body: String(body || '').slice(0, 180),
+        tag: tag || `ry-${prefKey}-${Date.now()}`,
+        kind: prefKey || 'general',
+        route: route || 'home',
+        onlyTokens: tokens
+      }).catch(() => null);
+    }
+
 
     function renderNotifModalState() {
       const user = getCurrentUser();
@@ -10021,7 +10257,7 @@
           box.style.background = '#ECFDF5';
           box.style.borderColor = '#86EFAC';
           box.style.color = '#065F46';
-          box.innerHTML = '<b>백그라운드 푸시 알림 등록 완료!</b><br>앱이 완전히 꺼져 있어도 주일 예배 출석 시작 및 휴무·장소 변경 공지 푸시 알림이 도착합니다.';
+          box.innerHTML = '<b>백그라운드 푸시 알림 등록 완료!</b><br>앱이 완전히 꺼져 있어도 위에서 켠 알림(예배 출석·일정 변경·공지·영상·문의 답변 등)이 휴대폰 알림창으로 도착합니다.';
         } else if (!hasVapid) {
           box.className = 'info-box';
           box.style.background = '';
@@ -10075,7 +10311,7 @@
       notifPrefs[key] = checked;
       saveNotifPrefs();
       renderNotifModalState();
-      if (key === 'worshipPush') syncMyFcmPrefOnly().catch(() => {});
+      syncMyFcmPrefOnly().catch(() => {});
       const labels = {
         worshipPush: '예배 출석 · 일정 변경 푸시',
         homeNews: `${getTabLabel('home')} 새 소식`,
@@ -11713,6 +11949,16 @@
           target: title,
           detail: `${adminName} 관리자 · ${safeUrl}`
         });
+        if (!editId) {
+          sendTargetedBackgroundPush({
+            prefKey: 'homeNews',
+            audience: 'cell_leaders',
+            title: '[라이트 청년부] 셀장 전용 링크가 공유되었습니다',
+            body: `${adminName} 관리자: ${title}${note ? ' · ' + note.slice(0, 60) : ''}`,
+            route: 'celllinks',
+            tag: `ry-celllink-${nowTs}`
+          });
+        }
         cancelEditCellLeaderLink();
         renderCellLeaderLinksModalContent();
         renderHeaderActions(false);
@@ -15900,6 +16146,7 @@
 
       // 로그인 완료 시 복구 로그인 플래그 초기화
       emergencyRecoveryLoginOpen = false;
+      consumePendingPushRouteIfReady();
 
       if (emergencyActive) {
         const isActualAdminAccount = !!((fbUser && (fbUser.email || '').toLowerCase() === ADMIN_EMAIL) && currentAdminName && pendingAdminStatus !== 'pending');
@@ -19771,6 +20018,15 @@
           createdAt: formatKstDateTime(),
           createdTs: nowTs
         });
+        sendTargetedBackgroundPush({
+          prefKey: 'adminChat',
+          audience: 'other_admins',
+          excludeMyToken: true,
+          title: `[관리자 채팅] ${formatCellLinkAdminDisplay(senderName)}`,
+          body: text.slice(0, 100),
+          route: 'manage:adminchat',
+          tag: 'ry-adminchat'
+        });
         adminChatDraftText = '';
         if (inp) {
           inp.value = '';
@@ -19905,7 +20161,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=308" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=309" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -20874,6 +21130,23 @@
           }
         }
 
+        // 2.5) 즉시 게시 + 알림 체크 시 대상 회원 백그라운드 푸시 발송
+        if (publishMode === 'now' && notify) {
+          const pushTitle = hasNotice
+            ? `[라이트 청년부] 새 ${category}: ${title}`
+            : `[라이트 청년부] ${createdBlockLabel || title || '새 안내'}`;
+          const pushBody = String(body || title || '라이트 청년부 홈 화면에 새 소식이 등록되었습니다.').slice(0, 140);
+          sendTargetedBackgroundPush({
+            prefKey: 'homeNews',
+            audience,
+            targetRoles,
+            title: pushTitle,
+            body: pushBody,
+            route: 'home',
+            tag: `ry-post-${nowTs}`
+          });
+        }
+
         // 3) 감사 로그 & 완료 토스트
         const pubLabel = publishMode === 'draft' ? '임시저장' : (publishMode === 'scheduled' ? '예약' : '즉시');
         if (mode === 'both') {
@@ -21203,6 +21476,17 @@
           ? `⏰ ${tsToKstParts(publishAtTs).shortLabel}에 자동 공개되도록 예약했습니다!`
           : '메인 화면에 바로 게시했습니다!');
       await saveBlocksToCloud(next, doneMsg, alertObj, targetBlockId);
+      if (publishMode === 'now' && notify) {
+        sendTargetedBackgroundPush({
+          prefKey: 'homeNews',
+          audience,
+          targetRoles,
+          title: `[라이트 청년부] ${autoLabel}`,
+          body: String(desc || finalTitle || '메인 홈 배너가 업데이트되었습니다.').slice(0, 140),
+          route: 'home',
+          tag: `ry-block-${Date.now()}`
+        });
+      }
       recordAuditLog({
         actorType: 'admin',
         category: '공지·배너',
@@ -21364,6 +21648,17 @@
         }
         await batch.commit();
         syncNoticeToSheet(nextDoc);
+        if (publishMode === 'now' && notify) {
+          sendTargetedBackgroundPush({
+            prefKey: 'homeNews',
+            audience,
+            targetRoles,
+            title: editId ? `[라이트 청년부] ${category} 업데이트: ${title}` : `[라이트 청년부] 새 ${category}: ${title}`,
+            body: String(body || title).slice(0, 140),
+            route: 'home',
+            tag: `ry-notice-${targetId}`
+          });
+        }
 
         recordAuditLog({
           actorType: 'admin',
@@ -24848,6 +25143,14 @@
           target: toAdd.join(', '),
           detail: `${toAdd.length}명 추가 (총 ${existingNames.size + toAdd.length}명)`
         });
+        sendTargetedBackgroundPush({
+          prefKey: 'homeNews',
+          audience: 'all',
+          title: `[라이트 청년부] 새가족 ${toAdd.join(', ')}님 환영합니다!`,
+          body: '라이트 청년부의 새 가족이 되신 것을 축복합니다. 만나면 반갑게 인사해 주세요!',
+          route: 'home',
+          tag: `ry-newcomer-${baseTs}`
+        });
         showToast(`💐 새가족 ${toAdd.join(', ')}님(${toAdd.length}명)을 환영 명단에 추가했습니다!`);
       } catch (err) {
         handleDbError(err, '새가족 추가');
@@ -24886,7 +25189,18 @@
       const btn = document.getElementById('celebAssignMemberBtn');
       if (btn) btn.disabled = true;
       try {
+        const assignedMem = members.find(x => String(x.id) === String(memberId));
         await changeMemberRole(memberId, ncRole.id);
+        if (assignedMem && assignedMem.name) {
+          sendTargetedBackgroundPush({
+            prefKey: 'homeNews',
+            audience: 'all',
+            title: `[라이트 청년부] 새가족 ${assignedMem.name}님 환영합니다!`,
+            body: '라이트 청년부의 새 가족이 되신 것을 축복합니다. 만나면 반갑게 인사해 주세요!',
+            route: 'home',
+            tag: `ry-newcomer-${Date.now()}`
+          });
+        }
         if (sel) sel.value = '';
       } finally {
         if (btn) btn.disabled = false;
@@ -27934,6 +28248,16 @@
           prevName: oldName
         });
 
+        sendTargetedBackgroundPush({
+          prefKey: 'homeNews',
+          audience: 'uid',
+          targetUid: String(m.id),
+          excludeMyToken: false,
+          title: '[라이트 청년부] 이름 변경 승인 완료',
+          body: `${oldName} → ${newName}님으로 변경되었습니다. 다음 로그인부터 새 이름으로 로그인해 주세요.`,
+          route: 'account',
+          tag: `ry-rename-ok-${m.id}`
+        });
         showToast(`✅ [${oldName}] → [${newName}] 이름 변경을 승인하고 보안 로그에 기록했습니다!`);
       } catch (err) {
         handleDbError(err, '회원 이름 변경 승인');
@@ -27982,6 +28306,16 @@
           decision: 'rejected'
         });
 
+        sendTargetedBackgroundPush({
+          prefKey: 'homeNews',
+          audience: 'uid',
+          targetUid: String(m.id),
+          excludeMyToken: false,
+          title: '[라이트 청년부] 이름 변경 신청 안내',
+          body: `요청하신 [${requestedName}] 변경이 거절되어 기존 이름(${oldName})이 유지됩니다.`,
+          route: 'account',
+          tag: `ry-rename-rej-${m.id}`
+        });
         showToast(`[${oldName}]님의 이름 변경 신청을 거절(기존 이름 유지)하고 보안 로그에 기록했습니다.`);
       } catch (err) {
         handleDbError(err, '회원 이름 변경 거절');
@@ -29618,7 +29952,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
               <ol style="margin:7px 0 0; padding-left:18px;">
                 <li><b>Firestore 보안 규칙 게시:</b> Firebase Console → Firestore Database → 규칙에 최신 <code>firestore.rules</code>(<code>fcmTokens</code> 포함)를 붙여넣고 <b>게시</b>합니다.</li>
                 <li><b>VAPID 공개 키 발급:</b> Firebase Console → 프로젝트 설정(⚙️) → <b>클라우드 메시징</b> → <b>웹 구성 → 웹 푸시 인증서 → 키 쌍 생성</b> 후 키 문자열을 복사해 위 입력칸에 저장합니다.</li>
-                <li><b>서비스 계정 JSON 등록 (Apps Script):</b> Firebase Console → 프로젝트 설정(⚙️) → <b>서비스 계정 → 새 비공개 키 생성</b>으로 JSON 파일을 다운로드한 뒤, 구글 시트 Apps Script(<code>v10.207</code> 배포) → 왼쪽 <b>프로젝트 설정(⚙️) → 스크립트 속성</b>에 속성 이름 <code>FCM_SERVICE_ACCOUNT_JSON</code>, 값으로 JSON 파일 전체 텍스트를 붙여넣고 저장합니다.</li>
+                <li><b>서비스 계정 JSON 등록 (Apps Script):</b> Firebase Console → 프로젝트 설정(⚙️) → <b>서비스 계정 → 새 비공개 키 생성</b>으로 JSON 파일을 다운로드한 뒤, 구글 시트 Apps Script(<code>v10.209</code> 배포) → 왼쪽 <b>프로젝트 설정(⚙️) → 스크립트 속성</b>에 속성 이름 <code>FCM_SERVICE_ACCOUNT_JSON</code>, 값으로 JSON 파일 전체 텍스트를 붙여넣고 저장합니다.</li>
                 <li><b>자동 예약 트리거 1회 추가:</b> Apps Script 왼쪽 <b>트리거 → [+ 트리거 추가]</b>에서 함수 <code>checkAndSendWorshipPushScheduled</code> · <b>시간 기반</b> · <b>분 타이머</b> · <b>10분마다</b>로 등록합니다.</li>
               </ol>
             </details>
@@ -33770,6 +34104,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         || String(data.version || '').includes('v10.156')
         || String(data.version || '').includes('v10.206')
         || String(data.version || '').includes('v10.207')
+        || String(data.version || '').includes('v10.209')
+        || data.supportsFullFcmPush === true
         || data.supportsFcmPush === true
         || data.supportsCalendarFetch === true
         || data.supportsLogRetention === true
@@ -40416,6 +40752,18 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           afterVal: reply,
           detail: q ? `접수 일시: ${q.createdAt || '-'}` : ''
         });
+        if (q && q.uid) {
+          sendTargetedBackgroundPush({
+            prefKey: 'inquiryReply',
+            audience: 'uid',
+            targetUid: String(q.uid),
+            excludeMyToken: false,
+            title: '[라이트 청년부] 내 문의 사항에 답변이 등록되었습니다',
+            body: `[${q.title || '내 문의'}] ${reply.slice(0, 110)}`,
+            route: 'inquiry',
+            tag: `ry-inq-reply-${id}`
+          });
+        }
         document.getElementById('adminInquiryReplyModal').classList.remove('open');
         showToast('💬 답변이 저장되고 해결 완료 처리되었습니다!');
       } catch (err) {
@@ -44255,6 +44603,17 @@ ${handleUrl}`);
           detail: `채널: ${res.channelName || '-'} · ID: ${res.videoId}${res.hasRiskWarning ? ` · 주의: ${(res.riskReasons || []).join(', ')}` : ''}`
         });
 
+        if (finalStatus === 'approved' && isAdminDirect) {
+          const isCcmCat = category === 'CCM';
+          sendTargetedBackgroundPush({
+            prefKey: 'newVideo',
+            audience: 'all',
+            title: `[라이트 청년부] 새 ${isCcmCat ? getTabLabel('ccm') : getTabLabel('sermon')} 영상이 올라왔습니다`,
+            body: `${finalTitle}${res.channelName ? ` (${res.channelName})` : ''}`,
+            route: isCcmCat ? 'ccm' : 'sermon',
+            tag: `ry-vid-${docId}`
+          });
+        }
         document.getElementById('videoSubmitModal').classList.remove('open');
         if (isAutoApprove) {
           showToast('✅ 4단계 자동 검사 통과 · 공식 채널 영상이 즉시 게시되었습니다!');
@@ -44693,6 +45052,15 @@ ${handleUrl}`);
           action: addToOfficial ? '영상 승인 + 공식 채널 자동 추가' : '영상 단건 승인',
           target: `[${v.category || '영상'}] ${v.title || ''}`,
           detail: `채널: ${v.channelName || '-'} · 추천자: ${v.authorName || '-'} · ID: ${v.videoId || '-'}`
+        });
+        const isCcmVid = isCcmVideo(v);
+        sendTargetedBackgroundPush({
+          prefKey: 'newVideo',
+          audience: 'all',
+          title: `[라이트 청년부] 새 ${isCcmVid ? getTabLabel('ccm') : getTabLabel('sermon')} 영상이 올라왔습니다`,
+          body: `${v.title || '유튜브 영상'}${v.channelName ? ` (${v.channelName})` : ''}`,
+          route: isCcmVid ? 'ccm' : 'sermon',
+          tag: `ry-vid-${id}`
         });
         showToast(addToOfficial
           ? `⭐ [${v.title}] 승인 완료! [${v.channelName}] 채널이 공식 목록에 추가되어 다음부터 자동 게시됩니다.`
