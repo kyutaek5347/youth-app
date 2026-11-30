@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=322" />
+  <link rel="manifest" href="./manifest.json?v=323" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=322" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=322" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=323" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=323" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=322" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=323" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8201,8 +8201,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 322;
-    const APP_CACHE_NAME = 'right-youth-app-v10.222';
+    const APP_CLIENT_BUILD = 323;
+    const APP_CACHE_NAME = 'right-youth-app-v10.223';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8229,6 +8229,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.223',
+        date: '2026.12.01',
+        added: [],
+        removed: [],
+        changed: ['필수 연동 시트 목록(주간 출석부 등)에서 긴 상태 배지 때문에 제목·설명이 세로로 깨지던 모바일 레이아웃 수정']
+      },
       {
         version: 'v10.222',
         date: '2026.12.01',
@@ -9667,7 +9674,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=322" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=323" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9691,8 +9698,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=322', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=322', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=323', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=323', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -20556,7 +20563,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=322" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=323" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -32811,7 +32818,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
         if (t.isWeeklyAttendance) {
           if (weeklyTabs.length > 0) {
             const preview = weeklyTabs.slice(0, 2).join(', ') + (weeklyTabs.length > 2 ? ` 외 ${weeklyTabs.length - 2}` : '');
-            return { ...t, state: 'ok', label: `✅ 주간 탭 ${weeklyTabs.length}개 (${preview})`, rowCount: weeklyTabs.length };
+            return { ...t, state: 'ok', label: `✅ 주간 탭 ${weeklyTabs.length}개`, subDetail: `최근 탭: ${preview}`, rowCount: weeklyTabs.length };
           }
           if (existingTabs && existingTabs.includes('출석부') && !data.weeklyOnly) {
             return { ...t, state: 'legacy', label: `⚠️ 구버전 출석부 (${SHEET_SCHEMA_VERSION} 배포 권장)`, rowCount: 0 };
@@ -33338,16 +33345,17 @@ ${message}`, '예배 장소 변경 공지', true)) return;
                           : '<span class="new-badge" style="margin-left:4px;">NEW</span>')
                         : '');
                     return `
-                      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:7px 9px; border-radius:9px; background:#F8FAFC; border:1px solid ${needsUpd ? '#FCD34D' : '#E2E8F0'};">
-                        <div style="min-width:0; flex:1;">
-                          <div style="font-size:12.5px; font-weight:800; color:#0F172A;">
+                      <div style="padding:8px 10px; border-radius:9px; background:#F8FAFC; border:1px solid ${needsUpd ? '#FCD34D' : '#E2E8F0'};">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:5px 8px; flex-wrap:wrap;">
+                          <div style="font-size:12.5px; font-weight:800; color:#0F172A; flex:1 1 140px; min-width:0; line-height:1.35; word-break:keep-all;">
                             ${idx + 1}. ${escapeHtml(t.name)}
                             ${t.kind === 'log' ? '<span style="font-size:10.5px; color:#64748B; font-weight:700;"> · 🔒 로그</span>' : ''}
                             ${titleBadgeHtml}
                           </div>
-                          <div style="font-size:11px; color:#64748B; margin-top:2px;">${escapeHtml(t.desc)}</div>
+                          <span class="tag ${badgeCls}" style="font-size:10.5px; flex-shrink:0; max-width:100%; line-height:1.35;">${escapeHtml(t.label)}</span>
                         </div>
-                        <span class="tag ${badgeCls}" style="font-size:10.5px;">${escapeHtml(t.label)}</span>
+                        <div style="font-size:11px; color:#64748B; margin-top:4px; line-height:1.45; word-break:keep-all;">${escapeHtml(t.desc)}</div>
+                        ${t.subDetail ? `<div style="font-size:11px; color:#047857; font-weight:700; margin-top:3px; line-height:1.4; word-break:keep-all;">${escapeHtml(t.subDetail)}</div>` : ''}
                       </div>
                     `;
                   }).join('')}
