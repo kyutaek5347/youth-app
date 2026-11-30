@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=318" />
+  <link rel="manifest" href="./manifest.json?v=319" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=318" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=318" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=319" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=319" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=318" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=319" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8201,8 +8201,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 318;
-    const APP_CACHE_NAME = 'right-youth-app-v10.218';
+    const APP_CLIENT_BUILD = 319;
+    const APP_CACHE_NAME = 'right-youth-app-v10.219';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8211,7 +8211,7 @@
         window.history.replaceState({}, '', _bootUrl.pathname + (_bootUrl.search || '') + (_bootUrl.hash || ''));
       }
     } catch {}
-    const SHEET_SCHEMA_VERSION = 'v10.218-unattended-s1';
+    const SHEET_SCHEMA_VERSION = 'v10.219-unattended-s2';
     const SHEET_SCHEMA_TABS = [
       { id: 'attendance', name: '주간 출석부 (날짜별 탭)', isWeeklyAttendance: true, kind: 'state', addedIn: 'v10.151', rebuildable: true, desc: '예배·행사 날짜별 셀 주간 출석부 탭 (예: 26.11.29 · 구버전 누적 출석부 폐기)' },
       { id: 'members', name: '회원 명단', kind: 'state', addedIn: 'v10.20', rebuildable: true, desc: '성명·역할·가입일·상태·이전이름 (생일 열 폐기)' },
@@ -8229,6 +8229,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.219',
+        date: '2026.12.01',
+        added: ['무인 자동화 2단계(1시간 트리거): 10개 시트 탭 미반영분 자동 보정 · 시트/서버 단절 2회 연속 실패 알림 · 공식 유튜브 2개 채널 새 영상 RSS 자동 감지', '무인 서버 제어판에 2단계 기능별 ON/OFF 토글 · 유튜브 게시 방식 선택(검토 대기 안전 vs 즉시 게시) · 2단계 즉시 실행 버튼 추가'],
+        removed: [],
+        changed: ['기존 1시간 트리거(checkAndAutoCreateWeeklySheetHourly)에 2단계 무인 자동화 통합 (추가 트리거 불필요)']
+      },
       {
         version: 'v10.218',
         date: '2026.12.01',
@@ -8517,6 +8524,10 @@
     const DEFAULT_UNATTENDED_SERVER_CONFIG = {
       scheduledPublish: true,
       sundayAttendance: true,
+      hourlyCatchup: true,
+      healthWatch: true,
+      youtubeAuto: true,
+      youtubeMode: 'pending',
       quietHoursEnabled: true,
       quietStartHour: 22,
       quietEndHour: 8
@@ -9640,7 +9651,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=318" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=319" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9664,8 +9675,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=318', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=318', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=319', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=319', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -20560,7 +20571,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=318" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=319" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -29126,7 +29137,7 @@
               </div>
             ` : (!hasV156 && inspData ? `
               <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
-                ⚠️ 1·2단계 자동 분리/이관을 쓰려면 구글 시트 Apps Script를 최신 <b><code>google-apps-script-v10.218.js</code></b>로 교체·새 버전 배포해 주세요.
+                ⚠️ 1·2단계 자동 분리/이관을 쓰려면 구글 시트 Apps Script를 최신 <b><code>google-apps-script-v10.219.js</code></b>로 교체·새 버전 배포해 주세요.
               </div>
             ` : '')}
 
@@ -29261,7 +29272,7 @@
         } else {
           const errMsg = (res && res.data && res.data.error) ? String(res.data.error) : '';
           const hint = errMsg.includes('알 수 없는 요청')
-            ? 'Apps Script를 최신 google-apps-script-v10.218.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
+            ? 'Apps Script를 최신 google-apps-script-v10.219.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
             : (errMsg || `구글 서버 응답 오류 · 최신 Apps Script(${SHEET_SCHEMA_VERSION}) 배포 및 백업 시트 권한을 확인해 주세요.`);
           setInlineSaveStatus('log_retention', 'warn', `⚠️ 앱 설정은 저장됨 · 구글 서버 반영 실패: ${hint}`);
           showToast(`⚠️ ${hint}`, 'warn');
@@ -31408,7 +31419,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       ` : `
         <div class="info-box" style="margin-top:0; margin-bottom:10px; background:#EFF6FF; border-color:#BFDBFE; color:#1E3A8A;">
           ⏰ <b>최초 1회 고정 알람 등록 (추가 권한 승인 불필요)</b><br>
-          1) 통합 시트 → <b>확장 프로그램 → Apps Script</b>에서 최신 <code>google-apps-script-v10.218.js</code> 저장·새 버전 배포<br>
+          1) 통합 시트 → <b>확장 프로그램 → Apps Script</b>에서 최신 <code>google-apps-script-v10.219.js</code> 저장·새 버전 배포<br>
           2) 왼쪽 <b>⏰ 트리거 → [+ 트리거 추가]</b>에서 함수 <b><code>checkAndAutoCreateWeeklySheetHourly</code></b> · <b>시간 기반</b> · <b>시간 타이머</b> · <b>매시간</b>으로 1개만 추가<br>
           <span style="color:#475569;">${serverTrig && serverTrig.lastHourlyCheckAt ? `※ 마지막 감시 기록: ${escapeHtml(serverTrig.lastHourlyCheckAt)}` : '※ 1개만 켜두면 이후 앱에서 시간·추가 날짜를 바꿀 때 권한 경고 없이 100% 무인 작동합니다.'}</span>
         </div>
@@ -31593,9 +31604,9 @@ ${message}`, '예배 장소 변경 공지', true)) return;
             || errTxt.includes('script.scriptapp')
             || errTxt.includes('getProjectTriggers');
           const hint = isOldScriptAuth
-            ? '구글 시트 Apps Script가 아직 예전 버전입니다. 최신 google-apps-script-v10.218.js로 교체·새 버전 배포하면 권한 오류 없이 바로 저장됩니다.'
+            ? '구글 시트 Apps Script가 아직 예전 버전입니다. 최신 google-apps-script-v10.219.js로 교체·새 버전 배포하면 권한 오류 없이 바로 저장됩니다.'
             : (errTxt.includes('알 수 없는 요청')
-              ? 'Apps Script를 최신 google-apps-script-v10.218.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
+              ? 'Apps Script를 최신 google-apps-script-v10.219.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
               : (errTxt || `구글 서버 응답 지연 · Apps Script 최신(${SHEET_SCHEMA_VERSION}) 배포 상태를 확인해 주세요.`));
           setInlineSaveStatus('weekly_auto_sched', 'warn', `⚠️ 앱 설정은 저장됨 · ${hint}`);
           showToast(`⚠️ ${hint}`, 'warn');
@@ -33598,14 +33609,14 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       }
       const uCfg = serverUnattendedConfig || DEFAULT_UNATTENDED_SERVER_CONFIG;
       const uStat = serverUnattendedStatus || {};
-      const uSupported = !!(liveInspData && (liveInspData.supportsUnattendedStage1 === true || String(liveInspData.version || '').includes('v10.218')));
-      const uActiveCount = (uCfg.scheduledPublish ? 1 : 0) + (uCfg.sundayAttendance ? 1 : 0);
+      const uSupported = !!(liveInspData && (liveInspData.supportsUnattendedStage2 === true || String(liveInspData.version || '').includes('v10.219')));
+      const uActiveCount = (uCfg.scheduledPublish ? 1 : 0) + (uCfg.sundayAttendance ? 1 : 0) + (uCfg.hourlyCatchup ? 1 : 0) + (uCfg.healthWatch ? 1 : 0) + (uCfg.youtubeAuto ? 1 : 0);
       const unattendedBadgeHtml = !isLinked
         ? '<span class="tag slate">미연동</span>'
         : (!uSupported && liveInspData
-          ? '<span class="tag warm">v10.218 배포 필요</span>'
+          ? '<span class="tag warm">v10.219 배포 필요</span>'
           : (uActiveCount > 0
-            ? `<span class="tag green">🟢 1단계 ${uActiveCount}/2 ON</span>`
+            ? `<span class="tag green">🟢 1·2단계 ${uActiveCount}/5 ON</span>`
             : '<span class="tag slate">꺼짐</span>'));
 
       const autoBadgeHtml = !autoCfg.enabled
@@ -33653,18 +33664,18 @@ ${message}`, '예배 장소 변경 공지', true)) return;
         </div>
 
         ${showUnattended ? `
-        <!-- 0-0) 앱을 열지 않아도 작동하는 구글 무인 서버 제어판 (1단계) -->
+        <!-- 0-0) 앱을 열지 않아도 작동하는 구글 무인 서버 제어판 (1·2단계) -->
         ${buildManageAccordionBar({
           key: 'sheet_unattended_ops',
-          titleHtml: '☁️ 무인 서버 자동화 제어판 (1단계 · 앱 꺼도 작동)',
+          titleHtml: '☁️ 무인 서버 자동화 제어판 (1·2단계 · 앱 꺼도 작동)',
           badgeHtml: unattendedBadgeHtml,
           defaultOpen: true
         })}
         <div data-acc-body="sheet_unattended_ops" class="${sheetUnattendedOpen ? '' : 'hidden'}">
           <div class="card" style="background:linear-gradient(135deg, #0B1120 0%, #172554 100%); color:#FFFFFF; border-color:#1E3A8A;">
-            <div style="font-size:14px; font-weight:800; color:#93C5FD; margin-bottom:5px;">☁️ 구글 서버 10분 무인 실행 · 조건부 쿼리(읽기 90% 절감)</div>
+            <div style="font-size:14px; font-weight:800; color:#93C5FD; margin-bottom:5px;">☁️ 구글 서버 무인 실행 (10분 + 1시간 통합 · 조건부 쿼리 최적화)</div>
             <div style="font-size:12px; color:#CBD5E1; line-height:1.52; margin-bottom:10px;">
-              관리자가 앱을 열지 않아도 구글 서버(Apps Script 10분 트리거)가 예약 공지 공개와 주간·연간 출석부 반영을 자동 처리합니다.
+              관리자가 앱을 열지 않아도 구글 서버가 10분(예약 공개·출석부) 및 1시간(10탭 보정·헬스 감시·유튜브 감지) 주기로 자동 운영합니다.
             </div>
 
             ${!isLinked ? `
@@ -33674,11 +33685,12 @@ ${message}`, '예배 장소 변경 공지', true)) return;
             ` : `
               ${(!uSupported && liveInspData) ? `
                 <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
-                  ⚠️ 현재 배포된 스크립트(<b>${escapeHtml(String(liveInspData.version || '구버전'))}</b>)에는 1단계 무인 제어판이 없습니다.<br>
-                  최신 <b><code>google-apps-script-v10.218.js</code></b>를 붙여넣고 <b>[배포 → 배포 관리 → 수정 → 새 버전 → 배포]</b>를 완료해 주세요.
+                  ⚠️ 현재 배포된 스크립트(<b>${escapeHtml(String(liveInspData.version || '구버전'))}</b>)에는 2단계 무인 기능이 없습니다.<br>
+                  최신 <b><code>google-apps-script-v10.219.js</code></b>를 붙여넣고 <b>[배포 → 배포 관리 → 수정 → 새 버전 → 배포]</b>를 완료해 주세요.
                 </div>
               ` : ''}
               <div class="auto-diag-panel" style="margin-top:0;">
+                <div style="font-size:11px; font-weight:800; color:#93C5FD; margin-bottom:7px;">⏱️ 1단계 · 매 10분 무인 자동화</div>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:9px; margin-bottom:9px; border-bottom:1px solid rgba(255,255,255,0.12);">
                   <div>
                     <div style="font-size:13px; font-weight:800; color:#FFFFFF;">⏰ 공지·배너 예약 게시 무인 자동 공개</div>
@@ -33690,7 +33702,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
                   </label>
                 </div>
 
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:9px; margin-bottom:9px; border-bottom:1px solid rgba(255,255,255,0.12);">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.18);">
                   <div>
                     <div style="font-size:13px; font-weight:800; color:#FFFFFF;">✅ 주간·연간 출석부 무인 자동 반영</div>
                     <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">회원이 출석 체크하면 10분 내 주간(○)·연간(1/0) 시트 자동 기록</div>
@@ -33701,10 +33713,51 @@ ${message}`, '예배 장소 변경 공지', true)) return;
                   </label>
                 </div>
 
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+                <div style="font-size:11px; font-weight:800; color:#FDE68A; margin-bottom:7px;">🕐 2단계 · 매 1시간 무인 자동화</div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:9px; margin-bottom:9px; border-bottom:1px solid rgba(255,255,255,0.12);">
+                  <div>
+                    <div style="font-size:13px; font-weight:800; color:#FFFFFF;">🔄 10개 시트 탭 미반영분 자동 보정</div>
+                    <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">회원·문의·영상·공지·감사 로그 미반영 건을 1시간마다 시트에 자동 기록</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="cfgUnattHourlyCatchup" ${uCfg.hourlyCatchup !== false ? 'checked' : ''} />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:9px; margin-bottom:9px; border-bottom:1px solid rgba(255,255,255,0.12);">
+                  <div>
+                    <div style="font-size:13px; font-weight:800; color:#FFFFFF;">🩺 시트 연결 단절·오류 무인 감시</div>
+                    <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">통합·주간·연간·백업 시트와 DB 점검 · 2회 연속 실패 시에만 관리자 푸시</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="cfgUnattHealthWatch" ${uCfg.healthWatch !== false ? 'checked' : ''} />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px;">
+                  <div>
+                    <div style="font-size:13px; font-weight:800; color:#FFFFFF;">🎬 공식 유튜브 새 영상 자동 감지</div>
+                    <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">구미제일감리교회·라이트 청년부 공식 채널 RSS를 1시간마다 확인</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="cfgUnattYoutubeAuto" ${uCfg.youtubeAuto !== false ? 'checked' : ''} onchange="onToggleUnattYoutubeUi(this.checked)" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div id="cfgUnattYoutubeModeRow" style="display:${uCfg.youtubeAuto !== false ? 'flex' : 'none'}; gap:6px; flex-wrap:wrap; margin-bottom:10px; padding:7px 9px; border-radius:9px; background:rgba(15,23,42,0.55); align-items:center;">
+                  <span style="font-size:11px; color:#E2E8F0; font-weight:700;">감지 시 게시 방식:</span>
+                  <input type="hidden" id="cfgUnattYoutubeModeVal" value="${escapeHtml(uCfg.youtubeMode === 'auto' ? 'auto' : 'pending')}" />
+                  <button id="cfgUnattYtModePendingBtn" class="auto-diag-chip ${uCfg.youtubeMode !== 'auto' ? 'active' : ''}" type="button" onclick="setUnattYoutubeModeUi('pending')">🛡️ 검토 대기 + 관리자 푸시 (안전)</button>
+                  <button id="cfgUnattYtModeAutoBtn" class="auto-diag-chip ${uCfg.youtubeMode === 'auto' ? 'active' : ''}" type="button" onclick="setUnattYoutubeModeUi('auto')">⚡ 설교 탭 즉시 자동 게시</button>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:9px; border-top:1px solid rgba(255,255,255,0.18); margin-bottom:8px;">
                   <div>
                     <div style="font-size:13px; font-weight:800; color:#FFFFFF;">🌙 야간 관리자 감지 알림 방해 금지</div>
-                    <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">심야 시간대 가입·문의·영상 검토 알림을 보류했다가 아침에 발송</div>
+                    <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">심야 시간대 가입·문의·유튜브·오류 알림을 보류했다가 아침에 발송</div>
                   </div>
                   <label class="switch">
                     <input type="checkbox" id="cfgUnattQuietOn" ${uCfg.quietHoursEnabled ? 'checked' : ''} onchange="onToggleUnattQuietUi(this.checked)" />
@@ -33724,21 +33777,28 @@ ${message}`, '예배 장소 변경 공지', true)) return;
                 </div>
 
                 <div style="padding:8px 10px; border-radius:10px; background:rgba(15,23,42,0.62); border:1px solid rgba(148,163,184,0.25); font-size:11.5px; color:#E2E8F0; line-height:1.58; margin-bottom:10px;">
-                  <div>• <b>최근 서버 점검:</b> ${uStat.lastRunAt ? escapeHtml(uStat.lastRunAt) : '아직 실행 이력 없음 (10분 트리거 대기)'}</div>
-                  <div>• <b>최근 예약 자동 공개:</b> ${uStat.lastScheduledPublishAt ? `${escapeHtml(uStat.lastScheduledPublishAt)} (${Number(uStat.lastScheduledPublishCount || 0)}건)` : '기록 없음'}</div>
-                  <div>• <b>최근 출석부 무인 반영:</b> ${uStat.lastAttendanceSyncAt ? `${escapeHtml(uStat.lastAttendanceSyncAt)} · ${escapeHtml(uStat.lastAttendanceSyncDetail || '')}` : '기록 없음'}</div>
-                  ${uStat.lastError ? `<div style="color:#FCA5A5; margin-top:3px;">• <b>최근 오류:</b> ${escapeHtml(uStat.lastError)}</div>` : ''}
+                  <div style="color:#93C5FD; font-weight:800; margin-bottom:2px;">[1단계 · 10분 트리거 현황]</div>
+                  <div>• <b>최근 실행:</b> ${uStat.lastRunAt ? escapeHtml(uStat.lastRunAt) : '대기 중'} · <b>예약 공개:</b> ${uStat.lastScheduledPublishAt ? `${escapeHtml(uStat.lastScheduledPublishAt)} (${Number(uStat.lastScheduledPublishCount || 0)}건)` : '기록 없음'}</div>
+                  <div>• <b>출석부 반영:</b> ${uStat.lastAttendanceSyncAt ? `${escapeHtml(uStat.lastAttendanceSyncAt)} · ${escapeHtml(uStat.lastAttendanceSyncDetail || '')}` : '기록 없음'}</div>
+                  ${uStat.lastError ? `<div style="color:#FCA5A5;">• <b>1단계 오류:</b> ${escapeHtml(uStat.lastError)}</div>` : ''}
+                  <div style="color:#FDE68A; font-weight:800; margin-top:6px; margin-bottom:2px;">[2단계 · 1시간 트리거 현황]</div>
+                  <div>• <b>최근 실행:</b> ${uStat.lastStage2RunAt ? escapeHtml(uStat.lastStage2RunAt) : '대기 중'}</div>
+                  <div>• <b>10탭 보정:</b> ${uStat.lastCatchupAt ? `${escapeHtml(uStat.lastCatchupAt)} · ${escapeHtml(uStat.lastCatchupDetail || '')}` : '기록 없음'}</div>
+                  <div>• <b>헬스 감시:</b> ${uStat.lastHealthAt ? `${uStat.lastHealthState === 'ok' ? '🟢' : (uStat.lastHealthState === 'err' ? '🚨' : '⚠️')} ${escapeHtml(uStat.lastHealthDetail || '')} (${escapeHtml(uStat.lastHealthAt)})` : '기록 없음'}</div>
+                  <div>• <b>유튜브 감지:</b> ${uStat.lastYoutubeCheckAt ? `${escapeHtml(uStat.lastYoutubeDetail || '')} (${escapeHtml(uStat.lastYoutubeCheckAt)})` : '기록 없음'}</div>
+                  ${uStat.lastStage2Error ? `<div style="color:#FCA5A5;">• <b>2단계 오류:</b> ${escapeHtml(uStat.lastStage2Error)}</div>` : ''}
                 </div>
 
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button id="saveUnattendedCfgBtn" class="btn-sm primary" type="button" style="flex:1; padding:8.5px; background:#2563EB; border-color:#3B82F6;" onclick="handleSaveUnattendedServerConfig()">💾 무인 설정 저장</button>
-                  <button id="runUnattendedNowBtn" class="btn-sm approve" type="button" style="flex:1; padding:8.5px;" onclick="handleRunUnattendedServerNow()">▶️ 지금 1회 무인 실행</button>
+                  <button id="saveUnattendedCfgBtn" class="btn-sm primary" type="button" style="flex:1 1 100%; padding:9px; background:#2563EB; border-color:#3B82F6;" onclick="handleSaveUnattendedServerConfig()">💾 무인 설정 저장 (1·2단계)</button>
+                  <button id="runUnattendedNowBtn" class="btn-sm approve" type="button" style="flex:1; padding:8.5px;" onclick="handleRunUnattendedServerNow()">▶️ 1단계 즉시 실행</button>
+                  <button id="runUnattendedStage2Btn" class="btn-sm warn" type="button" style="flex:1; padding:8.5px;" onclick="handleRunUnattendedStage2Now()">▶️ 2단계 즉시 실행</button>
                 </div>
                 ${buildInlineSaveStatusHtml('unattended_srv')}
 
                 <div style="font-size:10.5px; color:#94A3B8; margin-top:8px; line-height:1.45;">
                   • <b>안전 수동 유지 영역:</b> 연간 출석부 셀 재정렬 · 회원/관리자 승인 · 긴급 보안 점검 해제는 실수 방지를 위해 관리자가 직접 실행합니다.<br>
-                  • 기존 10분 트리거(<code>checkAndSendWorshipPushScheduled</code>)에 통합되어 별도 트리거를 추가할 필요가 없습니다.
+                  • 기존 10분·1시간 트리거에 통합되어 별도 트리거를 추가할 필요가 없습니다. (다음 3단계에서 매일 새벽 00:05 트리거 1개만 추가 예정)
                 </div>
               </div>
             `}
@@ -33861,7 +33921,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
               <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
                 ⚠️ <b>구버전 Apps Script(${escapeHtml(diff.scriptVersion)})가 배포되어 있습니다!</b><br>
                 이번 업데이트로 새로 추가된 시트(<b>${escapeHtml(diff.addedNeedScriptTabs.join(', ') || '문의 내역, 설교·CCM 영상, 공지·광고 목록')}</b>)를 연동하려면:<br>
-                1) 구글 시트 → <b>확장 프로그램 → Apps Script</b>에 최신 <b><code>google-apps-script-v10.218.js</code></b> 코드를 덮어쓰고 저장(Ctrl+S)<br>
+                1) 구글 시트 → <b>확장 프로그램 → Apps Script</b>에 최신 <b><code>google-apps-script-v10.219.js</code></b> 코드를 덮어쓰고 저장(Ctrl+S)<br>
                 2) 오른쪽 위 <b>[배포 → 배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포]</b> 클릭 후 위 <b>[🔍 지금 대조]</b>를 눌러 주세요.
               </div>
             ` : (diff && diff.missingTabs.length > 0 ? `
@@ -34690,6 +34750,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         || String(data.version || '').includes('v10.216')
         || String(data.version || '').includes('v10.217')
         || String(data.version || '').includes('v10.218')
+        || String(data.version || '').includes('v10.219')
+        || data.supportsUnattendedStage2 === true
         || data.supportsUnattendedStage1 === true
         || data.supportsAnnualAttendance === true
         || data.supportsCalendarColorAutoSync === true
@@ -34713,7 +34775,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         || String(data.version || '').includes('v10.215')
         || String(data.version || '').includes('v10.216')
         || String(data.version || '').includes('v10.217')
-        || String(data.version || '').includes('v10.218');
+        || String(data.version || '').includes('v10.218')
+        || String(data.version || '').includes('v10.219');
     }
 
     function isSheetResponseSevenTab(data) {
@@ -34728,7 +34791,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
 
     function isSheetResponseRebuildCapable(data) {
       if (!data || typeof data !== 'object') return false;
-      return data.supportsRebuild === true || String(data.version || '').includes('v10.48') || String(data.version || '').includes('v10.69') || String(data.version || '').includes('v10.109') || String(data.version || '').includes('v10.112') || String(data.version || '').includes('v10.209') || String(data.version || '').includes('v10.212') || String(data.version || '').includes('v10.213') || String(data.version || '').includes('v10.215') || String(data.version || '').includes('v10.216') || String(data.version || '').includes('v10.217') || String(data.version || '').includes('v10.218');
+      return data.supportsRebuild === true || String(data.version || '').includes('v10.48') || String(data.version || '').includes('v10.69') || String(data.version || '').includes('v10.109') || String(data.version || '').includes('v10.112') || String(data.version || '').includes('v10.209') || String(data.version || '').includes('v10.212') || String(data.version || '').includes('v10.213') || String(data.version || '').includes('v10.215') || String(data.version || '').includes('v10.216') || String(data.version || '').includes('v10.217') || String(data.version || '').includes('v10.218') || String(data.version || '').includes('v10.219');
     }
 
     function warnIfOldAppsScript(res) {
@@ -35108,9 +35171,28 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       if (row) row.style.display = checked ? 'flex' : 'none';
     };
 
+    window.onToggleUnattYoutubeUi = (checked) => {
+      const row = document.getElementById('cfgUnattYoutubeModeRow');
+      if (row) row.style.display = checked ? 'flex' : 'none';
+    };
+
+    window.setUnattYoutubeModeUi = (mode) => {
+      const m = mode === 'auto' ? 'auto' : 'pending';
+      const inp = document.getElementById('cfgUnattYoutubeModeVal');
+      if (inp) inp.value = m;
+      const bPend = document.getElementById('cfgUnattYtModePendingBtn');
+      const bAuto = document.getElementById('cfgUnattYtModeAutoBtn');
+      if (bPend) bPend.classList.toggle('active', m !== 'auto');
+      if (bAuto) bAuto.classList.toggle('active', m === 'auto');
+    };
+
     function readUnattendedConfigFromDom() {
       const schedEl = document.getElementById('cfgUnattSchedPub');
       const attEl = document.getElementById('cfgUnattSunAtt');
+      const catchEl = document.getElementById('cfgUnattHourlyCatchup');
+      const healthEl = document.getElementById('cfgUnattHealthWatch');
+      const ytEl = document.getElementById('cfgUnattYoutubeAuto');
+      const ytModeEl = document.getElementById('cfgUnattYoutubeModeVal');
       const quietEl = document.getElementById('cfgUnattQuietOn');
       const startEl = document.getElementById('cfgUnattQuietStart');
       const endEl = document.getElementById('cfgUnattQuietEnd');
@@ -35118,6 +35200,10 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       return {
         scheduledPublish: schedEl ? !!schedEl.checked : !!cur.scheduledPublish,
         sundayAttendance: attEl ? !!attEl.checked : !!cur.sundayAttendance,
+        hourlyCatchup: catchEl ? !!catchEl.checked : (cur.hourlyCatchup !== false),
+        healthWatch: healthEl ? !!healthEl.checked : (cur.healthWatch !== false),
+        youtubeAuto: ytEl ? !!ytEl.checked : (cur.youtubeAuto !== false),
+        youtubeMode: ytModeEl ? (ytModeEl.value === 'auto' ? 'auto' : 'pending') : (cur.youtubeMode === 'auto' ? 'auto' : 'pending'),
         quietHoursEnabled: quietEl ? !!quietEl.checked : !!cur.quietHoursEnabled,
         quietStartHour: startEl ? Number(startEl.value) : Number(cur.quietStartHour),
         quietEndHour: endEl ? Number(endEl.value) : Number(cur.quietEndHour)
@@ -35148,9 +35234,9 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           recordAuditLog({
             actorType: 'admin',
             category: '보안·설정',
-            action: '무인 서버 자동화(1단계) 설정 변경',
+            action: '무인 서버 자동화(1·2단계) 설정 변경',
             target: 'Apps Script 무인 서버',
-            detail: `예약게시:${nextCfg.scheduledPublish ? 'ON' : 'OFF'} · 출석반영:${nextCfg.sundayAttendance ? 'ON' : 'OFF'} · 야간방해금지:${nextCfg.quietHoursEnabled ? `${nextCfg.quietStartHour}~${nextCfg.quietEndHour}시` : 'OFF'}`
+            detail: `예약:${nextCfg.scheduledPublish ? 'ON' : 'OFF'} · 출석:${nextCfg.sundayAttendance ? 'ON' : 'OFF'} · 10탭보정:${nextCfg.hourlyCatchup ? 'ON' : 'OFF'} · 감시:${nextCfg.healthWatch ? 'ON' : 'OFF'} · 유튜브:${nextCfg.youtubeAuto ? (nextCfg.youtubeMode === 'auto' ? '즉시게시' : '검토대기') : 'OFF'} · 야간무음:${nextCfg.quietHoursEnabled ? `${nextCfg.quietStartHour}~${nextCfg.quietEndHour}시` : 'OFF'}`
           });
           if (currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
             renderManageSheet(document.getElementById('manageContent'), user);
@@ -35168,7 +35254,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         showToast('❌ 무인 설정 저장 중 오류가 발생했습니다.', 'err');
       } finally {
         const liveBtn = document.getElementById('saveUnattendedCfgBtn');
-        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '💾 무인 설정 저장'; }
+        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '💾 무인 설정 저장 (1·2단계)'; }
       }
     };
 
@@ -35218,7 +35304,58 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         showToast('❌ 무인 실행 중 오류가 발생했습니다.', 'err');
       } finally {
         const liveBtn = document.getElementById('runUnattendedNowBtn');
-        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '▶️ 지금 1회 무인 실행'; }
+        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '▶️ 1단계 즉시 실행'; }
+      }
+    };
+
+    window.handleRunUnattendedStage2Now = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const url = getAdminSheetUrl();
+      if (!url) return showToast('먼저 Apps Script 웹 앱 URL을 저장해 주세요.', 'warn');
+
+      const curCfg = readUnattendedConfigFromDom();
+      const btn = document.getElementById('runUnattendedStage2Btn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 2단계 실행 중...'; }
+      setInlineSaveStatus('unattended_srv', 'loading', '⏳ 2단계 무인 작업(10탭 미반영 보정 · 시트 헬스 감시 · 공식 유튜브 감지)을 실행하는 중입니다...');
+      try {
+        const res = await postToGoogleSheet({
+          action: 'unattended_run_stage2_now',
+          unattendedConfig: curCfg
+        }, url, true, 60000);
+        if (res && res.ok && res.readable && res.data && res.data.unattendedStage2Result) {
+          const r = res.data.unattendedStage2Result;
+          if (res.data.unattendedConfig) serverUnattendedConfig = { ...DEFAULT_UNATTENDED_SERVER_CONFIG, ...res.data.unattendedConfig };
+          if (res.data.unattendedStatus) serverUnattendedStatus = res.data.unattendedStatus;
+          sheetLiveInspection = { ok: true, readable: true, data: res.data, checkedAt: formatKstDateTime() };
+          if (!r.ok && r.error) {
+            setInlineSaveStatus('unattended_srv', 'warn', `⚠️ 2단계 실행 완료(일부 오류): ${r.error}`);
+            showToast(`⚠️ ${r.error}`, 'warn');
+          } else {
+            const c = r.catchup || {};
+            const h = r.health || {};
+            const y = r.youtube || {};
+            const summary = `보정: ${c.detail || '-'} / 감시: ${h.detail || '-'} / 유튜브: ${y.detail || '-'}`;
+            setInlineSaveStatus('unattended_srv', 'ok', `✅ 2단계 즉시 실행 완료! (${summary})`);
+            showToast(`✅ 2단계 무인 실행 완료!`, 'ok');
+          }
+          if (currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
+            renderManageSheet(document.getElementById('manageContent'), user);
+          }
+        } else {
+          const rawErr = (res && res.data && res.data.error) ? String(res.data.error) : '';
+          const msg = rawErr.includes('unknown_action')
+            ? `구글 시트 Apps Script를 최신 ${SHEET_SCHEMA_VERSION}으로 교체·새 버전 배포해 주세요.`
+            : (rawErr || '2단계 무인 실행 응답을 받지 못했습니다.');
+          setInlineSaveStatus('unattended_srv', 'err', `❌ 2단계 실행 실패: ${msg}`);
+          showToast(`❌ ${msg}`, 'err');
+        }
+      } catch (err) {
+        setInlineSaveStatus('unattended_srv', 'err', '❌ 2단계 실행 중 통신 오류가 발생했습니다.');
+        showToast('❌ 2단계 실행 중 오류가 발생했습니다.', 'err');
+      } finally {
+        const liveBtn = document.getElementById('runUnattendedStage2Btn');
+        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '▶️ 2단계 즉시 실행'; }
       }
     };
 
