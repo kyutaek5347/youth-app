@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=312" />
+  <link rel="manifest" href="./manifest.json?v=313" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=312" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=312" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=313" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=313" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=312" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=313" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8201,8 +8201,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 312;
-    const APP_CACHE_NAME = 'right-youth-app-v10.212';
+    const APP_CLIENT_BUILD = 313;
+    const APP_CACHE_NAME = 'right-youth-app-v10.213';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8211,7 +8211,7 @@
         window.history.replaceState({}, '', _bootUrl.pathname + (_bootUrl.search || '') + (_bootUrl.hash || ''));
       }
     } catch {}
-    const SHEET_SCHEMA_VERSION = 'v10.212-full-push';
+    const SHEET_SCHEMA_VERSION = 'v10.213-cal-autosync';
     const SHEET_SCHEMA_TABS = [
       { id: 'attendance', name: '주간 출석부 (날짜별 탭)', isWeeklyAttendance: true, kind: 'state', addedIn: 'v10.151', rebuildable: true, desc: '예배·행사 날짜별 셀 주간 출석부 탭 (예: 26.11.29 · 구버전 누적 출석부 폐기)' },
       { id: 'members', name: '회원 명단', kind: 'state', addedIn: 'v10.20', rebuildable: true, desc: '성명·역할·가입일·상태·이전이름 (생일 열 폐기)' },
@@ -8229,6 +8229,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.213',
+        date: '2026.11.30',
+        added: ['구글 캘린더 5분 백그라운드 자동 동기화(syncHomeCalendarAuto · fetch_calendar_events) 및 지정 색상(11색) 그대로 반영'],
+        removed: [],
+        changed: ['홈 달력 일정 동그라미(●) 및 날짜 상세 팝업에 구글 캘린더 지정 색상 그대로 표시 · 5분 주기 자동 갱신 연동']
+      },
       {
         version: 'v10.212',
         date: '2026.11.29',
@@ -8370,7 +8377,7 @@
     };
     const KEY_HOME_CALENDAR_CACHE = 'right_youth_home_cal_cache_v1';
     const KEY_HOME_CAL_EVENTS_CACHE = 'right_youth_home_cal_events_v1';
-    const HOME_CAL_EVENTS_TTL_MS = 10 * 60 * 1000;
+    const HOME_CAL_EVENTS_TTL_MS = 5 * 60 * 1000;
     const DEFAULT_HOME_CALENDAR_CONFIG = {
       enabled: true,
       title: '라이트 청년부 캘린더',
@@ -9590,7 +9597,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=312" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=313" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9614,8 +9621,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=312', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=312', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=313', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=313', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -10576,6 +10583,8 @@
     let homeCalEventsAttemptedTs = 0;
     let homeCalEventsLoading = false;
     let homeCalLastSource = '';
+    let homeCalColorSupported = false;
+    let homeCalAutoSyncStatus = null;
     let homeCalAppsScriptNeedsUpdate = false;
     let homeCalEventsError = '';
     let homeCalShowFallbackIframe = false;
@@ -14454,8 +14463,15 @@
                 homeCalEventsLoadedKey = curKey;
                 homeCalEventsFetchedTs = snapTs || Date.now();
                 homeCalEventsError = '';
-                if (!homeCalLastSource) homeCalLastSource = 'firestore';
-                if (typeof saveCachedHomeCalEvents === 'function') saveCachedHomeCalEvents(curKey, homeCalBaseEvents);
+                const snapSrc = String(d.homeCalendarSnapshot.source || 'firestore');
+                if (snapSrc) homeCalLastSource = snapSrc;
+                homeCalColorSupported = !!d.homeCalendarSnapshot.colorSupported || homeCalBaseEvents.some(ev => ev && /^#[0-9a-fA-F]{6}$/.test(String(ev.color || '').trim()));
+                if (typeof saveCachedHomeCalEvents === 'function') {
+                  saveCachedHomeCalEvents(curKey, homeCalBaseEvents, {
+                    source: homeCalLastSource,
+                    colorSupported: homeCalColorSupported
+                  });
+                }
               }
             }
           }
@@ -18402,7 +18418,9 @@
           endIso: occEndIso,
           startTime: ev.startTime,
           endTime: ev.endTime,
-          allDay: ev.allDay
+          allDay: ev.allDay,
+          color: ev.color || '',
+          colorId: ev.colorId || ''
         };
         let curIso = occStartIso < monthStartIso ? monthStartIso : occStartIso;
         const stopIso = occEndIso > monthEndIso ? monthEndIso : occEndIso;
@@ -18587,6 +18605,68 @@
       }
     }
 
+    function sanitizeGoogleCalColor(rawColor, fallbackHex = '#2563EB') {
+      const c = String(rawColor || '').trim();
+      return /^#[0-9a-fA-F]{6}$/.test(c) ? c.toUpperCase() : fallbackHex;
+    }
+
+    async function fetchCalendarEventsWithColorsViaAppsScript(cfg, cacheKey, force = false) {
+      const sheetUrl = (typeof getAdminSheetUrl === 'function') ? getAdminSheetUrl() : '';
+      if (!sheetUrl) return { attempted: false, ok: false, unsupported: false };
+      try {
+        const res = await postToGoogleSheet({
+          action: 'fetch_calendar_events',
+          calendarId: String(cfg.calendarId || '').trim(),
+          extraIds: Array.isArray(cfg.extraIds) ? cfg.extraIds : [],
+          icsUrl: String(cfg.icsUrl || '').trim(),
+          cacheKey: String(cacheKey || ''),
+          force: !!force
+        }, sheetUrl, true, 14000);
+        if (res && res.readable && res.data && typeof res.data === 'object') {
+          const d = res.data;
+          if (d.calendarAutoSync && typeof d.calendarAutoSync === 'object') {
+            homeCalAutoSyncStatus = d.calendarAutoSync;
+          }
+          if (d.ok && d.mode === 'calendar_app' && Array.isArray(d.events)) {
+            homeCalAppsScriptNeedsUpdate = false;
+            return {
+              attempted: true,
+              ok: true,
+              mode: 'calendar_app',
+              colorSupported: true,
+              source: 'apps_script_color',
+              events: d.events,
+              calendarAutoSync: d.calendarAutoSync || null
+            };
+          }
+          if (d.ok && d.mode === 'ics_fallback' && d.ics) {
+            const decoded = decodeIcsProxyPayload(d.ics);
+            if (decoded) {
+              homeCalAppsScriptNeedsUpdate = false;
+              return {
+                attempted: true,
+                ok: true,
+                mode: 'ics_fallback',
+                colorSupported: false,
+                source: 'apps_script',
+                events: parseIcsEventsText(decoded),
+                calendarAutoSync: d.calendarAutoSync || null
+              };
+            }
+          }
+          const errStr = String(d.error || '');
+          if (errStr.includes('unknown_action')) {
+            return { attempted: true, ok: false, unsupported: true };
+          }
+          const code = Number(d.httpCode || 0);
+          if (code === 403 || code === 404) {
+            return { attempted: true, ok: false, httpCode: code, unsupported: false };
+          }
+        }
+      } catch {}
+      return { attempted: true, ok: false, unsupported: false };
+    }
+
     async function fetchIcsTextViaAppsScript(icsUrl) {
       const sheetUrl = (typeof getAdminSheetUrl === 'function') ? getAdminSheetUrl() : '';
       if (!sheetUrl) return { attempted: false, text: '', httpCode: 0, unsupported: false };
@@ -18656,6 +18736,7 @@
         const span = Number.isFinite(Number(ev.spanDays))
           ? Math.max(0, Math.min(60, Number(ev.spanDays)))
           : Math.max(0, Math.min(60, Math.round((isoToUtcMs(eIso) - isoToUtcMs(sIso)) / 86400000)));
+        const validColor = /^#[0-9a-fA-F]{6}$/.test(String(ev.color || '').trim()) ? String(ev.color).trim().toUpperCase() : '';
         return {
           uid: String(ev.uid || '').slice(0, 80),
           recId: String(ev.recId || '').slice(0, 20),
@@ -18669,7 +18750,9 @@
           endTime: String(ev.endTime || ''),
           allDay: !!ev.allDay,
           rrule: ev.rrule || '',
-          exdates: Array.isArray(ev.exdates) ? ev.exdates.slice(0, 30) : []
+          exdates: Array.isArray(ev.exdates) ? ev.exdates.slice(0, 30) : [],
+          color: validColor,
+          colorId: String(ev.colorId || '').slice(0, 12)
         };
       });
     }
@@ -18749,12 +18832,17 @@
       return null;
     }
 
-    function saveCachedHomeCalEvents(cacheKey, events) {
+    function saveCachedHomeCalEvents(cacheKey, events, meta = {}) {
       try {
+        const list = Array.isArray(events) ? events : [];
         localStorage.setItem(KEY_HOME_CAL_EVENTS_CACHE, JSON.stringify({
           key: cacheKey,
           ts: Date.now(),
-          events: Array.isArray(events) ? events : []
+          source: String((meta && meta.source) || homeCalLastSource || ''),
+          colorSupported: meta && meta.colorSupported !== undefined
+            ? !!meta.colorSupported
+            : list.some(ev => ev && /^#[0-9a-fA-F]{6}$/.test(String(ev.color || '').trim())),
+          events: list
         }));
       } catch {}
     }
@@ -18763,11 +18851,12 @@
       const cfg = normalizeHomeCalendarConfig(homeCalendarConfig);
       const feedUrls = getHomeCalendarFeedUrls(cfg);
       const cacheKey = getHomeCalendarCacheKey(cfg);
-      if (feedUrls.length === 0) {
+      if (feedUrls.length === 0 && !cfg.calendarId && !cfg.icsUrl) {
         homeCalBaseEvents = [];
         homeCalEventsLoadedKey = '';
         homeCalEventsAttemptedKey = '';
         homeCalEventsError = '';
+        homeCalColorSupported = false;
         return;
       }
 
@@ -18790,6 +18879,8 @@
           homeCalEventsAttemptedKey = cacheKey;
           homeCalEventsAttemptedTs = Date.now();
           homeCalEventsError = '';
+          if (cached.source) homeCalLastSource = String(cached.source);
+          homeCalColorSupported = !!cached.colorSupported || homeCalBaseEvents.some(ev => ev && /^#[0-9a-fA-F]{6}$/.test(String(ev.color || '').trim()));
           if ((Date.now() - (cached.ts || 0)) < HOME_CAL_EVENTS_TTL_MS) {
             const curU = getCurrentUser();
             if (curU && currentMainTab === 'home') renderHomeView(curU);
@@ -18810,10 +18901,41 @@
       }
 
       try {
+        // 1순위: Apps Script CalendarApp 조회 (구글 캘린더 지정 색상 11색 + 5분 자동 동기화 상태 포함)
+        const colorRes = await fetchCalendarEventsWithColorsViaAppsScript(cfg, cacheKey, force);
+        if (colorRes && colorRes.ok && Array.isArray(colorRes.events)) {
+          homeCalBaseEvents = colorRes.events;
+          homeCalEventsLoadedKey = cacheKey;
+          homeCalEventsFetchedTs = Date.now();
+          homeCalEventsError = '';
+          homeCalLastSource = colorRes.source || 'apps_script_color';
+          homeCalColorSupported = !!colorRes.colorSupported;
+          homeCalShowFallbackIframe = false;
+          saveCachedHomeCalEvents(cacheKey, colorRes.events, {
+            source: homeCalLastSource,
+            colorSupported: homeCalColorSupported
+          });
+          const uCur = getCurrentUser();
+          if (uCur && uCur.isSuperAdmin) {
+            const compact = buildCompactCalendarSnapshotEvents(colorRes.events);
+            db.collection('config').doc('layout').set({
+              homeCalendarSnapshot: {
+                key: cacheKey,
+                ts: Date.now(),
+                source: homeCalLastSource,
+                colorSupported: homeCalColorSupported,
+                events: compact
+              }
+            }, { merge: true }).catch(() => {});
+          }
+          return;
+        }
+
+        // 2순위: Apps Script 미연동/구버전/일반회원인 경우 기존 ICS 조회 및 CORS 프록시 폴백
         const results = await Promise.all(feedUrls.map(u => fetchIcsTextBestEffort(u)));
         const allParsed = [];
         let okCnt = 0;
-        let deniedHttpCode = 0;
+        let deniedHttpCode = (colorRes && colorRes.httpCode) ? Number(colorRes.httpCode) : 0;
         let usedSource = '';
         results.forEach(res => {
           if (res && res.text) {
@@ -18830,14 +18952,23 @@
           homeCalEventsFetchedTs = Date.now();
           homeCalEventsError = '';
           homeCalLastSource = usedSource || 'proxy';
+          homeCalColorSupported = false;
           homeCalShowFallbackIframe = false;
-          saveCachedHomeCalEvents(cacheKey, allParsed);
-          // 관리자가 성공적으로 불러오면 Firestore 공용 캐시에 저장해 모든 회원이 외부 프록시 없이 즉시 열람
+          saveCachedHomeCalEvents(cacheKey, allParsed, {
+            source: homeCalLastSource,
+            colorSupported: false
+          });
           const uCur = getCurrentUser();
           if (uCur && uCur.isSuperAdmin) {
             const compact = buildCompactCalendarSnapshotEvents(allParsed);
             db.collection('config').doc('layout').set({
-              homeCalendarSnapshot: { key: cacheKey, ts: Date.now(), source: homeCalLastSource, events: compact }
+              homeCalendarSnapshot: {
+                key: cacheKey,
+                ts: Date.now(),
+                source: homeCalLastSource,
+                colorSupported: false,
+                events: compact
+              }
             }, { merge: true }).catch(() => {});
           }
         } else if (homeCalEventsLoadedKey !== cacheKey) {
@@ -18862,6 +18993,30 @@
         if (curU && currentMainTab === 'home') renderHomeView(curU);
       }
     }
+
+    // 앱 화면 복귀 및 5분 경과 시 홈 캘린더 자동 동기화 체크
+    (function initHomeCalendarForegroundAutoSync() {
+      function checkForegroundCalendarSync() {
+        const u = getCurrentUser();
+        if (!u) return;
+        const cfg = normalizeHomeCalendarConfig(homeCalendarConfig);
+        if (!cfg.calendarId && !cfg.icsUrl) return;
+        const cacheKey = getHomeCalendarCacheKey(cfg);
+        if (homeCalEventsLoadedKey !== cacheKey || (Date.now() - homeCalEventsFetchedTs) >= HOME_CAL_EVENTS_TTL_MS) {
+          ensureHomeGoogleCalendarLoaded(false).catch(() => {});
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkForegroundCalendarSync();
+        }
+      });
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && currentMainTab === 'home') {
+          checkForegroundCalendarSync();
+        }
+      }, HOME_CAL_EVENTS_TTL_MS);
+    })();
 
     function ensureHomeCalMonthInit() {
       if (!homeCalViewYear || !homeCalViewMonth) {
@@ -18900,7 +19055,9 @@
         renderManageContent(document.getElementById('manageContent'), u);
       }
       if (!homeCalEventsError) {
-        const srcTxt = homeCalLastSource === 'apps_script' ? ' (Apps Script 직접 연동)' : '';
+        const srcTxt = homeCalLastSource === 'apps_script_color'
+          ? ' (지정 색상·자동 동기화 연동)'
+          : (homeCalLastSource === 'apps_script' ? ' (Apps Script 직접 연동)' : '');
         showToast(`구글 캘린더 일정 ${homeCalBaseEvents.length}건을 최신화했습니다!${srcTxt}`, 'ok');
       } else {
         showToast(homeCalEventsError, 'warn');
@@ -18970,9 +19127,10 @@
                   timeText = tRange || '시간 미지정';
                 }
               }
+              const evColor = sanitizeGoogleCalColor(ev.color, ev.allDay ? '#7C3AED' : '#2563EB');
               return `
-                <div class="cal-day-event-card ${ev.allDay ? 'allday' : ''}">
-                  <h4 class="cal-day-event-title">${escapeHtml(ev.summary)}</h4>
+                <div class="cal-day-event-card ${ev.allDay ? 'allday' : ''}" style="border-left-color:${evColor};">
+                  <h4 class="cal-day-event-title"><span class="home-cal-ev-dot" style="background-color:${evColor}; width:8px; height:8px; margin-right:6px; vertical-align:middle;"></span>${escapeHtml(ev.summary)}</h4>
                   <div class="cal-day-event-meta">
                     <div><b>시간:</b> ${escapeHtml(timeText)}</div>
                     ${ev.location ? `<div><b>장소:</b> ${escapeHtml(ev.location)}</div>` : ''}
@@ -19174,9 +19332,12 @@
             iso === todayIso ? 'today' : '',
             iso === homeCalSelectedIso ? 'selected' : ''
           ].filter(Boolean).join(' ');
-          const maxDots = evs.length > 3 ? 2 : 3;
+          const maxDots = evs.length > 3 ? 3 : evs.length;
           const dotsHtml = hasEv
-            ? `<div class="home-cal-ev-indicator" aria-hidden="true">${evs.slice(0, maxDots).map(ev => `<span class="home-cal-ev-dot ${ev.allDay ? 'allday' : ''}"></span>`).join('')}${evs.length > 3 ? `<span class="home-cal-ev-more">+${evs.length - 2}</span>` : ''}</div>`
+            ? `<div class="home-cal-ev-indicator" aria-hidden="true">${evs.slice(0, maxDots).map(ev => {
+                const dotColor = sanitizeGoogleCalColor(ev.color, ev.allDay ? '#7C3AED' : '#2563EB');
+                return `<span class="home-cal-ev-dot ${ev.allDay ? 'allday' : ''}" style="background-color:${dotColor};"></span>`;
+              }).join('')}${evs.length > 3 ? `<span class="home-cal-ev-more">+${evs.length - 3}</span>` : ''}</div>`
             : '<div class="home-cal-ev-indicator" aria-hidden="true"></div>';
           const ariaTxt = hasEv ? `${m}월 ${d}일 · 일정 ${evs.length}건` : `${m}월 ${d}일`;
           cells.push(`
@@ -19222,7 +19383,9 @@
                        ${isAdmin && embedUrl ? `<button class="btn-sm" type="button" style="padding:3.5px 8px; font-size:11px;" onclick="toggleHomeCalendarFallbackIframe(true)">원본 달력</button>` : ''}
                      </div>
                    </div>`
-                : `<span class="home-cal-legend"><span class="home-cal-ev-dot"></span><span>일정 있음 · 날짜를 눌러 상세 일정 확인 · 좌우 스와이프</span></span>${homeCalEventsLoading ? '<span style="color:#2563EB; font-weight:700;">동기화 중...</span>' : ''}`}
+                : `<span class="home-cal-legend">${homeCalColorSupported
+                    ? '<span class="home-cal-ev-dot" style="background-color:#D50000;"></span><span class="home-cal-ev-dot" style="background-color:#0B8043;"></span><span class="home-cal-ev-dot" style="background-color:#039BE5;"></span><span>일정 색상별 표시 · 날짜를 눌러 상세 일정 확인 · 좌우 스와이프</span>'
+                    : '<span class="home-cal-ev-dot"></span><span>일정 있음 · 날짜를 눌러 상세 일정 확인 · 좌우 스와이프</span>'}</span>${homeCalEventsLoading ? '<span style="color:#2563EB; font-weight:700;">동기화 중...</span>' : ''}`}
           </div>
         `;
       }
@@ -19810,11 +19973,18 @@
             </div>
             ${isSuperAdminUser && calLinked ? (() => {
               const hasSheetUrl = !!getAdminSheetUrl();
-              const calSrcBadge = homeCalLastSource === 'apps_script'
-                ? '<span class="tag green">Apps Script 직접 연동 작동 중</span>'
-                : (homeCalAppsScriptNeedsUpdate
-                  ? `<span class="tag warm">Apps Script 최신(${escapeHtml(SHEET_SCHEMA_VERSION)}) 배포 필요</span>`
-                  : (hasSheetUrl ? '<span class="tag">Apps Script 직접 조회 대기</span>' : '<span class="tag slate">시트 미연동 (프록시 모드)</span>'));
+              const autoSyncBadge = (homeCalAutoSyncStatus && homeCalAutoSyncStatus.activeRecently)
+                ? '<span class="tag green">5분 자동 동기화 작동 중</span>'
+                : (homeCalLastSource === 'apps_script_color'
+                  ? '<span class="tag green">지정 색상 반영 중</span>'
+                  : '');
+              const calSrcBadge = homeCalLastSource === 'apps_script_color'
+                ? `<span class="tag green">구글 캘린더 지정 색상 연동 중</span>${autoSyncBadge && homeCalAutoSyncStatus && homeCalAutoSyncStatus.activeRecently ? ' <span class="tag green">5분 자동 동기화 작동 중</span>' : ''}`
+                : (homeCalLastSource === 'apps_script'
+                  ? '<span class="tag green">Apps Script 직접 연동 작동 중</span>'
+                  : (homeCalAppsScriptNeedsUpdate
+                    ? `<span class="tag warm">Apps Script 최신(${escapeHtml(SHEET_SCHEMA_VERSION)}) 배포 필요</span>`
+                    : (hasSheetUrl ? '<span class="tag">Apps Script 직접 조회 대기</span>' : '<span class="tag slate">시트 미연동 (프록시 모드)</span>')));
               return `
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:11.5px; color:#334155;">
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -20203,7 +20373,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=312" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=313" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -28755,7 +28925,7 @@
               </div>
             ` : (!hasV156 && inspData ? `
               <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
-                ⚠️ 1·2단계 자동 분리/이관을 쓰려면 구글 시트 Apps Script를 최신 <b><code>google-apps-script-v10.212.js</code></b>로 교체·새 버전 배포해 주세요.
+                ⚠️ 1·2단계 자동 분리/이관을 쓰려면 구글 시트 Apps Script를 최신 <b><code>google-apps-script-v10.213.js</code></b>로 교체·새 버전 배포해 주세요.
               </div>
             ` : '')}
 
@@ -28890,7 +29060,7 @@
         } else {
           const errMsg = (res && res.data && res.data.error) ? String(res.data.error) : '';
           const hint = errMsg.includes('알 수 없는 요청')
-            ? 'Apps Script를 최신 google-apps-script-v10.212.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
+            ? 'Apps Script를 최신 google-apps-script-v10.213.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
             : (errMsg || `구글 서버 응답 오류 · 최신 Apps Script(${SHEET_SCHEMA_VERSION}) 배포 및 백업 시트 권한을 확인해 주세요.`);
           setInlineSaveStatus('log_retention', 'warn', `⚠️ 앱 설정은 저장됨 · 구글 서버 반영 실패: ${hint}`);
           showToast(`⚠️ ${hint}`, 'warn');
@@ -31025,7 +31195,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       ` : `
         <div class="info-box" style="margin-top:0; margin-bottom:10px; background:#EFF6FF; border-color:#BFDBFE; color:#1E3A8A;">
           ⏰ <b>최초 1회 고정 알람 등록 (추가 권한 승인 불필요)</b><br>
-          1) 통합 시트 → <b>확장 프로그램 → Apps Script</b>에서 최신 <code>google-apps-script-v10.212.js</code> 저장·새 버전 배포<br>
+          1) 통합 시트 → <b>확장 프로그램 → Apps Script</b>에서 최신 <code>google-apps-script-v10.213.js</code> 저장·새 버전 배포<br>
           2) 왼쪽 <b>⏰ 트리거 → [+ 트리거 추가]</b>에서 함수 <b><code>checkAndAutoCreateWeeklySheetHourly</code></b> · <b>시간 기반</b> · <b>시간 타이머</b> · <b>매시간</b>으로 1개만 추가<br>
           <span style="color:#475569;">${serverTrig && serverTrig.lastHourlyCheckAt ? `※ 마지막 감시 기록: ${escapeHtml(serverTrig.lastHourlyCheckAt)}` : '※ 1개만 켜두면 이후 앱에서 시간·추가 날짜를 바꿀 때 권한 경고 없이 100% 무인 작동합니다.'}</span>
         </div>
@@ -31210,9 +31380,9 @@ ${message}`, '예배 장소 변경 공지', true)) return;
             || errTxt.includes('script.scriptapp')
             || errTxt.includes('getProjectTriggers');
           const hint = isOldScriptAuth
-            ? '구글 시트 Apps Script가 아직 예전 버전입니다. 최신 google-apps-script-v10.212.js로 교체·새 버전 배포하면 권한 오류 없이 바로 저장됩니다.'
+            ? '구글 시트 Apps Script가 아직 예전 버전입니다. 최신 google-apps-script-v10.213.js로 교체·새 버전 배포하면 권한 오류 없이 바로 저장됩니다.'
             : (errTxt.includes('알 수 없는 요청')
-              ? 'Apps Script를 최신 google-apps-script-v10.212.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
+              ? 'Apps Script를 최신 google-apps-script-v10.213.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
               : (errTxt || `구글 서버 응답 지연 · Apps Script 최신(${SHEET_SCHEMA_VERSION}) 배포 상태를 확인해 주세요.`));
           setInlineSaveStatus('weekly_auto_sched', 'warn', `⚠️ 앱 설정은 저장됨 · ${hint}`);
           showToast(`⚠️ ${hint}`, 'warn');
@@ -33343,7 +33513,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
               <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
                 ⚠️ <b>구버전 Apps Script(${escapeHtml(diff.scriptVersion)})가 배포되어 있습니다!</b><br>
                 이번 업데이트로 새로 추가된 시트(<b>${escapeHtml(diff.addedNeedScriptTabs.join(', ') || '문의 내역, 설교·CCM 영상, 공지·광고 목록')}</b>)를 연동하려면:<br>
-                1) 구글 시트 → <b>확장 프로그램 → Apps Script</b>에 최신 <b><code>google-apps-script-v10.212.js</code></b> 코드를 덮어쓰고 저장(Ctrl+S)<br>
+                1) 구글 시트 → <b>확장 프로그램 → Apps Script</b>에 최신 <b><code>google-apps-script-v10.213.js</code></b> 코드를 덮어쓰고 저장(Ctrl+S)<br>
                 2) 오른쪽 위 <b>[배포 → 배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포]</b> 클릭 후 위 <b>[🔍 지금 대조]</b>를 눌러 주세요.
               </div>
             ` : (diff && diff.missingTabs.length > 0 ? `
@@ -34140,6 +34310,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         || String(data.version || '').includes('v10.207')
         || String(data.version || '').includes('v10.209')
         || String(data.version || '').includes('v10.212')
+        || String(data.version || '').includes('v10.213')
+        || data.supportsCalendarColorAutoSync === true
         || data.supportsFullFcmPush === true
         || data.supportsFcmPush === true
         || data.supportsCalendarFetch === true
@@ -34155,7 +34327,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         || String(data.version || '').includes('fast')
         || String(data.version || '').includes('v10.112')
         || String(data.version || '').includes('v10.209')
-        || String(data.version || '').includes('v10.212');
+        || String(data.version || '').includes('v10.212')
+        || String(data.version || '').includes('v10.213');
     }
 
     function isSheetResponseSevenTab(data) {
@@ -34170,7 +34343,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
 
     function isSheetResponseRebuildCapable(data) {
       if (!data || typeof data !== 'object') return false;
-      return data.supportsRebuild === true || String(data.version || '').includes('v10.48') || String(data.version || '').includes('v10.69') || String(data.version || '').includes('v10.109') || String(data.version || '').includes('v10.112') || String(data.version || '').includes('v10.209') || String(data.version || '').includes('v10.212');
+      return data.supportsRebuild === true || String(data.version || '').includes('v10.48') || String(data.version || '').includes('v10.69') || String(data.version || '').includes('v10.109') || String(data.version || '').includes('v10.112') || String(data.version || '').includes('v10.209') || String(data.version || '').includes('v10.212') || String(data.version || '').includes('v10.213');
     }
 
     function warnIfOldAppsScript(res) {
