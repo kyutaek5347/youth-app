@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=320" />
+  <link rel="manifest" href="./manifest.json?v=321" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=320" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=320" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=321" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=321" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=320" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=321" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8201,8 +8201,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 320;
-    const APP_CACHE_NAME = 'right-youth-app-v10.220';
+    const APP_CLIENT_BUILD = 321;
+    const APP_CACHE_NAME = 'right-youth-app-v10.221';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8229,6 +8229,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.221',
+        date: '2026.12.01',
+        added: [],
+        removed: ['브라우저 30초 주기 시트 앱 자동화(🤖 앱 자동화) 패널 및 중복 타이머 제거'],
+        changed: ['구글 시트 자동화를 앱을 닫아도 작동하는 [☁️ 무인 서버]로 완전 일원화 (상단 상태 카드·배지 연동)']
+      },
       {
         version: 'v10.220',
         date: '2026.12.01',
@@ -8394,7 +8401,6 @@
     const KEY_LAST_SEC_WATCH_SIG = 'right_youth_sec_watch_sig_v1';
     const KEY_AUTO_SEC_LAST_ALERT_SIG = 'right_youth_auto_sec_alert_sig_v1';
     const KEY_AUTO_DIAG_LAST_ALERT_SIG = 'right_youth_auto_diag_alert_sig_v1';
-    const KEY_AUTO_SHEET_LAST_ALERT_SIG = 'right_youth_auto_sheet_alert_sig_v1';
     const KEY_SHEET_NEW_ACK_MAP = 'right_youth_sheet_new_ack_v1';
     const KEY_TAB_SEEN_TS = 'right_youth_tab_seen_ts_v1';
     const KEY_SEEN_ADMIN_IDS = 'right_youth_seen_admin_ids_v1';
@@ -8520,14 +8526,6 @@
       intervalSec: 30,
       stopOnWarn: false
     };
-    const DEFAULT_AUTO_SHEET_CONFIG = {
-      enabled: false,
-      intervalSec: 30,
-      stopOnWarn: true,
-      autoSyncOnCycle: true,
-      failThreshold: 2,
-      alertCooldownMin: 10
-    };
     const DEFAULT_UNATTENDED_SERVER_CONFIG = {
       scheduledPublish: true,
       sundayAttendance: true,
@@ -8617,7 +8615,8 @@
         'right_youth_bday_notified_v1',
         'right_youth_celeb_date_notified_v1',
         'right_youth_header_shortcuts_v1',
-        'right_youth_fcm_token_v1'
+        'right_youth_fcm_token_v1',
+        'right_youth_auto_sheet_alert_sig_v1'
       ];
       legacyKeys.forEach(k => { try { localStorage.removeItem(k); } catch {} });
       try {
@@ -9661,7 +9660,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=320" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=321" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9685,8 +9684,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=320', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=320', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=321', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=321', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -11048,24 +11047,6 @@
     let autoSecTimerId = null;
     let autoSecCountdownTimerId = null;
     let autoSecBusy = false;
-    let autoSheetConfig = structuredClone(DEFAULT_AUTO_SHEET_CONFIG);
-    let autoSheetState = {
-      phase: 'off', // 'off' | 'watching' | 'running' | 'paused_issue'
-      issueType: '',
-      issueReason: '',
-      issueDetail: '',
-      pausedAt: '',
-      lastRunAt: '',
-      lastSyncSummary: '',
-      nextRunAtTs: 0,
-      cycleCount: 0,
-      totalAutoSyncedCount: 0,
-      consecutiveFailCount: 0,
-      lastTransientReason: ''
-    };
-    let autoSheetTimerId = null;
-    let autoSheetCountdownTimerId = null;
-    let autoSheetBusy = false;
     let pendingExternalGuardUrl = '';
     let cloneBannerDismissed = false;
     let auditLogsFirstSnap = true;
@@ -11328,7 +11309,6 @@
       if (typeof stopAutoOptRunner === 'function') stopAutoOptRunner();
       if (typeof stopAutoDiagRunner === 'function') stopAutoDiagRunner(true);
       if (typeof stopAutoSecRunner === 'function') stopAutoSecRunner(true);
-      if (typeof stopAutoSheetRunner === 'function') stopAutoSheetRunner(true);
       if (typeof stopHomeTopBannerAutoSlide === 'function') stopHomeTopBannerAutoSlide();
       if (typeof stopTodayWorshipAutoSlide === 'function') stopTodayWorshipAutoSlide();
       if (unsubCellLeaderLinks) { try { unsubCellLeaderLinks(); } catch {} unsubCellLeaderLinks = null; }
@@ -12501,10 +12481,11 @@
           : 0;
       }
       if (subId === 'sheet') {
-        const autoPaused = (autoSheetState && autoSheetState.phase === 'paused_issue') ? 1 : 0;
-        if (!getAdminSheetUrl() || !sheetLiveInspection) return autoPaused;
+        const uStat = serverUnattendedStatus || {};
+        const uErrCnt = (uStat.lastError || uStat.lastStage2Error || uStat.lastStage3Error || uStat.lastHealthState === 'err') ? 1 : 0;
+        if (!getAdminSheetUrl() || !sheetLiveInspection) return uErrCnt;
         const diff = evaluateSheetSchemaDiff(sheetLiveInspection);
-        return Math.max(autoPaused, diff ? diff.actionNeededCount : 0);
+        return Math.max(uErrCnt, diff ? diff.actionNeededCount : 0);
       }
       return 0;
     }
@@ -13658,7 +13639,6 @@
               sheetAutoInspectedUrl = adminSheetUrl;
               runLiveSheetSchemaInspect(true).catch(() => {});
             }
-            if (typeof syncAutoSheetRunner === 'function') syncAutoSheetRunner(false);
             if (!isSavingSheetUrl && !isRunningSheetCatchup) {
               isRunningSheetCatchup = true;
               (async () => {
@@ -14670,21 +14650,6 @@
             autoSecConfig = structuredClone(DEFAULT_AUTO_SEC_CONFIG);
           }
           if (typeof syncAutoSecRunner === 'function') syncAutoSecRunner();
-          if (d.autoSheetConfig && typeof d.autoSheetConfig === 'object') {
-            const rawSec3 = Number(d.autoSheetConfig.intervalSec);
-            const rawFail = Number(d.autoSheetConfig.failThreshold);
-            const rawCool = Number(d.autoSheetConfig.alertCooldownMin);
-            autoSheetConfig = {
-              enabled: !!d.autoSheetConfig.enabled,
-              intervalSec: (Number.isFinite(rawSec3) && rawSec3 >= 5 && rawSec3 <= 600) ? Math.round(rawSec3) : 30,
-              stopOnWarn: d.autoSheetConfig.stopOnWarn !== undefined ? !!d.autoSheetConfig.stopOnWarn : true,
-              autoSyncOnCycle: d.autoSheetConfig.autoSyncOnCycle !== undefined ? !!d.autoSheetConfig.autoSyncOnCycle : true,
-              failThreshold: (Number.isFinite(rawFail) && rawFail >= 1 && rawFail <= 5) ? Math.round(rawFail) : 2,
-              alertCooldownMin: (Number.isFinite(rawCool) && rawCool >= 1 && rawCool <= 60) ? Math.round(rawCool) : 10
-            };
-          } else {
-            autoSheetConfig = structuredClone(DEFAULT_AUTO_SHEET_CONFIG);
-          }
           if (d.sheetNewAckMap && typeof d.sheetNewAckMap === 'object') {
             const mergedAck = { ...(sheetNewAckMap || {}) };
             Object.keys(d.sheetNewAckMap).forEach(k => {
@@ -14694,7 +14659,6 @@
             sheetNewAckMap = mergedAck;
             try { localStorage.setItem(KEY_SHEET_NEW_ACK_MAP, JSON.stringify(sheetNewAckMap)); } catch {}
           }
-          if (typeof syncAutoSheetRunner === 'function') syncAutoSheetRunner();
           if (typeof d.latestBuild === 'number' && d.latestBuild !== serverLatestBuild) {
             serverLatestBuild = d.latestBuild;
             if (hasPendingAppUpdate()) {
@@ -17207,8 +17171,7 @@
         verifyCoreUiConfigFromServer(false);
         if (typeof onAutoDiagVisibilityVisible === 'function') onAutoDiagVisibilityVisible();
         if (typeof onAutoSecVisibilityVisible === 'function') onAutoSecVisibilityVisible();
-        if (typeof onAutoSheetVisibilityVisible === 'function') onAutoSheetVisibilityVisible();
-        if (typeof onAutoOptVisibilityVisible === 'function') onAutoOptVisibilityVisible();
+          if (typeof onAutoOptVisibilityVisible === 'function') onAutoOptVisibilityVisible();
         const u = getCurrentUser();
         if (u) {
           if (currentMainTab === 'home') renderHomeView(u);
@@ -20581,7 +20544,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=320" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=321" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -32928,7 +32891,6 @@ ${message}`, '예배 장소 변경 공지', true)) return;
         return sheetLiveInspection;
       } finally {
         sheetInspectLoading = false;
-        if (typeof evaluateAutoSheetAfterManualAction === 'function') evaluateAutoSheetAfterManualAction();
         const u = getCurrentUser();
         if (u) {
           if (currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
@@ -32957,7 +32919,6 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           target: items.length > 0 ? items.join(', ') : '정리 대상 없음'
         });
         showToast(items.length > 0 ? `🧹 폐기 시트·열 정리 완료: ${items.join(', ')}` : '이미 삭제된 구버전 시트·열이 없습니다.');
-        if (typeof evaluateAutoSheetAfterManualAction === 'function') evaluateAutoSheetAfterManualAction();
         const u = getCurrentUser();
         if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') renderManageSheet(document.getElementById('manageContent'), u);
       } else {
@@ -32965,7 +32926,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       }
     };
 
-    // --- 구글 시트 실시간 자동 연동 · 동기화 엔진 (주기 실행 → 오류·경고 시 일시 정지·관리자 알림 → 해결 시 자동 재개) ---
+    // --- 구글 시트 미반영 데이터 집계 ---
     function getSheetUnsyncedBreakdown() {
       const allLogs = getMergedAuditLogs();
       const unsyncedLogs = allLogs.filter(l => l && l.sheetSynced !== true).length;
@@ -32994,586 +32955,10 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       };
     }
 
-    function detectAutoSheetProblem(insp, syncFailReason = '') {
-      const url = getAdminSheetUrl();
-      if (!url) {
-        return {
-          type: 'no_url',
-          severity: 'err',
-          reason: '구글 시트 Apps Script 웹 앱 URL이 등록되어 있지 않습니다.',
-          detail: '[📊 주소 설정]에 배포한 웹 앱 URL을 입력하고 저장하면 자동으로 재개됩니다.'
-        };
-      }
-      if (syncFailReason) {
-        return {
-          type: 'sync_fail',
-          severity: 'err',
-          reason: `구글 시트 자동 동기화 전송 실패 (${syncFailReason})`,
-          detail: '네트워크 상태, Apps Script 웹 앱 배포 권한([모든 사용자]), 또는 구글 시트 잠금 상태를 확인해 주세요.'
-        };
-      }
-      if (!insp || !insp.ok) {
-        const r = (insp && insp.reason === 'timeout')
-          ? '구글 시트 응답 시간 초과'
-          : ((insp && insp.data && insp.data.error) ? insp.data.error : '네트워크 또는 URL 연결 실패');
-        return {
-          type: 'network',
-          severity: 'err',
-          reason: `구글 시트 연결 오류: ${r}`,
-          detail: 'Apps Script 웹 앱 URL 오타·삭제 또는 액세스 권한([모든 사용자]) 설정을 확인해 주세요.'
-        };
-      }
-      if (insp.readable && insp.data && !isSheetResponseMultiTab(insp.data)) {
-        return {
-          type: 'old_script',
-          severity: 'err',
-          reason: 'Apps Script가 예전 1탭 버전으로 배포되어 있습니다.',
-          detail: `최신 ${SHEET_SCHEMA_VERSION} 코드를 Apps Script에 저장 후 [배포 관리 → ✏️ 수정 → 새 버전 → 배포]를 완료해 주세요.`
-        };
-      }
-      const diff = evaluateSheetSchemaDiff(insp);
-      if (diff && autoSheetConfig && autoSheetConfig.stopOnWarn) {
-        if (diff.needsScriptUpdate) {
-          return {
-            type: 'old_script',
-            severity: 'warn',
-            reason: `구버전 Apps Script(${diff.scriptVersion})가 실행 중이어서 신규 3탭이 연동되지 않습니다.`,
-            detail: `최신 ${SHEET_SCHEMA_VERSION} 코드를 Apps Script에 저장하고 [배포 관리 → 새 버전 배포]를 완료해 주세요.`
-          };
-        }
-        if (diff.deprecatedPresent.length > 0) {
-          return {
-            type: 'deprecated_tabs',
-            severity: 'warn',
-            reason: `앱에서 삭제된 구버전 시트(${diff.deprecatedPresent.join(', ')})가 남아 있습니다.`,
-            detail: '아래 [🧹 폐기 시트 정리] 버튼을 누르면 자동으로 정리되고 자동화가 재개됩니다.'
-          };
-        }
-        if (diff.legacyDetected.length > 0) {
-          return {
-            type: 'legacy_format',
-            severity: 'warn',
-            reason: `구버전 시트 양식 감지: ${diff.legacyDetected.join(', ')}`,
-            detail: '[🛠️ 양식 재정비]에서 해당 탭을 재정비하면 최신 양식으로 정리되고 자동화가 재개됩니다.'
-          };
-        }
-        if (diff.missingTabs.length > 0) {
-          return {
-            type: 'missing_tabs',
-            severity: 'warn',
-            reason: `아직 생성되지 않은 시트 ${diff.missingTabs.length}개: ${diff.missingTabs.join(', ')}`,
-            detail: '[🔄 전체 시트 동기화 (10개 탭)]를 실행하면 누락된 탭이 자동 생성됩니다.'
-          };
-        }
-      }
-      return null;
-    }
-
-    function stopAutoSheetRunner(resetPhase = true) {
-      if (autoSheetTimerId) { clearTimeout(autoSheetTimerId); autoSheetTimerId = null; }
-      if (autoSheetCountdownTimerId) { clearInterval(autoSheetCountdownTimerId); autoSheetCountdownTimerId = null; }
-      autoSheetState.nextRunAtTs = 0;
-      if (resetPhase) {
-        autoSheetState.phase = 'off';
-        autoSheetState.issueType = '';
-        autoSheetState.issueReason = '';
-        autoSheetState.issueDetail = '';
-        autoSheetState.pausedAt = '';
-        autoSheetState.consecutiveFailCount = 0;
-        autoSheetState.lastTransientReason = '';
-      }
-    }
-
-    function buildAutoSheetLiveBoxHtml() {
-      const cfg = autoSheetConfig || DEFAULT_AUTO_SHEET_CONFIG;
-      if (!cfg.enabled || autoSheetState.phase === 'off') {
-        return `
-          <div class="auto-diag-status-pill off">⚪ 시트 자동화 꺼짐</div>
-          <div style="font-size:11.5px; color:#CBD5E1; line-height:1.5;">
-            위 스위치를 켜면 설정한 초마다 구글 시트 연결·시트 변경·미반영 데이터 동기화를 자동 실행합니다.
-          </div>
-        `;
-      }
-      const sec = Math.max(5, Number(cfg.intervalSec || 30));
-      const secLabel = sec < 60 ? `${sec}초` : (sec % 60 === 0 ? `${sec / 60}분` : `${sec}초`);
-      const remainSec = autoSheetState.nextRunAtTs > Date.now()
-        ? Math.max(1, Math.ceil((autoSheetState.nextRunAtTs - Date.now()) / 1000))
-        : 0;
-
-      if (autoSheetState.phase === 'running') {
-        return `
-          <div class="auto-diag-status-pill checking">🔄 구글 시트 자동 점검 · 동기화 실행 중...</div>
-          <div style="font-size:11.5px; color:#E2E8F0; line-height:1.5;">
-            10개 시트 연결 상태와 미반영 데이터·로그를 확인하고 있습니다.
-          </div>
-        `;
-      }
-
-      if (autoSheetState.phase === 'paused_issue') {
-        let extraBtn = '';
-        if (autoSheetState.issueType === 'deprecated_tabs') {
-          extraBtn = '<button class="btn-sm warn" type="button" style="padding:7px 10px; font-size:11.5px;" onclick="handleCleanupDeprecatedSheetTabs()">🧹 폐기 시트 정리</button>';
-        } else if (autoSheetState.issueType === 'missing_tabs' || autoSheetState.issueType === 'sync_fail') {
-          extraBtn = '<button class="btn-sm approve" type="button" style="padding:7px 10px; font-size:11.5px;" onclick="handleSyncAllToGoogleSheet()">🔄 수동 전체 동기화</button>';
-        } else if (autoSheetState.issueType === 'no_url') {
-          extraBtn = '<button class="btn-sm primary" type="button" style="padding:7px 10px; font-size:11.5px;" onclick="setManageSheetFilter(\'cfg\')">📊 주소 입력 이동</button>';
-        } else if (autoSheetState.issueType === 'legacy_format') {
-          extraBtn = '<button class="btn-sm warn" type="button" style="padding:7px 10px; font-size:11.5px;" onclick="setManageSheetFilter(\'rebuild\')">🛠️ 양식 재정비 이동</button>';
-        }
-        return `
-          <div class="auto-diag-status-pill paused">🚨 오류 감지 · 시트 자동화 일시 정지됨</div>
-          <div class="auto-diag-alert-box">
-            <b>⚠️ 중단 사유:</b> ${escapeHtml(autoSheetState.issueReason || '시트 연동 이상 감지')}<br>
-            <span style="color:#FDE68A;">🛠️ 해결 안내: ${escapeHtml(autoSheetState.issueDetail || '연동 상태를 확인해 주세요.')}</span><br>
-            <span style="opacity:0.9;">• 중단 시각: ${escapeHtml(autoSheetState.pausedAt || '-')} · ${remainSec > 0 ? `<b>${remainSec}초</b> 후 해결 여부 자동 재확인` : '해결 여부 자동 재확인 대기'}</span>
-            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-sm primary" type="button" style="background:#F59E0B; color:#0F172A; border-color:#F59E0B; padding:7px 10px; font-size:11.5px;" onclick="recheckPausedAutoSheetNow()">🔄 해결 확인 · 자동화 재개</button>
-              ${extraBtn}
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="auto-diag-status-pill watching">🟢 시트 자동화 가동 중 (${escapeHtml(secLabel)} 주기)</div>
-        <div style="font-size:11.5px; color:#E2E8F0; line-height:1.55;">
-          ${remainSec > 0 ? `⏳ 다음 자동 실행까지 <b>${remainSec}초</b>` : '⏳ 곧 다음 자동 실행을 시작합니다.'}
-          ${autoSheetState.lastRunAt ? ` · 최근 실행: ${escapeHtml(autoSheetState.lastRunAt)}` : ''}
-          ${autoSheetState.cycleCount > 0 ? ` · 정상 <b>${autoSheetState.cycleCount}회</b>` : ''}
-          ${autoSheetState.totalAutoSyncedCount > 0 ? ` · 누적 자동 반영 <b>${autoSheetState.totalAutoSyncedCount}건</b>` : ''}
-          ${autoSheetState.lastTransientReason ? `<div style="margin-top:4px; color:#FDE68A;">⚠️ ${escapeHtml(autoSheetState.lastTransientReason)}</div>` : ''}
-          ${autoSheetState.lastSyncSummary ? `<div style="margin-top:3px; color:#A7F3D0;">📌 ${escapeHtml(autoSheetState.lastSyncSummary)}</div>` : ''}
-        </div>
-      `;
-    }
-
-    function refreshAutoSheetLiveUI() {
-      const u = getCurrentUser();
-      if (!u || currentMainTab !== 'manage' || currentManageSubTab !== 'sheet') return;
-      const liveBox = document.getElementById('autoSheetLiveBox');
-      if (liveBox) liveBox.innerHTML = buildAutoSheetLiveBoxHtml();
-      const autoTag = document.getElementById('autoSheetAccBadge');
-      if (autoTag) {
-        if (!autoSheetConfig.enabled) {
-          autoTag.className = 'tag slate';
-          autoTag.textContent = '꺼짐';
-        } else if (autoSheetState.phase === 'paused_issue') {
-          autoTag.className = 'tag red';
-          autoTag.textContent = '🚨 오류 일시 정지';
-        } else if (autoSheetState.phase === 'running') {
-          autoTag.className = 'tag warm';
-          autoTag.textContent = '🔄 실행 중';
-        } else {
-          autoTag.className = 'tag green';
-          autoTag.textContent = `🟢 ${autoSheetConfig.intervalSec}초 자동화`;
-        }
-      }
-    }
-
-    function ensureAutoSheetCountdownTicker() {
-      if (autoSheetCountdownTimerId) return;
-      autoSheetCountdownTimerId = setInterval(() => {
-        const u = getCurrentUser();
-        if (!u || !u.isSuperAdmin || !autoSheetConfig.enabled) {
-          stopAutoSheetRunner(true);
-          return;
-        }
-        if (currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
-          const liveBox = document.getElementById('autoSheetLiveBox');
-          if (liveBox) liveBox.innerHTML = buildAutoSheetLiveBoxHtml();
-        }
-      }, 1000);
-    }
-
-    function scheduleNextAutoSheetTick(delayMs) {
-      if (autoSheetTimerId) { clearTimeout(autoSheetTimerId); autoSheetTimerId = null; }
-      const u = getCurrentUser();
-      if (!u || !u.isSuperAdmin || !autoSheetConfig.enabled) {
-        stopAutoSheetRunner(true);
-        return;
-      }
-      const safeDelay = Math.max(5000, Number(delayMs || (autoSheetConfig.intervalSec || 30) * 1000));
-      autoSheetState.nextRunAtTs = Date.now() + safeDelay;
-      ensureAutoSheetCountdownTicker();
-      autoSheetTimerId = setTimeout(() => {
-        autoSheetTimerId = null;
-        executeAutoSheetTick();
-      }, safeDelay);
-      refreshAutoSheetLiveUI();
-    }
-
-    function dispatchAutoSheetIssueAlert(problem) {
-      const u = getCurrentUser();
-      if (!u || !u.isSuperAdmin || !problem) return;
-      const issueSig = `${problem.type}:${problem.reason}`;
-      const cooldownMin = Math.min(60, Math.max(1, Number((autoSheetConfig && autoSheetConfig.alertCooldownMin) || 10)));
-      const cooldownMs = cooldownMin * 60 * 1000;
-      if (isAutoAlertCoolingDown(KEY_AUTO_SHEET_LAST_ALERT_SIG, issueSig, cooldownMs)) {
-        return;
-      }
-      markAutoAlertSent(KEY_AUTO_SHEET_LAST_ALERT_SIG, issueSig);
-      const title = '🚨 구글 시트 자동화 중단 · 오류 감지';
-      const body = `${problem.reason} (자동화를 일시 정지했습니다. 해결 후 조용히 자동 재개됩니다)`;
-      showInAppNotif(
-        '🚨',
-        title,
-        body,
-        () => {
-          currentMainTab = 'manage';
-          currentManageSubTab = 'sheet';
-          manageSectionOpen['sheet_auto_ops'] = true;
-          applyScreen();
-        },
-        'sec-alert'
-      );
-      sendDeviceNotification(title, body, 'auto-sheet-issue');
-      recordAuditLog({
-        actorType: 'admin',
-        category: '보안·설정',
-        action: '구글 시트 자동화 오류 감지(일시 정지)',
-        target: problem.type,
-        detail: `${problem.reason} · ${problem.detail}`.slice(0, 260)
-      });
-    }
-
-    function dispatchAutoSheetResumedAlert() {
-      // 조용한 자동 재개: 기기 푸시·큰 배너 대신 앱 내 짧은 토스트만 표시하고, 알림 쿨다운 기록은 유지해 단시간 반복 알림을 차단합니다.
-      const u = getCurrentUser();
-      if (!u || !u.isSuperAdmin) return;
-      const sec = Math.max(5, Number(autoSheetConfig.intervalSec || 30));
-      const secLbl = sec < 60 ? `${sec}초` : (sec % 60 === 0 ? `${sec / 60}분` : `${sec}초`);
-      if (document.visibilityState === 'visible') {
-        showToast(`✅ 구글 시트 복구 확인 · ${secLbl} 주기 자동화 재개됨`, 'ok');
-      }
-    }
-
-    function handleAutoSheetTickFailure(prob, wasPaused, u) {
-      const threshold = Math.min(5, Math.max(1, Number((autoSheetConfig && autoSheetConfig.failThreshold) || 2)));
-      const immediateNoGrace = prob && prob.type === 'no_url';
-
-      if (!wasPaused && !immediateNoGrace) {
-        autoSheetState.consecutiveFailCount = Number(autoSheetState.consecutiveFailCount || 0) + 1;
-        if (autoSheetState.consecutiveFailCount < threshold) {
-          autoSheetState.phase = 'watching';
-          autoSheetState.lastRunAt = formatKstDateTime();
-          autoSheetState.lastTransientReason = `일시 오류 감지 (${autoSheetState.consecutiveFailCount}/${threshold}회) · ${prob.reason} — 다음 주기 재확인`;
-          const retryMs = Math.max(10000, Math.min(20000, Number(autoSheetConfig.intervalSec || 30) * 1000));
-          scheduleNextAutoSheetTick(retryMs);
-          return;
-        }
-      }
-
-      autoSheetState.phase = 'paused_issue';
-      autoSheetState.issueType = prob.type;
-      autoSheetState.issueReason = prob.reason;
-      autoSheetState.issueDetail = prob.detail;
-      autoSheetState.lastTransientReason = '';
-      if (!wasPaused) autoSheetState.pausedAt = formatKstDateTime();
-      dispatchAutoSheetIssueAlert(prob);
-      if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
-        renderManageSheet(document.getElementById('manageContent'), u);
-      }
-      refreshManageBadgesLight(u);
-      scheduleNextAutoSheetTick(Math.max(15000, Number(autoSheetConfig.intervalSec || 30) * 1000));
-    }
-
-    async function executeAutoSheetTick() {
-      const u = getCurrentUser();
-      if (!u || !u.isSuperAdmin || !autoSheetConfig.enabled) {
-        stopAutoSheetRunner(true);
-        return;
-      }
-      if (document.visibilityState !== 'visible') {
-        scheduleNextAutoSheetTick((autoSheetConfig.intervalSec || 30) * 1000);
-        return;
-      }
-      if (autoSheetBusy || sheetInspectLoading) {
-        scheduleNextAutoSheetTick(5000);
-        return;
-      }
-
-      autoSheetBusy = true;
-      const wasPaused = autoSheetState.phase === 'paused_issue';
-      if (!wasPaused) {
-        autoSheetState.phase = 'running';
-        refreshAutoSheetLiveUI();
-      }
-
-      try {
-        const url = getAdminSheetUrl();
-        if (!url) {
-          handleAutoSheetTickFailure(detectAutoSheetProblem(null), wasPaused, u);
-          return;
-        }
-
-        // 1단계: 시트 연결 및 10개 탭 스키마 자동 대조
-        const res = await postToGoogleSheet({ action: 'inspect_schema', admin: currentAdminName || '관리자', time: formatKstDateTime() }, url, true, 22000);
-        sheetLiveInspection = {
-          ok: !!(res && res.ok),
-          readable: !!(res && res.readable),
-          data: (res && res.data) || null,
-          reason: (res && res.reason) || '',
-          checkedAt: formatKstDateTime()
-        };
-
-        const diff = evaluateSheetSchemaDiff(sheetLiveInspection);
-        const isTenTab = !!(res && res.ok && res.readable && res.data && isSheetResponseLatestTab(res.data));
-
-        // 10탭 최신 스크립트인데 신규 탭만 아직 미생성이고 자동 동기화 ON이면 먼저 자동 생성 시도
-        let syncFailReason = '';
-        let syncedThisCycle = 0;
-        const canRunSync = !!(res && res.ok && autoSheetConfig.autoSyncOnCycle);
-        const hasMissingOnLatest = !!(isTenTab && diff && diff.missingTabs.length > 0);
-        const initialProb = detectAutoSheetProblem(sheetLiveInspection);
-        const blockingBeforeSync = initialProb && !(initialProb.type === 'missing_tabs' && hasMissingOnLatest && canRunSync);
-
-        if (blockingBeforeSync) {
-          handleAutoSheetTickFailure(initialProb, wasPaused, u);
-          return;
-        }
-
-        // 2단계: 미반영 데이터·로그 고속 일괄 자동 동기화 (이미 반영된 과거 로그는 재전송하지 않음)
-        if (canRunSync) {
-          const pending = getSheetUnsyncedBreakdown();
-          if (hasMissingOnLatest || pending.total > 0) {
-            const deltaPayload = buildUnsyncedSheetSyncPayload(hasMissingOnLatest ? diff.missingTabs : []);
-            const syncRes = await postToGoogleSheet(deltaPayload, url, true, 55000);
-            if (!syncRes || !syncRes.ok) {
-              syncFailReason = (syncRes && syncRes.reason === 'timeout') ? '응답 시간 초과(55초)' : '일괄 동기화 전송 실패';
-            } else {
-              const s10 = !!(syncRes.readable && syncRes.data && isSheetResponseLatestTab(syncRes.data));
-              const sMulti = !!(syncRes.readable && syncRes.data && isSheetResponseEightTab(syncRes.data));
-              markAllLocalSheetSyncFlags(s10, sMulti);
-              if (syncRes.readable && syncRes.data) {
-                sheetLiveInspection = { ok: true, readable: true, data: syncRes.data, checkedAt: formatKstDateTime() };
-              }
-              syncedThisCycle = Math.max(pending.total, hasMissingOnLatest ? diff.missingTabs.length : 0);
-            }
-          }
-        }
-
-        // 3단계: 동기화 이후 최종 상태 판별
-        const finalProb = detectAutoSheetProblem(sheetLiveInspection, syncFailReason);
-        autoSheetState.lastRunAt = formatKstDateTime();
-
-        if (finalProb) {
-          handleAutoSheetTickFailure(finalProb, wasPaused, u);
-        } else {
-          autoSheetState.phase = 'watching';
-          autoSheetState.issueType = '';
-          autoSheetState.issueReason = '';
-          autoSheetState.issueDetail = '';
-          autoSheetState.pausedAt = '';
-          autoSheetState.consecutiveFailCount = 0;
-          autoSheetState.lastTransientReason = '';
-          autoSheetState.cycleCount += 1;
-          autoSheetState.totalAutoSyncedCount += syncedThisCycle;
-          autoSheetState.lastSyncSummary = syncedThisCycle > 0
-            ? `미반영 ${syncedThisCycle}건 자동 반영 완료`
-            : `10개 시트 연결 정상 · 미반영 0건 유지`;
-          if (wasPaused) {
-            dispatchAutoSheetResumedAlert();
-          }
-          if (currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
-            renderManageSheet(document.getElementById('manageContent'), u);
-          }
-          refreshManageBadgesLight(u);
-          scheduleNextAutoSheetTick((autoSheetConfig.intervalSec || 30) * 1000);
-        }
-      } catch (err) {
-        console.warn('AutoSheet tick error:', err);
-        const prob = {
-          type: 'network',
-          severity: 'err',
-          reason: '자동 동기화 중 예외 오류가 발생했습니다.',
-          detail: String((err && err.message) || '네트워크와 시트 상태를 확인해 주세요.')
-        };
-        handleAutoSheetTickFailure(prob, wasPaused, u);
-      } finally {
-        autoSheetBusy = false;
-        refreshAutoSheetLiveUI();
-      }
-    }
-
-    function evaluateAutoSheetAfterManualAction() {
-      if (!autoSheetConfig || !autoSheetConfig.enabled) return;
-      if (autoSheetState.phase !== 'paused_issue') return;
-      const prob = detectAutoSheetProblem(sheetLiveInspection);
-      if (!prob) {
-        autoSheetState.phase = 'watching';
-        autoSheetState.issueType = '';
-        autoSheetState.issueReason = '';
-        autoSheetState.issueDetail = '';
-        autoSheetState.pausedAt = '';
-        autoSheetState.consecutiveFailCount = 0;
-        autoSheetState.lastTransientReason = '';
-        autoSheetState.lastRunAt = formatKstDateTime();
-        autoSheetState.lastSyncSummary = '수동 조치로 문제 해결 확인 · 자동화 재개됨';
-        dispatchAutoSheetResumedAlert();
-        const u = getCurrentUser();
-        if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
-          renderManageSheet(document.getElementById('manageContent'), u);
-        }
-        refreshManageBadgesLight(u);
-        scheduleNextAutoSheetTick((autoSheetConfig.intervalSec || 30) * 1000);
-      } else {
-        autoSheetState.issueType = prob.type;
-        autoSheetState.issueReason = prob.reason;
-        autoSheetState.issueDetail = prob.detail;
-        refreshAutoSheetLiveUI();
-      }
-    }
-
-    function syncAutoSheetRunner(runImmediate = false) {
-      const u = getCurrentUser();
-      if (!u || !u.isSuperAdmin || !autoSheetConfig || !autoSheetConfig.enabled) {
-        stopAutoSheetRunner(true);
-        return;
-      }
-      if (autoSheetState.phase === 'off') {
-        autoSheetState.phase = 'watching';
-        scheduleNextAutoSheetTick(runImmediate ? 600 : 3500);
-      } else if (!autoSheetTimerId && !autoSheetBusy) {
-        scheduleNextAutoSheetTick(runImmediate ? 600 : (autoSheetConfig.intervalSec || 30) * 1000);
-      } else if (runImmediate && !autoSheetBusy) {
-        scheduleNextAutoSheetTick(600);
-      }
-    }
-
-    function onAutoSheetVisibilityVisible() {
-      const u = getCurrentUser();
-      if (!u || !u.isSuperAdmin || !autoSheetConfig || !autoSheetConfig.enabled) return;
-      if (autoSheetBusy) return;
-      if (autoSheetState.phase === 'paused_issue' || Date.now() >= Number(autoSheetState.nextRunAtTs || 0)) {
-        scheduleNextAutoSheetTick(1200);
-      }
-    }
-
-    async function saveAutoSheetConfig(patch, toastMsg = '') {
-      const next = {
-        ...DEFAULT_AUTO_SHEET_CONFIG,
-        ...(autoSheetConfig || {}),
-        ...patch
-      };
-      next.intervalSec = Math.min(600, Math.max(5, Math.round(Number(next.intervalSec || 30))));
-      next.failThreshold = Math.min(5, Math.max(1, Math.round(Number(next.failThreshold || 2))));
-      next.alertCooldownMin = Math.min(60, Math.max(1, Math.round(Number(next.alertCooldownMin || 10))));
-      setInlineSaveStatus('auto_sheet', 'loading', '⏳ 시트 자동화 설정을 저장하는 중입니다...');
-      try {
-        await db.collection('config').doc('layout').set({ autoSheetConfig: next }, { merge: true });
-        autoSheetConfig = next;
-        if (next.enabled) {
-          if (patch.enabled === true) {
-            autoSheetState.phase = 'watching';
-            autoSheetState.issueType = '';
-            autoSheetState.issueReason = '';
-            autoSheetState.issueDetail = '';
-            autoSheetState.pausedAt = '';
-            autoSheetState.consecutiveFailCount = 0;
-            autoSheetState.lastTransientReason = '';
-            autoSheetState.cycleCount = 0;
-            clearAutoAlertCooldown(KEY_AUTO_SHEET_LAST_ALERT_SIG);
-          }
-          syncAutoSheetRunner(patch.enabled === true || patch.stopOnWarn !== undefined || patch.autoSyncOnCycle !== undefined);
-        } else {
-          stopAutoSheetRunner(true);
-          clearAutoAlertCooldown(KEY_AUTO_SHEET_LAST_ALERT_SIG);
-        }
-        recordAuditLog({
-          actorType: 'admin',
-          category: '보안·설정',
-          action: '구글 시트 자동화 설정 변경',
-          target: next.enabled ? `${next.intervalSec}초 자동화 ON` : '시트 자동화 OFF',
-          detail: `자동동기화:${next.autoSyncOnCycle ? 'ON' : 'OFF'} · 경고중단:${next.stopOnWarn ? 'ON' : 'OFF'} · 연속실패유예:${next.failThreshold}회 · 알림쿨다운:${next.alertCooldownMin}분`
-        });
-        setInlineSaveStatus('auto_sheet', 'ok', toastMsg || '✅ 시트 자동화 설정이 저장되었습니다.');
-        const u = getCurrentUser();
-        if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
-          renderManageSheet(document.getElementById('manageContent'), u);
-        } else {
-          applyScreen();
-        }
-        if (toastMsg) showToast(toastMsg, 'ok');
-      } catch (err) {
-        setInlineSaveStatus('auto_sheet', 'err', '❌ 시트 자동화 설정 저장에 실패했습니다.');
-        handleDbError(err, '시트 자동화 설정 저장');
-      }
-    }
-
-    window.handleToggleAutoSheet = async (checked) => {
-      const sec = Math.max(5, Number(autoSheetConfig.intervalSec || 30));
-      const secLbl = sec < 60 ? `${sec}초` : (sec % 60 === 0 ? `${sec / 60}분` : `${sec}초`);
-      await saveAutoSheetConfig(
-        { enabled: !!checked },
-        checked
-          ? `🤖 구글 시트 자동화가 켜졌습니다 (${secLbl} 주기 · 오류 시 멈춤 및 관리자 알림)`
-          : '구글 시트 자동화가 꺼졌습니다.'
-      );
-    };
-
-    window.handleSetAutoSheetInterval = async (sec) => {
-      const val = Math.min(600, Math.max(5, Math.round(Number(sec || 30))));
-      const lbl = val < 60 ? `${val}초` : (val % 60 === 0 ? `${val / 60}분` : `${val}초`);
-      await saveAutoSheetConfig({ intervalSec: val }, `✅ 시트 자동화 주기가 ${lbl}(으)로 저장되었습니다.`);
-    };
-
-    window.handleSaveCustomAutoSheetSec = async () => {
-      const inp = document.getElementById('cfgAutoSheetSecInput');
-      const raw = Number(inp ? inp.value : 30);
-      if (!Number.isFinite(raw) || raw < 5 || raw > 600) {
-        setInlineSaveStatus('auto_sheet', 'err', '❌ 자동화 주기는 5초 ~ 600초(10분) 사이 숫자로 입력해 주세요.');
-        return showToast('❌ 자동화 주기는 5초 ~ 600초(10분) 사이 숫자로 입력해 주세요.', 'err');
-      }
-      await handleSetAutoSheetInterval(raw);
-    };
-
-    window.handleSetAutoSheetSyncMode = async (autoSyncOnCycle) => {
-      await saveAutoSheetConfig(
-        { autoSyncOnCycle: !!autoSyncOnCycle },
-        autoSyncOnCycle
-          ? '✅ 실행 모드: 연동 점검 + 미반영 데이터 자동 동기화로 변경되었습니다.'
-          : '✅ 실행 모드: 연동·시트 변경 감지만(수동 동기화)으로 변경되었습니다.'
-      );
-    };
-
-    window.handleSetAutoSheetStopOnWarn = async (stopOnWarn) => {
-      await saveAutoSheetConfig(
-        { stopOnWarn: !!stopOnWarn },
-        stopOnWarn
-          ? '✅ 중단 기준: ⚠️ 경고(구버전·누락·폐기) + ❌ 오류 모두 감지로 변경되었습니다.'
-          : '✅ 중단 기준: ❌ 연결·전송 오류만 감지로 변경되었습니다.'
-      );
-    };
-
-    window.handleSetAutoSheetFailThreshold = async (cnt) => {
-      const val = Math.min(5, Math.max(1, Math.round(Number(cnt || 2))));
-      await saveAutoSheetConfig(
-        { failThreshold: val },
-        val === 1
-          ? '✅ 일시 오류 유예: 1회 감지 즉시 중단으로 변경되었습니다.'
-          : `✅ 일시 오류 유예: 연속 ${val}회 실패 시 중단·알림으로 저장되었습니다.`
-      );
-    };
-
-    window.handleSetAutoSheetCooldown = async (min) => {
-      const val = Math.min(60, Math.max(1, Math.round(Number(min || 10))));
-      await saveAutoSheetConfig(
-        { alertCooldownMin: val },
-        `✅ 동일 오류 알림 쿨다운이 ${val}분으로 저장되었습니다.`
-      );
-    };
-
-    window.recheckPausedAutoSheetNow = async () => {
-      if (autoSheetBusy) return showToast('이미 시트 자동화 점검이 진행 중입니다.');
-      showToast('⏳ 시트 문제 해결 여부를 즉시 확인하고 있습니다...');
-      if (autoSheetTimerId) { clearTimeout(autoSheetTimerId); autoSheetTimerId = null; }
-      await executeAutoSheetTick();
-    };
-
-    // --- Admin Manage Sub-Tab: 📊 구글 시트 연동 · 자동화 · 스키마 변경 자동 감지 · 동기화 · 재정비 전용 탭 ---
+    // --- Admin Manage Sub-Tab: 📊 구글 시트 연동 · 무인 서버 자동화 · 스키마 감지 · 동기화 · 재정비 전용 탭 ---
     window.setManageSheetFilter = (f) => {
-      manageSheetFilter = ['all', 'unattended', 'auto', 'schema', 'cfg', 'sync', 'rebuild'].includes(f) ? f : 'all';
-      const accMap = { unattended: 'sheet_unattended_ops', auto: 'sheet_auto_ops', schema: 'sheet_schema_board', cfg: 'sheet_main_cfg', sync: 'sheet_sync_ops', rebuild: 'sheet_rebuild_ops' };
+      manageSheetFilter = ['all', 'unattended', 'schema', 'cfg', 'sync', 'rebuild'].includes(f) ? f : 'all';
+      const accMap = { unattended: 'sheet_unattended_ops', schema: 'sheet_schema_board', cfg: 'sheet_main_cfg', sync: 'sheet_sync_ops', rebuild: 'sheet_rebuild_ops' };
       if (accMap[manageSheetFilter]) manageSectionOpen[accMap[manageSheetFilter]] = true;
       const u = getCurrentUser();
       if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
@@ -33593,18 +32978,14 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       const unsyncedNot = pendingBreak.notices;
       const totalUnsynced = pendingBreak.total;
       const diff = isLinked ? evaluateSheetSchemaDiff(sheetLiveInspection) : null;
-      const autoCfg = autoSheetConfig || DEFAULT_AUTO_SHEET_CONFIG;
-      const isAutoPaused = autoCfg.enabled && autoSheetState.phase === 'paused_issue';
 
-      const sf = manageSheetFilter || 'all';
+      const sf = ['all', 'unattended', 'schema', 'cfg', 'sync', 'rebuild'].includes(manageSheetFilter) ? manageSheetFilter : 'all';
       const showUnattended = sf === 'all' || sf === 'unattended';
-      const showAuto = sf === 'all' || sf === 'auto';
       const showSchema = sf === 'all' || sf === 'schema';
       const showCfg = sf === 'all' || sf === 'cfg';
       const showSync = sf === 'all' || sf === 'sync';
       const showRebuild = sf === 'all' || sf === 'rebuild';
       const sheetUnattendedOpen = isManageSectionOpen('sheet_unattended_ops', true);
-      const sheetAutoOpen = isManageSectionOpen('sheet_auto_ops', sf === 'auto');
       const sheetSchemaOpen = isManageSectionOpen('sheet_schema_board', true);
       const sheetMainOpen = isManageSectionOpen('sheet_main_cfg', !isLinked || sf === 'cfg');
       const sheetSyncOpen = isManageSectionOpen('sheet_sync_ops', true);
@@ -33620,6 +33001,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       const uCfg = serverUnattendedConfig || DEFAULT_UNATTENDED_SERVER_CONFIG;
       const uStat = serverUnattendedStatus || {};
       const uSupported = !!(liveInspData && (liveInspData.supportsUnattendedStage3 === true || String(liveInspData.version || '').includes('v10.220')));
+      const uHasError = !!(uStat.lastError || uStat.lastStage2Error || uStat.lastStage3Error || uStat.lastHealthState === 'err');
       const uActiveCount = (uCfg.scheduledPublish ? 1 : 0) + (uCfg.sundayAttendance ? 1 : 0)
         + (uCfg.hourlyCatchup !== false ? 1 : 0) + (uCfg.healthWatch !== false ? 1 : 0) + (uCfg.youtubeAuto !== false ? 1 : 0)
         + (uCfg.dailyQrRotate !== false ? 1 : 0) + (uCfg.dailyLogBackup !== false ? 1 : 0) + (uCfg.newYearAnnualTab !== false ? 1 : 0);
@@ -33627,17 +33009,11 @@ ${message}`, '예배 장소 변경 공지', true)) return;
         ? '<span class="tag slate">미연동</span>'
         : (!uSupported && liveInspData
           ? '<span class="tag warm">v10.220 배포 필요</span>'
-          : (uActiveCount > 0
-            ? `<span class="tag green">🟢 전체 무인 ${uActiveCount}/8 ON</span>`
-            : '<span class="tag slate">꺼짐</span>'));
-
-      const autoBadgeHtml = !autoCfg.enabled
-        ? '<span id="autoSheetAccBadge" class="tag slate">꺼짐</span>'
-        : (isAutoPaused
-          ? '<span id="autoSheetAccBadge" class="tag red">🚨 오류 일시 정지</span>'
-          : (autoSheetState.phase === 'running'
-            ? '<span id="autoSheetAccBadge" class="tag warm">🔄 실행 중</span>'
-            : `<span id="autoSheetAccBadge" class="tag green">🟢 ${Number(autoCfg.intervalSec || 30)}초 자동화</span>`));
+          : (uHasError
+            ? '<span class="tag red">🚨 오류 감지</span>'
+            : (uActiveCount > 0
+              ? `<span class="tag green">🟢 전체 무인 ${uActiveCount}/8 ON</span>`
+              : '<span class="tag slate">꺼짐</span>')));
 
       const schemaBadgeHtml = !isLinked
         ? '<span class="tag slate">URL 미연동</span>'
@@ -33651,9 +33027,9 @@ ${message}`, '예배 장소 변경 공지', true)) return;
 
       el.innerHTML = `
         <div class="stats-grid-3">
-          <div class="stat-box" onclick="setManageSheetFilter('auto')">
-            <div class="stat-num" style="font-size:14px;">${isAutoPaused ? '🚨 일시정지' : (autoCfg.enabled ? `🤖 ${autoCfg.intervalSec}초 ON` : (!isLinked ? '미연동' : '자동화 OFF'))}</div>
-            <div class="stat-label">시트 자동화 상태</div>
+          <div class="stat-box" onclick="setManageSheetFilter('unattended')">
+            <div class="stat-num" style="font-size:14px;">${!isLinked ? '미연동' : (!uSupported && liveInspData ? '⚠️ 배포 필요' : (uHasError ? '🚨 오류 감지' : (uActiveCount > 0 ? `☁️ ${uActiveCount}/8 ON` : '무인 OFF')))}</div>
+            <div class="stat-label">무인 서버 상태</div>
           </div>
           <div class="stat-box" onclick="handleSyncAllToGoogleSheet()">
             <div class="stat-num">${totalUnsynced}</div>
@@ -33667,8 +33043,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
 
         <div class="filter-row" style="margin-bottom:10px;" data-ts-bar="manage_sheet_filter" data-ts-body="#manageContent">
           <button class="filter-chip ${sf === 'all' ? 'active' : ''}" type="button" onclick="setManageSheetFilter('all')">전체</button>
-          <button class="filter-chip ${sf === 'unattended' ? 'active' : ''}" type="button" onclick="setManageSheetFilter('unattended')">☁️ 무인 서버</button>
-          <button class="filter-chip ${sf === 'auto' ? 'active' : ''} ${isAutoPaused ? 'has-badge' : ''}" type="button" onclick="setManageSheetFilter('auto')"><span>🤖 앱 자동화</span>${isAutoPaused ? buildSubTabBadgeHtml(1) : ''}</button>
+          <button class="filter-chip ${sf === 'unattended' ? 'active' : ''} ${uHasError ? 'has-badge' : ''}" type="button" onclick="setManageSheetFilter('unattended')"><span>☁️ 무인 서버</span>${uHasError ? buildSubTabBadgeHtml(1) : ''}</button>
           <button class="filter-chip ${sf === 'schema' ? 'active' : ''} ${diff && diff.actionNeededCount > 0 ? 'has-badge' : ''}" type="button" onclick="setManageSheetFilter('schema')"><span>📋 시트 현황·변경</span>${diff && diff.actionNeededCount > 0 ? buildSubTabBadgeHtml(diff.actionNeededCount) : ''}</button>
           <button class="filter-chip ${sf === 'cfg' ? 'active' : ''}" type="button" onclick="setManageSheetFilter('cfg')">📊 주소 설정</button>
           <button class="filter-chip ${sf === 'sync' ? 'active' : ''}" type="button" onclick="setManageSheetFilter('sync')">🔄 데이터 동기화</button>
@@ -33857,91 +33232,6 @@ ${message}`, '예배 장소 변경 공지', true)) return;
                 </div>
               </div>
             `}
-          </div>
-        </div>
-        ` : ''}
-
-        ${showAuto ? `
-        <!-- 0-A) 구글 시트 실시간 자동 연동 · 동기화 엔진 -->
-        ${buildManageAccordionBar({
-          key: 'sheet_auto_ops',
-          titleHtml: '🤖 구글 시트 실시간 자동 연동 · 동기화',
-          badgeHtml: autoBadgeHtml,
-          defaultOpen: true
-        })}
-        <div data-acc-body="sheet_auto_ops" class="${sheetAutoOpen ? '' : 'hidden'}">
-          <div class="card" style="background:#0F172A; color:#fff; border-color:#1E293B;">
-            <div style="font-size:14px; font-weight:800; color:#FDE68A; margin-bottom:5px;">⚡ 주기별 시트 자동 연동 · 오류 시 일시정지 & 알림</div>
-            <div style="font-size:12px; color:#CBD5E1; line-height:1.5; margin-bottom:10px;">
-              아래 스위치를 켜면 설정한 초마다 <b>연결 상태·시트 변경·미반영 데이터 동기화</b>를 자동 실행합니다. 오류나 누락이 감지되면 <b>즉시 멈추고 관리자에게 알림</b>을 보내며, 문제가 해결되면 자동으로 다시 진행합니다.
-            </div>
-            <div class="auto-diag-panel" style="margin-top:0;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px;">
-                <div>
-                  <div style="font-size:13.5px; font-weight:800; color:#FFFFFF;">🤖 시트 자동 연동 · 동기화</div>
-                  <div style="font-size:11.5px; color:#94A3B8; margin-top:2px;">오류 시 일시 정지·관리자 알림 · 해결 시 자동 재개</div>
-                </div>
-                <label class="switch">
-                  <input type="checkbox" id="cfgAutoSheetEnabled" ${autoCfg.enabled ? 'checked' : ''} onchange="handleToggleAutoSheet(this.checked)" />
-                  <span class="slider"></span>
-                </label>
-              </div>
-
-              <div style="margin-bottom:9px;">
-                <div style="font-size:11.5px; font-weight:700; color:#CBD5E1; margin-bottom:5px;">⏱️ 자동 실행 주기 (초)</div>
-                <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-                  ${[10, 30, 60, 180, 300].map(sec => {
-                    const lbl = sec < 60 ? `${sec}초` : `${sec / 60}분`;
-                    return `<button class="auto-diag-chip ${Number(autoCfg.intervalSec) === sec ? 'active' : ''}" type="button" onclick="handleSetAutoSheetInterval(${sec})">${lbl}</button>`;
-                  }).join('')}
-                  <div style="display:inline-flex; align-items:center; gap:4px; margin-left:auto;">
-                    <input id="cfgAutoSheetSecInput" type="number" min="5" max="600" inputmode="numeric" value="${escapeHtml(String(autoCfg.intervalSec || 30))}" style="width:62px; padding:5px 7px; border-radius:8px; border:1px solid rgba(255,255,255,0.22); background:rgba(15,23,42,0.7); color:#fff; font-size:12px; font-weight:700; text-align:center;" />
-                    <button class="auto-diag-chip" type="button" style="padding:5px 8px;" onclick="handleSaveCustomAutoSheetSec()">초 적용</button>
-                  </div>
-                </div>
-              </div>
-
-              <div style="margin-bottom:9px;">
-                <div style="font-size:11.5px; font-weight:700; color:#CBD5E1; margin-bottom:5px;">🔄 자동화 실행 범위</div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="auto-diag-chip ${autoCfg.autoSyncOnCycle ? 'active' : ''}" type="button" onclick="handleSetAutoSheetSyncMode(true)">🔄 연동 점검 + 미반영 자동 동기화 (권장)</button>
-                  <button class="auto-diag-chip ${!autoCfg.autoSyncOnCycle ? 'active' : ''}" type="button" onclick="handleSetAutoSheetSyncMode(false)">🔍 연동·변경 감지만</button>
-                </div>
-              </div>
-
-              <div style="margin-bottom:9px;">
-                <div style="font-size:11.5px; font-weight:700; color:#CBD5E1; margin-bottom:5px;">🚨 중단 · 알림 기준</div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="auto-diag-chip ${autoCfg.stopOnWarn ? 'active' : ''}" type="button" onclick="handleSetAutoSheetStopOnWarn(true)">⚠️ 경고(구버전·누락·폐기) + ❌ 오류 모두</button>
-                  <button class="auto-diag-chip ${!autoCfg.stopOnWarn ? 'active' : ''}" type="button" onclick="handleSetAutoSheetStopOnWarn(false)">❌ 연결·전송 오류만</button>
-                </div>
-              </div>
-
-              <div style="margin-bottom:9px;">
-                <div style="font-size:11.5px; font-weight:700; color:#CBD5E1; margin-bottom:5px;">🛡️ 일시 오류 유예 (연속 실패 기준)</div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="auto-diag-chip ${Number(autoCfg.failThreshold || 2) === 1 ? 'active' : ''}" type="button" onclick="handleSetAutoSheetFailThreshold(1)">1회 즉시</button>
-                  <button class="auto-diag-chip ${Number(autoCfg.failThreshold || 2) === 2 ? 'active' : ''}" type="button" onclick="handleSetAutoSheetFailThreshold(2)">연속 2회 (권장)</button>
-                  <button class="auto-diag-chip ${Number(autoCfg.failThreshold || 2) === 3 ? 'active' : ''}" type="button" onclick="handleSetAutoSheetFailThreshold(3)">연속 3회</button>
-                </div>
-              </div>
-
-              <div style="margin-bottom:9px;">
-                <div style="font-size:11.5px; font-weight:700; color:#CBD5E1; margin-bottom:5px;">🔕 동일 오류 알림 쿨다운 (재발송 제한)</div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="auto-diag-chip ${Number(autoCfg.alertCooldownMin || 10) === 5 ? 'active' : ''}" type="button" onclick="handleSetAutoSheetCooldown(5)">5분</button>
-                  <button class="auto-diag-chip ${Number(autoCfg.alertCooldownMin || 10) === 10 ? 'active' : ''}" type="button" onclick="handleSetAutoSheetCooldown(10)">10분 (권장)</button>
-                  <button class="auto-diag-chip ${Number(autoCfg.alertCooldownMin || 10) === 30 ? 'active' : ''}" type="button" onclick="handleSetAutoSheetCooldown(30)">30분</button>
-                </div>
-              </div>
-
-              <div id="autoSheetLiveBox">${buildAutoSheetLiveBoxHtml()}</div>
-              ${buildInlineSaveStatusHtml('auto_sheet')}
-              <div style="font-size:10.5px; color:#94A3B8; margin-top:7px; line-height:1.45;">
-                • 일시적 네트워크 지연은 설정한 연속 실패 횟수만큼 유예 후 중단하며, 같은 오류는 쿨다운 시간 동안 기기 알림을 반복하지 않습니다.<br>
-                • 문제가 복구되면 기기 푸시 없이 앱 내 짧은 토스트로 조용히 자동 재개합니다.
-              </div>
-            </div>
           </div>
         </div>
         ` : ''}
@@ -34986,7 +34276,6 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           action: url ? '구글 시트 연동 주소 저장' : '구글 시트 연동 해제',
           target: '구글 시트 연동'
         });
-        if (typeof evaluateAutoSheetAfterManualAction === 'function') evaluateAutoSheetAfterManualAction();
         const u = getCurrentUser();
         if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') renderManageSheet(document.getElementById('manageContent'), u);
       } catch (err) {
@@ -35589,7 +34878,6 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         });
         setInlineSaveStatus('sheet_rebuild', 'ok', `✅ [${targetNames}] 재정비 완료! (${countSummary})`);
         showToast(`✅ [${targetNames}] 재정비 완료! (${countSummary})`, 'ok');
-        if (typeof evaluateAutoSheetAfterManualAction === 'function') evaluateAutoSheetAfterManualAction();
         const u = getCurrentUser();
         if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') renderManageSheet(document.getElementById('manageContent'), u);
       } else {
@@ -35641,8 +34929,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
             setInlineSaveStatus('sheet_sync', 'ok', '✅ 전체 동기화 요청을 전송했습니다!');
             showToast('✅ 전체 동기화 완료!', 'ok');
           }
-          if (typeof evaluateAutoSheetAfterManualAction === 'function') evaluateAutoSheetAfterManualAction();
-          const u = getCurrentUser();
+            const u = getCurrentUser();
           if (u && currentMainTab === 'manage' && currentManageSubTab === 'sheet') renderManageSheet(document.getElementById('manageContent'), u);
         } else {
           const reason = (res && res.reason === 'timeout') ? `응답 시간 초과(60초 · 최신 ${SHEET_SCHEMA_VERSION} 스크립트 배포 권장)` : 'URL 또는 배포 상태 확인 필요';
@@ -37116,7 +36403,6 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       if (previewAsMemberMode) {
         stopAutoDiagRunner(false);
         stopAutoSecRunner(false);
-        stopAutoSheetRunner(false);
         currentMainTab = 'home';
         showToast('일반 회원 시점으로 전환했습니다. 상단 [관리자 복귀]로 언제든 돌아올 수 있습니다.');
       } else {
@@ -37125,7 +36411,6 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         showToast('관리자 화면으로 복귀했습니다.');
         syncAutoDiagRunner(false);
         syncAutoSecRunner(false);
-        syncAutoSheetRunner(false);
       }
       applyScreen();
     };
@@ -37136,7 +36421,6 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       if (previewAsObserverMode) {
         stopAutoDiagRunner(false);
         stopAutoSecRunner(false);
-        stopAutoSheetRunner(false);
         currentMainTab = 'manage';
         if (currentManageSubTab === 'admincode') currentManageSubTab = 'content';
         showToast('참관자(구경) 시점으로 전환했습니다. 읽기 전용 잠금 상태를 확인 후 상단 [관리자 복귀]를 눌러주세요.');
@@ -37146,7 +36430,6 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         showToast('관리자 화면으로 복귀했습니다.');
         syncAutoDiagRunner(false);
         syncAutoSecRunner(false);
-        syncAutoSheetRunner(false);
       }
       applyScreen();
     };
@@ -37533,7 +36816,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
 
         // 3) 만료된(24시간 경과) 알림 쿨다운 기록 정리
         const now = Date.now();
-        [KEY_AUTO_SEC_LAST_ALERT_SIG, KEY_AUTO_DIAG_LAST_ALERT_SIG, KEY_AUTO_SHEET_LAST_ALERT_SIG].forEach(ck => {
+        [KEY_AUTO_SEC_LAST_ALERT_SIG, KEY_AUTO_DIAG_LAST_ALERT_SIG].forEach(ck => {
           try {
             const raw = localStorage.getItem(ck);
             if (!raw) return;
