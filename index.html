@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=321" />
+  <link rel="manifest" href="./manifest.json?v=322" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=321" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=321" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=322" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=322" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=321" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=322" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8201,8 +8201,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 321;
-    const APP_CACHE_NAME = 'right-youth-app-v10.221';
+    const APP_CLIENT_BUILD = 322;
+    const APP_CACHE_NAME = 'right-youth-app-v10.222';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8229,6 +8229,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.222',
+        date: '2026.12.01',
+        added: [],
+        removed: [],
+        changed: ['구글 시트 연동 탭 진입 시 이전 탭 화면이 남아 있던 잔여 변수(showAuto) 오류 수정 및 관리 탭 렌더링 오류 보호 처리']
+      },
       {
         version: 'v10.221',
         date: '2026.12.01',
@@ -9660,7 +9667,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=321" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=322" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9684,8 +9691,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=321', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=321', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=322', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=322', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -19890,25 +19897,30 @@
       renderManageSubTabIntro(currentManageSubTab);
 
       const content = document.getElementById('manageContent');
-      if (currentManageSubTab === 'content') renderManageContent(content, user);
-      else if (currentManageSubTab === 'quicklinks') renderManageQuickLinks(content, user);
-      else if (currentManageSubTab === 'celllinks') renderManageCellLinks(content, user);
-      else if (currentManageSubTab === 'videos') renderManageVideos(content, user);
-      else if (currentManageSubTab === 'worship') renderManageWorship(content, user);
-      else if (currentManageSubTab === 'attendance') renderManageAttendance(content, user);
-      else if (currentManageSubTab === 'sheet') renderManageSheet(content, user);
-      else if (currentManageSubTab === 'qr') renderManageQr(content, user);
-      else if (currentManageSubTab === 'members') renderManageMembers(content);
-      else if (currentManageSubTab === 'admins') renderManageAdmins(content);
-      else if (currentManageSubTab === 'adminchat') renderManageAdminChat(content, user);
-      else if (currentManageSubTab === 'inquiries') renderManageInquiries(content, user);
-      else if (currentManageSubTab === 'roles') renderManageRoles(content, user);
-      else if (currentManageSubTab === 'admincode') renderManageAdminCode(content, user);
-      else if (currentManageSubTab === 'logs') renderManageLogs(content, user);
-      else if (currentManageSubTab === 'labels') renderManageLabels(content, user);
-      else if (currentManageSubTab === 'security') renderManageSecurity(content, user);
-      else if (currentManageSubTab === 'diagnostics') renderManageDiagnostics(content, user);
-      else if (currentManageSubTab === 'guide') renderManageGuide(content, user);
+      try {
+        if (currentManageSubTab === 'content') renderManageContent(content, user);
+        else if (currentManageSubTab === 'quicklinks') renderManageQuickLinks(content, user);
+        else if (currentManageSubTab === 'celllinks') renderManageCellLinks(content, user);
+        else if (currentManageSubTab === 'videos') renderManageVideos(content, user);
+        else if (currentManageSubTab === 'worship') renderManageWorship(content, user);
+        else if (currentManageSubTab === 'attendance') renderManageAttendance(content, user);
+        else if (currentManageSubTab === 'sheet') renderManageSheet(content, user);
+        else if (currentManageSubTab === 'qr') renderManageQr(content, user);
+        else if (currentManageSubTab === 'members') renderManageMembers(content);
+        else if (currentManageSubTab === 'admins') renderManageAdmins(content);
+        else if (currentManageSubTab === 'adminchat') renderManageAdminChat(content, user);
+        else if (currentManageSubTab === 'inquiries') renderManageInquiries(content, user);
+        else if (currentManageSubTab === 'roles') renderManageRoles(content, user);
+        else if (currentManageSubTab === 'admincode') renderManageAdminCode(content, user);
+        else if (currentManageSubTab === 'logs') renderManageLogs(content, user);
+        else if (currentManageSubTab === 'labels') renderManageLabels(content, user);
+        else if (currentManageSubTab === 'security') renderManageSecurity(content, user);
+        else if (currentManageSubTab === 'diagnostics') renderManageDiagnostics(content, user);
+        else if (currentManageSubTab === 'guide') renderManageGuide(content, user);
+      } catch (renderErr) {
+        console.error('renderManage sub-tab error:', currentManageSubTab, renderErr);
+        content.innerHTML = `<div class="card"><div class="info-box warn" style="margin-top:0;">⚠️ 화면을 표시하는 중 일시 오류가 발생했습니다. (${escapeHtml(String(renderErr && renderErr.message ? renderErr.message : renderErr))})</div></div>`;
+      }
 
       if (obsBanner) stripEmojisInManageDom(obsBanner);
       stripEmojisInManageDom(content);
@@ -20544,7 +20556,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=321" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=322" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -33244,7 +33256,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           badgeHtml: schemaBadgeHtml,
           actionHtml: isLinked ? `<button class="btn-sm primary" type="button" onclick="runLiveSheetSchemaInspect(false)" ${sheetInspectLoading ? 'disabled' : ''}>🔍 지금 대조</button>` : '',
           defaultOpen: true,
-          marginTop: showAuto ? '10px' : ''
+          marginTop: showUnattended ? '10px' : ''
         })}
         <div data-acc-body="sheet_schema_board" class="${sheetSchemaOpen ? '' : 'hidden'}">
           <div class="card" style="${diff && diff.actionNeededCount > 0 ? 'border-color:#FCD34D; background:#FFFDF5;' : ''}">
@@ -33377,7 +33389,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           titleHtml: `${escapeHtml(getTabIcon('manageSheet'))} ${escapeHtml(getTabLabel('manageSheet'))} · 주소 설정`,
           badgeHtml: `<span class="tag ${isLinked ? 'green' : 'slate'}">${isLinked ? '연동됨' : '미연동'}</span>`,
           defaultOpen: !isLinked || sf === 'cfg',
-          marginTop: showSchema ? '10px' : ''
+          marginTop: (showUnattended || showSchema) ? '10px' : ''
         })}
         <div data-acc-body="sheet_main_cfg" class="${sheetMainOpen ? '' : 'hidden'}">
           <div class="card">
@@ -33453,7 +33465,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           titleHtml: '🔄 데이터 · 보안 로그 시트 동기화',
           badgeHtml: `<span class="tag ${totalUnsynced > 0 ? 'warm' : 'green'}">${totalUnsynced > 0 ? `미반영 ${totalUnsynced}건` : '최신 상태'}</span>`,
           defaultOpen: true,
-          marginTop: (showSchema || showCfg) ? '10px' : ''
+          marginTop: (showUnattended || showSchema || showCfg) ? '10px' : ''
         })}
         <div data-acc-body="sheet_sync_ops" class="${sheetSyncOpen ? '' : 'hidden'}">
           <div class="card">
@@ -33479,7 +33491,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           titleHtml: '🛠️ 시트 양식 재정비',
           badgeHtml: '<span class="tag slate">현황·운영 6개 탭</span>',
           defaultOpen: sf === 'rebuild',
-          marginTop: (showSchema || showCfg || showSync) ? '10px' : ''
+          marginTop: (showUnattended || showSchema || showCfg || showSync) ? '10px' : ''
         })}
         <div data-acc-body="sheet_rebuild_ops" class="${sheetRebuildOpen ? '' : 'hidden'}">
           <div class="card">
