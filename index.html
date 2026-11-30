@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=313" />
+  <link rel="manifest" href="./manifest.json?v=314" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=313" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=313" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=314" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=314" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=313" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=314" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8201,8 +8201,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 313;
-    const APP_CACHE_NAME = 'right-youth-app-v10.213';
+    const APP_CLIENT_BUILD = 314;
+    const APP_CACHE_NAME = 'right-youth-app-v10.214';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8229,6 +8229,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.214',
+        date: '2026.11.30',
+        added: ['관리자 캘린더 연동 카드에 마지막 확인 시각 · 마지막 변경 반영 시각 실시간 표시 추가'],
+        removed: [],
+        changed: ['5분 백그라운드 자동 동기화 수신 시에도 초록색 연동·자동 동기화 배지 유지 및 관리자 화면 자동 상태 갱신']
+      },
       {
         version: 'v10.213',
         date: '2026.11.30',
@@ -8377,6 +8384,7 @@
     };
     const KEY_HOME_CALENDAR_CACHE = 'right_youth_home_cal_cache_v1';
     const KEY_HOME_CAL_EVENTS_CACHE = 'right_youth_home_cal_events_v1';
+    const KEY_HOME_CAL_SYNC_STATUS = 'right_youth_home_cal_sync_status_v1';
     const HOME_CAL_EVENTS_TTL_MS = 5 * 60 * 1000;
     const DEFAULT_HOME_CALENDAR_CONFIG = {
       enabled: true,
@@ -9597,7 +9605,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=313" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=314" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9621,8 +9629,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=313', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=313', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=314', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=314', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -10120,10 +10128,14 @@
             tokenCount: Number(res.data.tokenCount || 0),
             pushTrigger: res.data.pushTrigger || fcmServerLiveState.pushTrigger
           };
+          if (res.data.calendarAutoSync && typeof updateHomeCalAutoSyncStatus === 'function') {
+            updateHomeCalAutoSyncStatus(res.data.calendarAutoSync, false);
+          }
           if (sheetLiveInspection && sheetLiveInspection.data) {
             sheetLiveInspection.data.fcmReady = fcmServerLiveState.fcmReady;
             sheetLiveInspection.data.pushTokenCount = fcmServerLiveState.tokenCount;
             if (fcmServerLiveState.pushTrigger) sheetLiveInspection.data.pushTrigger = fcmServerLiveState.pushTrigger;
+            if (res.data.calendarAutoSync) sheetLiveInspection.data.calendarAutoSync = res.data.calendarAutoSync;
           }
           if (!silent) {
             showToast(`백그라운드 푸시 예약·기기 ${fcmServerLiveState.tokenCount}대가 서버에 동기화되었습니다!`, 'ok');
@@ -10584,7 +10596,18 @@
     let homeCalEventsLoading = false;
     let homeCalLastSource = '';
     let homeCalColorSupported = false;
-    let homeCalAutoSyncStatus = null;
+    let homeCalAutoSyncStatus = (() => {
+      try {
+        const raw = localStorage.getItem(KEY_HOME_CAL_SYNC_STATUS);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') return p;
+        }
+      } catch {}
+      return null;
+    })();
+    let homeCalStatusFetchedTs = 0;
+    let homeCalStatusFetching = false;
     let homeCalAppsScriptNeedsUpdate = false;
     let homeCalEventsError = '';
     let homeCalShowFallbackIframe = false;
@@ -14466,6 +14489,14 @@
                 const snapSrc = String(d.homeCalendarSnapshot.source || 'firestore');
                 if (snapSrc) homeCalLastSource = snapSrc;
                 homeCalColorSupported = !!d.homeCalendarSnapshot.colorSupported || homeCalBaseEvents.some(ev => ev && /^#[0-9a-fA-F]{6}$/.test(String(ev.color || '').trim()));
+                if (snapTs > 0 && typeof updateHomeCalAutoSyncStatus === 'function') {
+                  updateHomeCalAutoSyncStatus({
+                    lastSyncTs: snapTs,
+                    lastCount: homeCalBaseEvents.length,
+                    colorSupported: homeCalColorSupported,
+                    activeRecently: snapSrc === 'apps_script_auto' ? (Date.now() - snapTs) < (30 * 60 * 1000) : undefined
+                  }, false);
+                }
                 if (typeof saveCachedHomeCalEvents === 'function') {
                   saveCachedHomeCalEvents(curKey, homeCalBaseEvents, {
                     source: homeCalLastSource,
@@ -18610,6 +18641,83 @@
       return /^#[0-9a-fA-F]{6}$/.test(c) ? c.toUpperCase() : fallbackHex;
     }
 
+    function formatTsToKstDateTimeStr(tsMs) {
+      const n = Number(tsMs || 0);
+      if (!Number.isFinite(n) || n <= 0) return '';
+      const kst = new Date(n + 9 * 60 * 60 * 1000);
+      const y = kst.getUTCFullYear();
+      const m = String(kst.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(kst.getUTCDate()).padStart(2, '0');
+      const hh = String(kst.getUTCHours()).padStart(2, '0');
+      const mm = String(kst.getUTCMinutes()).padStart(2, '0');
+      return `${y}.${m}.${d} ${hh}:${mm}`;
+    }
+
+    function formatCalSyncTimeLabel(dateTimeStr, fallbackTs) {
+      let s = String(dateTimeStr || '').trim();
+      if (!s && Number(fallbackTs || 0) > 0) {
+        s = formatTsToKstDateTimeStr(fallbackTs);
+      }
+      if (!s) return '확인 중';
+      const todayDot = getKstNowInfo().dot;
+      const parts = s.split(' ');
+      if (parts.length >= 2) {
+        if (parts[0] === todayDot) return `오늘 ${parts[1]}`;
+        const dSeg = parts[0].split('.');
+        if (dSeg.length === 3) return `${dSeg[1]}.${dSeg[2]} ${parts[1]}`;
+      }
+      return s;
+    }
+
+    function updateHomeCalAutoSyncStatus(rawStatus, rerenderManage = false) {
+      if (!rawStatus || typeof rawStatus !== 'object') return;
+      const prev = (homeCalAutoSyncStatus && typeof homeCalAutoSyncStatus === 'object') ? homeCalAutoSyncStatus : {};
+      const nextCheckTs = Math.max(Number(prev.lastCheckTs || 0), Number(rawStatus.lastCheckTs || 0));
+      const nextSyncTs = Math.max(Number(prev.lastSyncTs || 0), Number(rawStatus.lastSyncTs || 0));
+      const useRawCheck = Number(rawStatus.lastCheckTs || 0) >= Number(prev.lastCheckTs || 0) && !!rawStatus.lastCheckAt;
+      const useRawSync = Number(rawStatus.lastSyncTs || 0) >= Number(prev.lastSyncTs || 0) && !!rawStatus.lastSyncAt;
+      const merged = {
+        lastCheckTs: nextCheckTs,
+        lastCheckAt: useRawCheck ? String(rawStatus.lastCheckAt) : (prev.lastCheckAt || (nextCheckTs ? formatTsToKstDateTimeStr(nextCheckTs) : '')),
+        lastSyncTs: nextSyncTs,
+        lastSyncAt: useRawSync ? String(rawStatus.lastSyncAt) : (prev.lastSyncAt || (nextSyncTs ? formatTsToKstDateTimeStr(nextSyncTs) : '')),
+        lastCount: rawStatus.lastCount !== undefined ? Number(rawStatus.lastCount || 0) : Number(prev.lastCount || 0),
+        colorSupported: rawStatus.colorSupported !== undefined ? !!rawStatus.colorSupported : !!prev.colorSupported,
+        activeRecently: rawStatus.activeRecently !== undefined
+          ? !!rawStatus.activeRecently
+          : (nextCheckTs > 0 && (Date.now() - nextCheckTs) < (30 * 60 * 1000))
+      };
+      if (merged.lastCheckTs > 0 && (Date.now() - merged.lastCheckTs) < (30 * 60 * 1000)) {
+        merged.activeRecently = true;
+      }
+      homeCalAutoSyncStatus = merged;
+      try { localStorage.setItem(KEY_HOME_CAL_SYNC_STATUS, JSON.stringify(merged)); } catch {}
+      if (rerenderManage && currentMainTab === 'manage' && currentManageSubTab === 'content') {
+        const u = getCurrentUser();
+        const el = document.getElementById('manageContent');
+        if (u && el) renderManageContent(el, u);
+      }
+    }
+
+    async function refreshHomeCalAutoSyncStatusQuiet(force = false) {
+      const u = getCurrentUser();
+      const sheetUrl = (typeof getAdminSheetUrl === 'function') ? getAdminSheetUrl() : '';
+      if (!u || !u.isSuperAdmin || !sheetUrl) return;
+      if (homeCalStatusFetching) return;
+      if (!force && (Date.now() - homeCalStatusFetchedTs) < 60000) return;
+      homeCalStatusFetching = true;
+      homeCalStatusFetchedTs = Date.now();
+      try {
+        const res = await postToGoogleSheet({ action: 'fcm_status' }, sheetUrl, true, 10000);
+        if (res && res.readable && res.data && res.data.calendarAutoSync) {
+          updateHomeCalAutoSyncStatus(res.data.calendarAutoSync, true);
+        }
+      } catch {}
+      finally {
+        homeCalStatusFetching = false;
+      }
+    }
+
     async function fetchCalendarEventsWithColorsViaAppsScript(cfg, cacheKey, force = false) {
       const sheetUrl = (typeof getAdminSheetUrl === 'function') ? getAdminSheetUrl() : '';
       if (!sheetUrl) return { attempted: false, ok: false, unsupported: false };
@@ -18625,7 +18733,7 @@
         if (res && res.readable && res.data && typeof res.data === 'object') {
           const d = res.data;
           if (d.calendarAutoSync && typeof d.calendarAutoSync === 'object') {
-            homeCalAutoSyncStatus = d.calendarAutoSync;
+            updateHomeCalAutoSyncStatus(d.calendarAutoSync, false);
           }
           if (d.ok && d.mode === 'calendar_app' && Array.isArray(d.events)) {
             homeCalAppsScriptNeedsUpdate = false;
@@ -19055,7 +19163,7 @@
         renderManageContent(document.getElementById('manageContent'), u);
       }
       if (!homeCalEventsError) {
-        const srcTxt = homeCalLastSource === 'apps_script_color'
+        const srcTxt = (homeCalLastSource === 'apps_script_color' || homeCalLastSource === 'apps_script_auto')
           ? ' (지정 색상·자동 동기화 연동)'
           : (homeCalLastSource === 'apps_script' ? ' (Apps Script 직접 연동)' : '');
         showToast(`구글 캘린더 일정 ${homeCalBaseEvents.length}건을 최신화했습니다!${srcTxt}`, 'ok');
@@ -19973,25 +20081,42 @@
             </div>
             ${isSuperAdminUser && calLinked ? (() => {
               const hasSheetUrl = !!getAdminSheetUrl();
-              const autoSyncBadge = (homeCalAutoSyncStatus && homeCalAutoSyncStatus.activeRecently)
-                ? '<span class="tag green">5분 자동 동기화 작동 중</span>'
-                : (homeCalLastSource === 'apps_script_color'
-                  ? '<span class="tag green">지정 색상 반영 중</span>'
-                  : '');
-              const calSrcBadge = homeCalLastSource === 'apps_script_color'
-                ? `<span class="tag green">구글 캘린더 지정 색상 연동 중</span>${autoSyncBadge && homeCalAutoSyncStatus && homeCalAutoSyncStatus.activeRecently ? ' <span class="tag green">5분 자동 동기화 작동 중</span>' : ''}`
+              const serverCalSt = (homeCalAutoSyncStatus && typeof homeCalAutoSyncStatus === 'object')
+                ? homeCalAutoSyncStatus
+                : ((sheetLiveInspection && sheetLiveInspection.data && sheetLiveInspection.data.calendarAutoSync) ? sheetLiveInspection.data.calendarAutoSync : null);
+              if (hasSheetUrl && (!serverCalSt || !serverCalSt.lastCheckTs || (Date.now() - homeCalStatusFetchedTs) >= 60000)) {
+                setTimeout(() => { refreshHomeCalAutoSyncStatusQuiet(false).catch(() => {}); }, 0);
+              }
+              const isColorMode = homeCalLastSource === 'apps_script_color'
+                || homeCalLastSource === 'apps_script_auto'
+                || homeCalColorSupported
+                || !!(serverCalSt && serverCalSt.colorSupported);
+              const isAutoActive = !!(serverCalSt && (serverCalSt.activeRecently || (Number(serverCalSt.lastCheckTs || 0) > 0 && (Date.now() - Number(serverCalSt.lastCheckTs || 0)) < 30 * 60 * 1000)))
+                || homeCalLastSource === 'apps_script_auto';
+              const calSrcBadge = isColorMode
+                ? `<span class="tag green">구글 캘린더 지정 색상 연동 중</span>${isAutoActive ? ' <span class="tag green">5분 자동 동기화 작동 중</span>' : ''}`
                 : (homeCalLastSource === 'apps_script'
-                  ? '<span class="tag green">Apps Script 직접 연동 작동 중</span>'
+                  ? `<span class="tag green">Apps Script 직접 연동 작동 중</span>${isAutoActive ? ' <span class="tag green">5분 자동 동기화 작동 중</span>' : ''}`
                   : (homeCalAppsScriptNeedsUpdate
                     ? `<span class="tag warm">Apps Script 최신(${escapeHtml(SHEET_SCHEMA_VERSION)}) 배포 필요</span>`
                     : (hasSheetUrl ? '<span class="tag">Apps Script 직접 조회 대기</span>' : '<span class="tag slate">시트 미연동 (프록시 모드)</span>')));
+              const lastCheckText = formatCalSyncTimeLabel(serverCalSt && serverCalSt.lastCheckAt, serverCalSt && serverCalSt.lastCheckTs);
+              const lastSyncText = formatCalSyncTimeLabel(serverCalSt && serverCalSt.lastSyncAt, (serverCalSt && serverCalSt.lastSyncTs) || homeCalEventsFetchedTs);
               return `
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:11.5px; color:#334155;">
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    ${calSrcBadge}
-                    <span>불러온 일정 <b>${homeCalBaseEvents.length}건</b></span>
+                <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:11.5px; color:#334155;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      ${calSrcBadge}
+                      <span>불러온 일정 <b>${homeCalBaseEvents.length}건</b></span>
+                    </div>
+                    <button class="btn-sm" type="button" style="padding:4px 9px; font-size:11px;" onclick="refreshHomeCalendarEvents()">지금 일정 동기화</button>
                   </div>
-                  <button class="btn-sm" type="button" style="padding:4px 9px; font-size:11px;" onclick="refreshHomeCalendarEvents()">지금 일정 동기화</button>
+                  ${hasSheetUrl ? `
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; margin-top:7px; padding-top:6px; border-top:1px dashed #CBD5E1; font-size:11px; color:#475569;">
+                      <span>마지막 확인 시각: <b style="color:#0F172A;">${escapeHtml(lastCheckText)}</b></span>
+                      <span>마지막 변경 반영: <b style="color:#0F172A;">${escapeHtml(lastSyncText)}</b></span>
+                    </div>
+                  ` : ''}
                 </div>
               `;
             })() : ''}
@@ -20373,7 +20498,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=313" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=314" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -32658,6 +32783,9 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           reason: (res && res.reason) || '',
           checkedAt: formatKstDateTime()
         };
+        if (res && res.readable && res.data && res.data.calendarAutoSync && typeof updateHomeCalAutoSyncStatus === 'function') {
+          updateHomeCalAutoSyncStatus(res.data.calendarAutoSync, false);
+        }
         const diff = evaluateSheetSchemaDiff(sheetLiveInspection);
         if (!silent) {
           if (!sheetLiveInspection.ok) {
