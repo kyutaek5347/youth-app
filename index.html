@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=314" />
+  <link rel="manifest" href="./manifest.json?v=315" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=314" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=314" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=315" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=315" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=314" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=315" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8201,8 +8201,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 314;
-    const APP_CACHE_NAME = 'right-youth-app-v10.214';
+    const APP_CLIENT_BUILD = 315;
+    const APP_CACHE_NAME = 'right-youth-app-v10.215';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8211,7 +8211,7 @@
         window.history.replaceState({}, '', _bootUrl.pathname + (_bootUrl.search || '') + (_bootUrl.hash || ''));
       }
     } catch {}
-    const SHEET_SCHEMA_VERSION = 'v10.213-cal-autosync';
+    const SHEET_SCHEMA_VERSION = 'v10.215-annual-att';
     const SHEET_SCHEMA_TABS = [
       { id: 'attendance', name: '주간 출석부 (날짜별 탭)', isWeeklyAttendance: true, kind: 'state', addedIn: 'v10.151', rebuildable: true, desc: '예배·행사 날짜별 셀 주간 출석부 탭 (예: 26.11.29 · 구버전 누적 출석부 폐기)' },
       { id: 'members', name: '회원 명단', kind: 'state', addedIn: 'v10.20', rebuildable: true, desc: '성명·역할·가입일·상태·이전이름 (생일 열 폐기)' },
@@ -8229,6 +8229,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.215',
+        date: '2026.11.30',
+        added: ['별도 연간 출석부(1~12월 주일 52주) 전용 구글 시트 연동 · 주간 출석부 동시 자동 동기화(출석 1 · 미출석 0)', '시트 연동 탭 내 연간 출석부 수동 재동기화 및 새 연도(2027년 등) 양식 1클릭 자동 생성'],
+        removed: [],
+        changed: ['주일 정기 예배만 연간 출석부에 누적하고 특별 행사는 주간 탭에 분리 보관 · 신규 출석자 자동 행 삽입']
+      },
       {
         version: 'v10.214',
         date: '2026.11.30',
@@ -9605,7 +9612,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=314" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=315" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9629,8 +9636,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=314', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=314', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=315', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=315', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -11111,6 +11118,7 @@
     let adminWeeklyAuto = structuredClone(DEFAULT_WEEKLY_AUTO_CONFIG);
     let adminSheetUrl = '';
     let adminAttendanceSheetUrl = '';
+    let adminAnnualAttendanceSheetUrl = '';
     let adminLogArchiveSheetUrl = '';
     let logRetentionConfig = structuredClone(DEFAULT_LOG_RETENTION_CONFIG);
     let isSyncingUnsyncedAtt = false;
@@ -11191,6 +11199,7 @@
       adminWeeklyAuto = structuredClone(DEFAULT_WEEKLY_AUTO_CONFIG);
       adminSheetUrl = '';
       adminAttendanceSheetUrl = '';
+      adminAnnualAttendanceSheetUrl = '';
       adminLogArchiveSheetUrl = '';
       isSyncingUnsyncedAtt = false;
       isSyncingUnsyncedInq = false;
@@ -13586,6 +13595,7 @@
         unsubSheetSecret = db.collection('config').doc('sheetSecret').onSnapshot(doc => {
           adminSheetUrl = (doc.exists && doc.data().url) ? String(doc.data().url).trim() : '';
           adminAttendanceSheetUrl = (doc.exists && doc.data().attendanceSheetUrl) ? String(doc.data().attendanceSheetUrl).trim() : '';
+          adminAnnualAttendanceSheetUrl = (doc.exists && doc.data().annualAttendanceSheetUrl) ? String(doc.data().annualAttendanceSheetUrl).trim() : '';
           adminLogArchiveSheetUrl = (doc.exists && doc.data().logArchiveSheetUrl) ? String(doc.data().logArchiveSheetUrl).trim() : '';
           if (adminSheetUrl) {
             if (sheetAutoInspectedUrl !== adminSheetUrl) {
@@ -13626,6 +13636,7 @@
         unsubSheetSecret = null;
         adminSheetUrl = '';
         adminAttendanceSheetUrl = '';
+        adminAnnualAttendanceSheetUrl = '';
         adminLogArchiveSheetUrl = '';
       }
 
@@ -20498,7 +20509,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=314" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=315" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -26552,6 +26563,10 @@
       return String(adminAttendanceSheetUrl || '').trim();
     }
 
+    function getAdminAnnualAttendanceSheetUrl() {
+      return String(adminAnnualAttendanceSheetUrl || '').trim();
+    }
+
     function getAdminLogArchiveSheetUrl() {
       return String(adminLogArchiveSheetUrl || '').trim();
     }
@@ -26564,7 +26579,7 @@
       }
       const sendPayload = (payload && typeof payload === 'object' && !Array.isArray(payload))
         ? Object.assign(
-            { attendanceSheetUrl: getAdminAttendanceSheetUrl(), attendanceExclusive: true, logArchiveSheetUrl: getAdminLogArchiveSheetUrl() },
+            { attendanceSheetUrl: getAdminAttendanceSheetUrl(), annualAttendanceSheetUrl: getAdminAnnualAttendanceSheetUrl(), attendanceExclusive: true, logArchiveSheetUrl: getAdminLogArchiveSheetUrl() },
             payload
           )
         : payload;
@@ -29050,7 +29065,7 @@
               </div>
             ` : (!hasV156 && inspData ? `
               <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
-                ⚠️ 1·2단계 자동 분리/이관을 쓰려면 구글 시트 Apps Script를 최신 <b><code>google-apps-script-v10.213.js</code></b>로 교체·새 버전 배포해 주세요.
+                ⚠️ 1·2단계 자동 분리/이관을 쓰려면 구글 시트 Apps Script를 최신 <b><code>google-apps-script-v10.215.js</code></b>로 교체·새 버전 배포해 주세요.
               </div>
             ` : '')}
 
@@ -29185,7 +29200,7 @@
         } else {
           const errMsg = (res && res.data && res.data.error) ? String(res.data.error) : '';
           const hint = errMsg.includes('알 수 없는 요청')
-            ? 'Apps Script를 최신 google-apps-script-v10.213.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
+            ? 'Apps Script를 최신 google-apps-script-v10.215.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
             : (errMsg || `구글 서버 응답 오류 · 최신 Apps Script(${SHEET_SCHEMA_VERSION}) 배포 및 백업 시트 권한을 확인해 주세요.`);
           setInlineSaveStatus('log_retention', 'warn', `⚠️ 앱 설정은 저장됨 · 구글 서버 반영 실패: ${hint}`);
           showToast(`⚠️ ${hint}`, 'warn');
@@ -31320,7 +31335,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
       ` : `
         <div class="info-box" style="margin-top:0; margin-bottom:10px; background:#EFF6FF; border-color:#BFDBFE; color:#1E3A8A;">
           ⏰ <b>최초 1회 고정 알람 등록 (추가 권한 승인 불필요)</b><br>
-          1) 통합 시트 → <b>확장 프로그램 → Apps Script</b>에서 최신 <code>google-apps-script-v10.213.js</code> 저장·새 버전 배포<br>
+          1) 통합 시트 → <b>확장 프로그램 → Apps Script</b>에서 최신 <code>google-apps-script-v10.215.js</code> 저장·새 버전 배포<br>
           2) 왼쪽 <b>⏰ 트리거 → [+ 트리거 추가]</b>에서 함수 <b><code>checkAndAutoCreateWeeklySheetHourly</code></b> · <b>시간 기반</b> · <b>시간 타이머</b> · <b>매시간</b>으로 1개만 추가<br>
           <span style="color:#475569;">${serverTrig && serverTrig.lastHourlyCheckAt ? `※ 마지막 감시 기록: ${escapeHtml(serverTrig.lastHourlyCheckAt)}` : '※ 1개만 켜두면 이후 앱에서 시간·추가 날짜를 바꿀 때 권한 경고 없이 100% 무인 작동합니다.'}</span>
         </div>
@@ -31505,9 +31520,9 @@ ${message}`, '예배 장소 변경 공지', true)) return;
             || errTxt.includes('script.scriptapp')
             || errTxt.includes('getProjectTriggers');
           const hint = isOldScriptAuth
-            ? '구글 시트 Apps Script가 아직 예전 버전입니다. 최신 google-apps-script-v10.213.js로 교체·새 버전 배포하면 권한 오류 없이 바로 저장됩니다.'
+            ? '구글 시트 Apps Script가 아직 예전 버전입니다. 최신 google-apps-script-v10.215.js로 교체·새 버전 배포하면 권한 오류 없이 바로 저장됩니다.'
             : (errTxt.includes('알 수 없는 요청')
-              ? 'Apps Script를 최신 google-apps-script-v10.213.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
+              ? 'Apps Script를 최신 google-apps-script-v10.215.js로 교체·새 버전 배포한 뒤 다시 저장해 주세요.'
               : (errTxt || `구글 서버 응답 지연 · Apps Script 최신(${SHEET_SCHEMA_VERSION}) 배포 상태를 확인해 주세요.`));
           setInlineSaveStatus('weekly_auto_sched', 'warn', `⚠️ 앱 설정은 저장됨 · ${hint}`);
           showToast(`⚠️ ${hint}`, 'warn');
@@ -31941,6 +31956,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
         weekly: {
           tabName: data.tabName,
           date: data.date,
+          isSpecial: !!(curSess && curSess.isSpecial),
           dateLine: data.dateLine,
           venue: data.venue,
           newcomerCellName: data.newcomerCellName,
@@ -32173,6 +32189,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
           weekly: {
             tabName: data.tabName,
             date: data.date,
+            isSpecial: !!(curSess && curSess.isSpecial),
             dateLine: data.dateLine,
             venue: data.venue,
             newcomerCellName: data.newcomerCellName,
@@ -32195,9 +32212,13 @@ ${message}`, '예배 장소 변경 공지', true)) return;
             }
           });
           const legacyNote = (res.data && res.data.removedLegacyAttendance) ? ' · 구버전 출석부 탭 자동 삭제됨' : '';
+          const annRes = (res.data && res.data.annual) ? res.data.annual : null;
+          const annNote = (annRes && annRes.synced)
+            ? ` · 연간 출석부(${annRes.tabName} ${annRes.targetCol}열 · ${annRes.presentCount}명${annRes.addedRows > 0 ? ` · 신규 ${annRes.addedRows}명 추가` : ''}) 동시 반영`
+            : '';
           if (!silent) {
-            setInlineSaveStatus('weekly_att_sheet', 'ok', `✅ 구글 시트 [${finalTab}] 주간 출석부 탭 생성·갱신 완료! (총원 ${data.totals.grandTotal}명${legacyNote})`);
-            showToast(`📊 구글 시트 [${finalTab}] 탭이 업데이트되었습니다!${legacyNote}`, 'ok');
+            setInlineSaveStatus('weekly_att_sheet', 'ok', `✅ 구글 시트 [${finalTab}] 주간 출석부 탭 생성·갱신 완료! (총원 ${data.totals.grandTotal}명${annNote}${legacyNote})`);
+            showToast(`📊 주간 [${finalTab}]${annNote ? ' + 연간 출석부' : ''} 반영 완료!${legacyNote}`, 'ok');
           }
           return true;
         }
@@ -33641,7 +33662,7 @@ ${message}`, '예배 장소 변경 공지', true)) return;
               <div class="info-box warn" style="margin-top:0; margin-bottom:10px;">
                 ⚠️ <b>구버전 Apps Script(${escapeHtml(diff.scriptVersion)})가 배포되어 있습니다!</b><br>
                 이번 업데이트로 새로 추가된 시트(<b>${escapeHtml(diff.addedNeedScriptTabs.join(', ') || '문의 내역, 설교·CCM 영상, 공지·광고 목록')}</b>)를 연동하려면:<br>
-                1) 구글 시트 → <b>확장 프로그램 → Apps Script</b>에 최신 <b><code>google-apps-script-v10.213.js</code></b> 코드를 덮어쓰고 저장(Ctrl+S)<br>
+                1) 구글 시트 → <b>확장 프로그램 → Apps Script</b>에 최신 <b><code>google-apps-script-v10.215.js</code></b> 코드를 덮어쓰고 저장(Ctrl+S)<br>
                 2) 오른쪽 위 <b>[배포 → 배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포]</b> 클릭 후 위 <b>[🔍 지금 대조]</b>를 눌러 주세요.
               </div>
             ` : (diff && diff.missingTabs.length > 0 ? `
@@ -33762,13 +33783,39 @@ ${message}`, '예배 장소 변경 공지', true)) return;
             </div>
             <div class="form-group" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
-                <label class="form-label" for="cfgAttSheetUrlInput" style="margin-bottom:0;">📋 출석부 전용 구글 시트 주소 (완전 분리 · 엑셀 저장용)</label>
+                <label class="form-label" for="cfgAttSheetUrlInput" style="margin-bottom:0;">📋 주간 출석부 전용 구글 시트 주소 (완전 분리 · 엑셀 저장용)</label>
                 <span class="tag ${getAdminAttendanceSheetUrl() ? 'green' : 'slate'}" style="font-size:10.5px;">${getAdminAttendanceSheetUrl() ? '✅ 출석부 분리됨' : '기존 시트 통합'}</span>
               </div>
               <input id="cfgAttSheetUrlInput" type="url" class="form-input" value="${escapeHtml(isManageReadOnlyUser(user) ? '' : getAdminAttendanceSheetUrl())}" placeholder="${isManageReadOnlyUser(user) ? '최고 관리자 전용 비공개' : 'https://docs.google.com/spreadsheets/d/... (비워두면 기존 시트에 기록)'}" />
               <div style="font-size:11px; color:#64748B; margin-top:4px; line-height:1.45;">
                 • 새 구글 시트(예: <b>라이트 청년부 출석부</b>) 주소를 넣으면 <b>날짜별 셀 주간 출석부 탭(예: 26.11.29)만 새 시트에 단독 기록</b>되고, 기존 관리 시트에서는 자동 제외됩니다.
               </div>
+            </div>
+            <div class="form-group" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
+                <label class="form-label" for="cfgAnnualAttSheetUrlInput" style="margin-bottom:0;">📅 연간 출석부 전용 구글 시트 주소 (1~12월 누적 · 주일 자동 동기화)</label>
+                <span class="tag ${getAdminAnnualAttendanceSheetUrl() ? 'green' : 'slate'}" style="font-size:10.5px;">${getAdminAnnualAttendanceSheetUrl() ? '✅ 연간 출석부 연결됨' : '미연동'}</span>
+              </div>
+              <input id="cfgAnnualAttSheetUrlInput" type="url" class="form-input" value="${escapeHtml(isManageReadOnlyUser(user) ? '' : getAdminAnnualAttendanceSheetUrl())}" placeholder="${isManageReadOnlyUser(user) ? '최고 관리자 전용 비공개' : 'https://docs.google.com/spreadsheets/d/... (연간 1~12월 출석부 시트)'}" />
+              <div style="font-size:11px; color:#64748B; margin-top:4px; line-height:1.45;">
+                • 별도 연간 출석부 구글 시트 주소를 넣어 두면 <b>주일 정기 예배 출석이 주간 출석부와 함께 연간 출석부(1/0 · 출석율)에도 자동 동기화</b>됩니다. (특별 행사는 주간 시트에만 보관 · 신규 출석자 자동 행 추가)
+              </div>
+              ${!isManageReadOnlyUser(user) && isLinked && getAdminAnnualAttendanceSheetUrl() ? (() => {
+                const annMeta = (sheetLiveInspection && sheetLiveInspection.data && sheetLiveInspection.data.annualAttendance) ? sheetLiveInspection.data.annualAttendance : null;
+                const nextYear = getKstNowInfo().y + 1;
+                return `
+                  <div style="margin-top:8px; padding:8px 10px; border-radius:10px; background:#F0FDF4; border:1px solid #BBF7D0; font-size:11.5px; color:#166534;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                      <span>${annMeta && annMeta.connected ? `<b>연결 시트:</b> ${escapeHtml(annMeta.sheetName || '연간 출석부')}${annMeta.yearTabs && annMeta.yearTabs.length ? ` (${escapeHtml(annMeta.yearTabs.join(', '))})` : ''}` : '연간 출석부 시트 연동 준비됨'}</span>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button id="syncAnnualAttNowBtn" class="btn-sm approve" type="button" style="flex:1; padding:7px 8px;" onclick="handleSyncAnnualAttendanceNow()">🔄 연간 출석부 수동 재동기화</button>
+                      <button id="initAnnualYearBtn" class="btn-sm" type="button" style="padding:7px 10px;" onclick="handleCreateAnnualYearTab(${nextYear})">📅 ${nextYear}년 양식 생성</button>
+                    </div>
+                    ${buildInlineSaveStatusHtml('annual_att_sync')}
+                  </div>
+                `;
+              })() : ''}
             </div>
             <div class="form-group" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
@@ -34439,6 +34486,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         || String(data.version || '').includes('v10.209')
         || String(data.version || '').includes('v10.212')
         || String(data.version || '').includes('v10.213')
+        || String(data.version || '').includes('v10.215')
+        || data.supportsAnnualAttendance === true
         || data.supportsCalendarColorAutoSync === true
         || data.supportsFullFcmPush === true
         || data.supportsFcmPush === true
@@ -34456,7 +34505,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         || String(data.version || '').includes('v10.112')
         || String(data.version || '').includes('v10.209')
         || String(data.version || '').includes('v10.212')
-        || String(data.version || '').includes('v10.213');
+        || String(data.version || '').includes('v10.213')
+        || String(data.version || '').includes('v10.215');
     }
 
     function isSheetResponseSevenTab(data) {
@@ -34471,7 +34521,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
 
     function isSheetResponseRebuildCapable(data) {
       if (!data || typeof data !== 'object') return false;
-      return data.supportsRebuild === true || String(data.version || '').includes('v10.48') || String(data.version || '').includes('v10.69') || String(data.version || '').includes('v10.109') || String(data.version || '').includes('v10.112') || String(data.version || '').includes('v10.209') || String(data.version || '').includes('v10.212') || String(data.version || '').includes('v10.213');
+      return data.supportsRebuild === true || String(data.version || '').includes('v10.48') || String(data.version || '').includes('v10.69') || String(data.version || '').includes('v10.109') || String(data.version || '').includes('v10.112') || String(data.version || '').includes('v10.209') || String(data.version || '').includes('v10.212') || String(data.version || '').includes('v10.213') || String(data.version || '').includes('v10.215');
     }
 
     function warnIfOldAppsScript(res) {
@@ -34485,9 +34535,11 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
     window.handleSaveSheetUrl = async () => {
       const inpEl = document.getElementById('cfgSheetUrlInput');
       const attInpEl = document.getElementById('cfgAttSheetUrlInput');
+      const annAttInpEl = document.getElementById('cfgAnnualAttSheetUrlInput');
       const logArchInpEl = document.getElementById('cfgLogArchiveSheetUrlInput');
       const url = inpEl ? inpEl.value.trim() : getAdminSheetUrl();
       const attUrl = attInpEl ? attInpEl.value.trim() : getAdminAttendanceSheetUrl();
+      const annAttUrl = annAttInpEl ? annAttInpEl.value.trim() : getAdminAnnualAttendanceSheetUrl();
       const logArchUrl = logArchInpEl ? logArchInpEl.value.trim() : getAdminLogArchiveSheetUrl();
       manageSectionOpen['sheet_main_cfg'] = true;
 
@@ -34496,8 +34548,12 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         return showToast('❌ 올바른 Google Apps Script 웹 앱 주소(https://script.google.com/macros/s/...)를 입력해 주세요.', 'err');
       }
       if (attUrl && !/\/spreadsheets\/d\/[a-zA-Z0-9-_]{20,}/.test(attUrl) && !/^[a-zA-Z0-9-_]{20,}$/.test(attUrl)) {
-        setInlineSaveStatus('sheet_url', 'err', '❌ 저장 실패: 올바른 출석부 구글 시트 주소(https://docs.google.com/spreadsheets/d/...)를 입력해 주세요.');
-        return showToast('❌ 올바른 출석부 구글 시트 주소(https://docs.google.com/spreadsheets/d/...)를 입력해 주세요.', 'err');
+        setInlineSaveStatus('sheet_url', 'err', '❌ 저장 실패: 올바른 주간 출석부 구글 시트 주소(https://docs.google.com/spreadsheets/d/...)를 입력해 주세요.');
+        return showToast('❌ 올바른 주간 출석부 구글 시트 주소(https://docs.google.com/spreadsheets/d/...)를 입력해 주세요.', 'err');
+      }
+      if (annAttUrl && !/\/spreadsheets\/d\/[a-zA-Z0-9-_]{20,}/.test(annAttUrl) && !/^[a-zA-Z0-9-_]{20,}$/.test(annAttUrl)) {
+        setInlineSaveStatus('sheet_url', 'err', '❌ 저장 실패: 올바른 연간 출석부 구글 시트 주소(https://docs.google.com/spreadsheets/d/...)를 입력해 주세요.');
+        return showToast('❌ 올바른 연간 출석부 구글 시트 주소(https://docs.google.com/spreadsheets/d/...)를 입력해 주세요.', 'err');
       }
       if (logArchUrl && !/\/spreadsheets\/d\/[a-zA-Z0-9-_]{20,}/.test(logArchUrl) && !/^[a-zA-Z0-9-_]{20,}$/.test(logArchUrl)) {
         setInlineSaveStatus('sheet_url', 'err', '❌ 저장 실패: 올바른 로그 백업 구글 시트 주소(https://docs.google.com/spreadsheets/d/...)를 입력해 주세요.');
@@ -34517,6 +34573,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         batch.set(db.collection('config').doc('sheetSecret'), {
           url,
           attendanceSheetUrl: attUrl,
+          annualAttendanceSheetUrl: annAttUrl,
           logArchiveSheetUrl: logArchUrl,
           updatedAt: formatKstDateTime(),
           updatedTs: Date.now(),
@@ -34528,6 +34585,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         await batch.commit();
         adminSheetUrl = url;
         adminAttendanceSheetUrl = attUrl;
+        adminAnnualAttendanceSheetUrl = annAttUrl;
         adminLogArchiveSheetUrl = logArchUrl;
         sheetAutoInspectedUrl = url;
         if (url) {
@@ -34614,6 +34672,109 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           liveBtn.disabled = false;
           liveBtn.textContent = '💾 연동 주소 저장';
         }
+      }
+    };
+
+    window.handleSyncAnnualAttendanceNow = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const url = getAdminSheetUrl();
+      const annUrl = getAdminAnnualAttendanceSheetUrl();
+      if (!url) return showToast('먼저 Google Apps Script 웹 앱 URL을 저장해 주세요.', 'warn');
+      if (!annUrl) return showToast('먼저 연간 출석부 전용 구글 시트 주소를 저장해 주세요.', 'warn');
+
+      const weeklySheets = buildAllWeeklySheetsForSync(false).filter(w => w && !w.isSpecial);
+      if (weeklySheets.length === 0) {
+        setInlineSaveStatus('annual_att_sync', 'warn', '⚠️ 아직 앱에 기록된 주일 예배 출석 데이터가 없습니다.');
+        return showToast('아직 앱에 기록된 주일 예배 출석 데이터가 없습니다.', 'warn');
+      }
+
+      const btn = document.getElementById('syncAnnualAttNowBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 연간 출석부 동기화 중...'; }
+      setInlineSaveStatus('annual_att_sync', 'loading', `⏳ 주일 예배 ${weeklySheets.length}개 주차를 연간 출석부 시트에 동기화하고 있습니다...`);
+      try {
+        const res = await postToGoogleSheet({
+          action: 'annual_attendance_sync',
+          annualAttendanceSheetUrl: annUrl,
+          weeklySheets
+        }, url, true, 60000);
+        if (res && res.ok && res.readable && res.data && res.data.annualResult) {
+          const ar = res.data.annualResult;
+          sheetLiveInspection = { ok: true, readable: true, data: res.data, checkedAt: formatKstDateTime() };
+          const addMsg = ar.addedRows > 0 ? ` · 신규 ${ar.addedRows}명 행 추가` : '';
+          setInlineSaveStatus('annual_att_sync', 'ok', `✅ [${ar.sheetName || '연간 출석부'}] 주일 ${ar.syncedWeeks}주 동기화 완료!${addMsg}`);
+          showToast(`✅ 연간 출석부 주일 ${ar.syncedWeeks}주 동기화 완료!${addMsg}`, 'ok');
+          recordAuditLog({
+            actorType: 'admin',
+            category: '출석',
+            action: '연간 출석부 수동 재동기화',
+            target: ar.sheetName || '연간 출석부',
+            detail: `주일 ${ar.syncedWeeks}주 반영${addMsg}`
+          });
+          if (currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
+            renderManageSheet(document.getElementById('manageContent'), user);
+          }
+        } else {
+          const errMsg = (res && res.data && res.data.error) ? String(res.data.error) : `최신 Apps Script(${SHEET_SCHEMA_VERSION}) 새 버전 배포 및 연간 시트 편집 권한을 확인해 주세요.`;
+          setInlineSaveStatus('annual_att_sync', 'err', `❌ 연간 출석부 동기화 실패: ${errMsg}`);
+          showToast(`❌ ${errMsg}`, 'err');
+        }
+      } catch (err) {
+        setInlineSaveStatus('annual_att_sync', 'err', '❌ 연간 출석부 동기화 중 통신 오류가 발생했습니다.');
+        showToast('❌ 연간 출석부 동기화 중 오류가 발생했습니다.', 'err');
+      } finally {
+        const liveBtn = document.getElementById('syncAnnualAttNowBtn');
+        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = '🔄 연간 출석부 수동 재동기화'; }
+      }
+    };
+
+    window.handleCreateAnnualYearTab = async (defaultYear) => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const url = getAdminSheetUrl();
+      const annUrl = getAdminAnnualAttendanceSheetUrl();
+      if (!url || !annUrl) return showToast('먼저 Apps Script URL과 연간 출석부 시트 주소를 저장해 주세요.', 'warn');
+
+      const yDefault = Number(defaultYear || (getKstNowInfo().y + 1));
+      const inputStr = prompt(`새로 생성할 연간 출석부 연도를 입력해 주세요 (예: ${yDefault}).\n직전 연도 명단과 셀 구성을 승계해 52주 일요일 양식을 자동 생성합니다.`, String(yDefault));
+      if (inputStr === null) return;
+      const year = Number(String(inputStr).trim());
+      if (!Number.isInteger(year) || year < 2020 || year > 2100) {
+        return showToast('올바른 4자리 연도(예: 2027)를 입력해 주세요.', 'warn');
+      }
+
+      const btn = document.getElementById('initAnnualYearBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 양식 생성 중...'; }
+      setInlineSaveStatus('annual_att_sync', 'loading', `⏳ ${year}년 연간 출석부(1~12월 일요일) 탭을 생성하는 중입니다...`);
+      try {
+        const res = await postToGoogleSheet({
+          action: 'annual_attendance_init_year',
+          annualAttendanceSheetUrl: annUrl,
+          year,
+          weeklyTemplate: buildWeeklyTemplateForGas()
+        }, url, true, 45000);
+        if (res && res.ok && res.readable && res.data && res.data.annualInitResult) {
+          const ir = res.data.annualInitResult;
+          sheetLiveInspection = { ok: true, readable: true, data: res.data, checkedAt: formatKstDateTime() };
+          const msg = ir.created
+            ? `✅ ${year}년 연간 출석부 [${ir.tabName}] 탭 생성 완료! (${ir.weeks}주 · 명단 ${ir.memberCount}명 승계)`
+            : `ℹ️ ${ir.message || `${year}년 탭이 이미 존재합니다.`}`;
+          setInlineSaveStatus('annual_att_sync', ir.created ? 'ok' : 'warn', msg);
+          showToast(msg, ir.created ? 'ok' : 'warn');
+          if (currentMainTab === 'manage' && currentManageSubTab === 'sheet') {
+            renderManageSheet(document.getElementById('manageContent'), user);
+          }
+        } else {
+          const errMsg = (res && res.data && res.data.error) ? String(res.data.error) : `최신 Apps Script(${SHEET_SCHEMA_VERSION}) 배포 상태를 확인해 주세요.`;
+          setInlineSaveStatus('annual_att_sync', 'err', `❌ 연도 양식 생성 실패: ${errMsg}`);
+          showToast(`❌ ${errMsg}`, 'err');
+        }
+      } catch (err) {
+        setInlineSaveStatus('annual_att_sync', 'err', '❌ 연도 양식 생성 중 통신 오류가 발생했습니다.');
+        showToast('❌ 연도 양식 생성 중 오류가 발생했습니다.', 'err');
+      } finally {
+        const liveBtn = document.getElementById('initAnnualYearBtn');
+        if (liveBtn) { liveBtn.disabled = false; liveBtn.textContent = `📅 ${getKstNowInfo().y + 1}년 양식 생성`; }
       }
     };
 
