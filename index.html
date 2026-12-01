@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=328" />
+  <link rel="manifest" href="./manifest.json?v=329" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=328" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=328" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=329" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=329" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=328" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=329" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8244,8 +8244,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 328;
-    const APP_CACHE_NAME = 'right-youth-app-v10.228';
+    const APP_CLIENT_BUILD = 329;
+    const APP_CACHE_NAME = 'right-youth-app-v10.229';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8272,6 +8272,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.229',
+        date: '2026.12.01',
+        added: [],
+        removed: [],
+        changed: ['설교 · CCM 월 전체 보기(month:YYYY-MM) 선택 시 NEW 배지 자동 읽음 처리 및 상단 등록 버튼 날짜 기본값 연동 보완']
+      },
       {
         version: 'v10.228',
         date: '2026.12.01',
@@ -9757,7 +9764,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=328" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=329" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9781,8 +9788,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=328', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=328', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=329', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=329', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -20826,7 +20833,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=328" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=329" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -41466,8 +41473,11 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           const wType = getSermonWorshipType(v);
           const sInfo = getVideoSermonDateInfo(v);
           if (sermonCatFilter !== '전체' && wType.key !== sermonCatFilter) return false;
-          if (sermonSubTabFilter && sermonSubTabFilter !== '전체' && sInfo.key !== sermonSubTabFilter) return false;
-          return true;
+          if (!sermonSubTabFilter || sermonSubTabFilter === '전체') return true;
+          if (sermonSubTabFilter.startsWith('month:')) {
+            return extractMonthGroupFromDateTab(sInfo).monthKey === sermonSubTabFilter.slice('month:'.length);
+          }
+          return sInfo.key === sermonSubTabFilter;
         });
         const unread = visible.filter(isVideoUnread);
         if (unread.length === 0) return false;
@@ -41478,7 +41488,11 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         const approved = (videoItems || []).filter(v => v.status === 'approved' && isCcmVideo(v));
         const visible = approved.filter(v => {
           if (ccmSubTabFilter === '전체' || !ccmSubTabFilter) return true;
-          return getVideoContiInfo(v).key === ccmSubTabFilter;
+          const cInfo = getVideoContiInfo(v);
+          if (ccmSubTabFilter.startsWith('month:')) {
+            return extractMonthGroupFromDateTab(cInfo).monthKey === ccmSubTabFilter.slice('month:'.length);
+          }
+          return cInfo.key === ccmSubTabFilter;
         });
         const unread = visible.filter(isVideoUnread);
         if (unread.length === 0) return false;
@@ -45738,11 +45752,13 @@ ${handleUrl}`);
       document.getElementById('videoUrlInput').value = '';
       applyVideoCategoryPermissionsUI(user);
       document.getElementById('videoCategorySelect').value = initCat;
+      const isSingleSermonFilter = !!(sermonSubTabFilter && sermonSubTabFilter !== '전체' && sermonSubTabFilter !== '__legacy__' && !sermonSubTabFilter.startsWith('month:'));
+      const isSingleCcmFilter = !!(ccmSubTabFilter && ccmSubTabFilter !== '전체' && ccmSubTabFilter !== '__legacy__' && !ccmSubTabFilter.startsWith('month:'));
       const initSermonDateKey = (initCat !== 'CCM')
-        ? (defaultDateKey || ((currentMainTab === 'sermon' && sermonSubTabFilter && sermonSubTabFilter !== '전체' && sermonSubTabFilter !== '__legacy__') ? sermonSubTabFilter : ''))
+        ? (defaultDateKey || ((currentMainTab === 'sermon' && isSingleSermonFilter) ? sermonSubTabFilter : ''))
         : '';
       const initCcmDateKey = (initCat === 'CCM')
-        ? (defaultDateKey || ((currentMainTab === 'ccm' && ccmSubTabFilter && ccmSubTabFilter !== '전체' && ccmSubTabFilter !== '__legacy__') ? ccmSubTabFilter : ''))
+        ? (defaultDateKey || ((currentMainTab === 'ccm' && isSingleCcmFilter) ? ccmSubTabFilter : ''))
         : '';
       populateVideoSermonTabSelect(initSermonDateKey, '');
       populateVideoCcmTabSelect(initCcmDateKey, '', 0);
