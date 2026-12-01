@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=325" />
+  <link rel="manifest" href="./manifest.json?v=326" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=325" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=325" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=326" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=326" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=325" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=326" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8244,8 +8244,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 325;
-    const APP_CACHE_NAME = 'right-youth-app-v10.225';
+    const APP_CLIENT_BUILD = 326;
+    const APP_CACHE_NAME = 'right-youth-app-v10.226';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8272,6 +8272,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.226',
+        date: '2026.12.01',
+        added: [],
+        removed: [],
+        changed: ['회원 이름 직접 변경(handleSubmitMemberRename) 확인 문구 내 줄바꿈 이스케이프 누락으로 발생하던 앱 초기화 SyntaxError 수정']
+      },
       {
         version: 'v10.225',
         date: '2026.12.01',
@@ -9736,7 +9743,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=325" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=326" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9760,8 +9767,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=325', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=325', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=326', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=326', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -20640,7 +20647,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=325" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=326" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -29062,15 +29069,11 @@
         return;
       }
 
-      const cellNote = shouldSyncCell ? '
-• 셀 명단(주간 출석부)의 이름도 함께 변경됩니다.' : '';
+      const cellNote = shouldSyncCell ? '\n• 셀 명단(주간 출석부)의 이름도 함께 변경됩니다.' : '';
       const loginNote = m.status === 'approved'
-        ? '
-• 대상 회원에게 알림이 전송되며, 다음 로그인부터 새 이름으로 로그인하게 됩니다.'
-        : '
-• 다음 로그인부터 새 이름으로 로그인하게 됩니다.';
-      if (!confirm(`[${oldName}]님의 이름을 [${newName}](으)로 직접 변경할까요?${loginNote}${cellNote}
-• 변경 기록이 [로그] 탭과 구글 시트에 저장됩니다.`)) return;
+        ? '\n• 대상 회원에게 알림이 전송되며, 다음 로그인부터 새 이름으로 로그인하게 됩니다.'
+        : '\n• 다음 로그인부터 새 이름으로 로그인하게 됩니다.';
+      if (!confirm(`[${oldName}]님의 이름을 [${newName}](으)로 직접 변경할까요?${loginNote}${cellNote}\n• 변경 기록이 [로그] 탭과 구글 시트에 저장됩니다.`)) return;
 
       const actorName = currentAdminName || '관리자';
       const nowInfo = getKstNowInfo();
