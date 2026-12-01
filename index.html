@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=324" />
+  <link rel="manifest" href="./manifest.json?v=325" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=324" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=324" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=325" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=325" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=324" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=325" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -7618,6 +7618,49 @@
     </div>
   </div>
 
+  <!-- 관리자: 회원 이름 직접 변경 모달 (로그인 ID·셀 명단·보안 로그·구글 시트 자동 연동) -->
+  <div id="memberRenameModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="memberRenameModalTitle" class="modal-title">회원 이름 변경</h3>
+        <button class="close-btn" data-close="memberRenameModal">✕</button>
+      </div>
+      <input type="hidden" id="renameMemberTargetId" />
+      <div id="memberRenamePickerGroup" class="form-group hidden">
+        <label class="form-label" for="memberRenameSelect">이름을 변경할 회원 선택</label>
+        <input id="memberRenameSearchInput" class="form-input" style="margin-bottom:6px; padding:8px 11px; font-size:13px;" placeholder="회원 이름·역할 검색..." oninput="filterMemberRenameSelect(this.value)" />
+        <select id="memberRenameSelect" class="form-select" onchange="onMemberRenameSelectChange()"></select>
+      </div>
+      <div id="memberRenameTargetInfo" class="info-box" style="margin-top:0; margin-bottom:10px;"></div>
+      <div id="memberRenameWarnBox" class="info-box warn" style="margin-top:0; margin-bottom:12px;">
+        관리자가 회원 이름을 변경하면 <b>비밀번호 변경 없이 다음 로그인부터 새 이름으로 로그인</b>하게 되며, <b>[로그]</b> 탭과 <b>구글 시트(이름 변경 로그·회원 명단)</b>에 자동 기록됩니다.
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="memberRenameNewInput">새 회원 성명 (2~10글자 · 필수)</label>
+        <input id="memberRenameNewInput" class="form-input" maxlength="10" placeholder="변경할 새 성명을 입력하세요" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleSubmitMemberRename();}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="memberRenameReasonInput">변경 사유 (선택 · 로그에 기록)</label>
+        <div class="quick-preset-row" style="margin-bottom:7px;">
+          <button class="quick-preset-chip" type="button" onclick="applyMemberRenameReasonPreset('가입 시 오타 수정')">오타 수정</button>
+          <button class="quick-preset-chip" type="button" onclick="applyMemberRenameReasonPreset('개명 반영')">개명</button>
+          <button class="quick-preset-chip" type="button" onclick="applyMemberRenameReasonPreset('실명 표기 통일')">실명 통일</button>
+          <button class="quick-preset-chip" type="button" onclick="applyMemberRenameReasonPreset('동명이인 구분')">동명이인 구분</button>
+        </div>
+        <input id="memberRenameReasonInput" class="form-input" maxlength="100" placeholder="사유가 있다면 간단히 입력해 주세요 (선택)" autocomplete="off" />
+      </div>
+      <label id="memberRenameCellSyncRow" class="checkbox-row hidden" style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:11px; padding:9px 11px; margin:0 0 10px; cursor:pointer;">
+        <input type="checkbox" id="memberRenameCellSyncCheck" checked />
+        <span id="memberRenameCellSyncText" style="font-size:12px; color:#14532D;">셀 명단(주간 출석부)에 등록된 이름도 함께 변경</span>
+      </label>
+      <div id="memberRenameError" class="login-error"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button id="submitMemberRenameBtn" class="btn-full btn-dark" type="button" style="flex:1; padding:12px;" onclick="handleSubmitMemberRename()">이름 변경 및 로그 기록</button>
+        <button class="btn-outline" type="button" data-close="memberRenameModal">취소</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 관리자: 관리자 역할 변경 → 일반 회원 전환 모달 -->
   <div id="adminChangeRoleModal" class="modal-backdrop">
     <div class="modal">
@@ -8201,8 +8244,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 324;
-    const APP_CACHE_NAME = 'right-youth-app-v10.224';
+    const APP_CLIENT_BUILD = 325;
+    const APP_CACHE_NAME = 'right-youth-app-v10.225';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8229,6 +8272,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.225',
+        date: '2026.12.01',
+        added: ['관리자 회원 이름 직접 변경 기능 추가 (역할 설정 · 회원 승인 탭 지원, 로그인 정보·셀 명단·보안 로그·구글 시트·대상 회원 푸시 자동 연동)'],
+        removed: [],
+        changed: ['신규/재가입 승인 대기 및 보류 신청 회원도 승인 전 이름 오타를 관리자가 바로 수정 가능']
+      },
       {
         version: 'v10.224',
         date: '2026.12.01',
@@ -9686,7 +9736,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=324" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=325" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9710,8 +9760,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=324', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=324', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=325', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=325', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -14871,11 +14921,14 @@
           const curRes = myMemberDoc.lastRenameResult || null;
           const curResultTs = curRes ? Number(curRes.ts || 0) : 0;
           if (prevName && myMemberDoc.name !== prevName) {
-            showToast(`✅ 이름 변경이 승인되었습니다! 이제 [${myMemberDoc.name}]님으로 표시됩니다.`);
+            const isAdminDirect = !!(curRes && curRes.status === 'admin_direct');
+            showToast(isAdminDirect
+              ? `✅ 관리자가 회원님의 이름을 [${myMemberDoc.name}](으)로 변경했습니다.`
+              : `✅ 이름 변경이 승인되었습니다! 이제 [${myMemberDoc.name}]님으로 표시됩니다.`);
             dispatchAppNotification({
               type: 'notice',
               icon: '✅',
-              title: '이름 변경 승인 완료',
+              title: isAdminDirect ? '관리자 이름 변경 안내' : '이름 변경 승인 완료',
               body: `${prevName} → ${myMemberDoc.name} (다음 로그인부터 새 이름으로 로그인해 주세요)`,
               onClick: () => { openAccountModal(); }
             });
@@ -20587,7 +20640,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=324" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=325" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -22408,8 +22461,9 @@
               </select>
               <input id="approveRoleCustom-${m.id}" class="form-input" style="flex:1; min-width:110px; padding:5px 8px; font-size:12px;" maxlength="16" placeholder="또는 새 역할 직접 입력" />
             </div>
-            <div style="display:flex; gap:6px; margin-top:10px;">
-              <button class="btn-sm approve" style="flex:1; padding:9px;" onclick="approveMemberWithRole('${escapeJsAttr(m.id)}')">✅ 역할 부여 및 승인</button>
+            <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+              <button class="btn-sm approve" style="flex:1 1 130px; padding:9px;" onclick="approveMemberWithRole('${escapeJsAttr(m.id)}')">✅ 역할 부여 및 승인</button>
+              <button class="btn-sm" style="padding:9px 10px;" type="button" onclick="openMemberRenameModal('${escapeJsAttr(m.id)}')">✏️ 이름</button>
               <button class="btn-sm" style="padding:9px 11px;" onclick="rejectMember('${escapeJsAttr(m.id)}')">보류</button>
               <button class="btn-sm danger" style="padding:9px 11px;" onclick="deleteMember('${escapeJsAttr(m.id)}')">삭제</button>
             </div>
@@ -22487,6 +22541,7 @@
             key: 'members_rename',
             titleHtml: '✏️ 이름 변경 승인 대기',
             badgeHtml: `<span class="tag ${renamePending.length > 0 ? 'warm' : 'slate'}">${renamePending.length}건</span>`,
+            actionHtml: `<button class="btn-sm primary" type="button" onclick="openMemberRenameModal()">✏️ 회원 이름 직접 변경</button>`,
             defaultOpen: renameDefaultOpen,
             marginTop: f === 'all' ? '10px' : ''
           })}
@@ -22583,7 +22638,8 @@
                         <div class="member-name">${escapeHtml(m.name)}</div>
                         <div class="member-meta">${escapeHtml(m.createdAt)} 신청</div>
                       </div>
-                      <div style="display:flex; gap:6px;">
+                      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                        <button class="btn-sm" type="button" onclick="openMemberRenameModal('${escapeJsAttr(m.id)}')">✏️ 이름</button>
                         <button class="btn-sm approve" onclick="approveMemberWithRole('${escapeJsAttr(m.id)}')">승인</button>
                         <button class="btn-sm danger" onclick="deleteMember('${escapeJsAttr(m.id)}')">삭제</button>
                       </div>
@@ -23537,6 +23593,7 @@
                 ${roleOptionsHtml(r.id)}
               </select>
               <button class="btn-sm" type="button" title="역할 직접 입력" onclick="promptCustomRoleForMember('${escapeJsAttr(m.id)}')">✏️ 역할입력</button>
+              <button class="btn-sm" type="button" title="회원 이름 변경" onclick="openMemberRenameModal('${escapeJsAttr(m.id)}')">✏️ 이름 변경</button>
               ${isNewcomer ? `<button class="btn-sm primary" onclick="openReleaseNewcomerModal('${escapeJsAttr(m.id)}')">💐 새신자 해제</button>` : ''}
               ${!isSelf ? `<button class="btn-sm warn" onclick="initMemberPasswordReset('${escapeJsAttr(m.id)}')">비번 초기화</button>` : ''}
               ${!isSelf ? `<button class="btn-sm danger" onclick="deleteMember('${escapeJsAttr(m.id)}')">삭제</button>` : ''}
@@ -24240,10 +24297,11 @@
             ❌ 이전 이름 변경 신청(<b>${escapeHtml(lastRes.requestedName || '')}</b>)이 거절되어 기존 이름(<b>${escapeHtml(user.name)}</b>)이 유지되었습니다.${lastRes.at ? ` (${escapeHtml(lastRes.at)})` : ''}
           </div>
         `;
-      } else if (lastRes && lastRes.status === 'approved') {
+      } else if (lastRes && (lastRes.status === 'approved' || lastRes.status === 'admin_direct')) {
+        const prefixTxt = lastRes.status === 'admin_direct' ? '관리자가 이름을' : '이름이';
         resultNoticeHtml = `
           <div style="background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; border-radius:9px; padding:8px 10px; font-size:11.5px; line-height:1.45; margin-bottom:8px;">
-            ✅ 이름이 <b>${escapeHtml(lastRes.oldName || '')} → ${escapeHtml(lastRes.newName || user.name)}</b>(으)로 변경되었습니다. 다음 로그인부터 새 이름으로 로그인해 주세요.
+            ✅ ${prefixTxt} <b>${escapeHtml(lastRes.oldName || '')} → ${escapeHtml(lastRes.newName || user.name)}</b>(으)로 변경했습니다. 다음 로그인부터 새 이름으로 로그인해 주세요.${lastRes.reason ? `<br><span style="opacity:0.9;">사유: ${escapeHtml(lastRes.reason)}</span>` : ''}
           </div>
         `;
       }
@@ -28752,6 +28810,407 @@
         showToast(`[${oldName}]님의 이름 변경 신청을 거절(기존 이름 유지)하고 보안 로그에 기록했습니다.`);
       } catch (err) {
         handleDbError(err, '회원 이름 변경 거절');
+      }
+    };
+
+    // --- 관리자: 회원 이름 직접 변경 (승인/대기/보류 회원 지원 · 로그인 ID/셀 명단/로그/시트/푸시 연동) ---
+    function findMemberInCellRoster(targetName) {
+      const nm = String(targetName || '').trim();
+      if (!nm) return [];
+      const roster = getCellRosterConfig();
+      const hits = [];
+      if (Array.isArray(roster.newcomerMembers) && roster.newcomerMembers.includes(nm)) {
+        hits.push(roster.newcomerCellName || '새가족 셀');
+      }
+      (Array.isArray(roster.cells) ? roster.cells : []).forEach(c => {
+        if (c && Array.isArray(c.members) && c.members.includes(nm)) {
+          hits.push(c.name || '셀');
+        }
+      });
+      if (Array.isArray(roster.staffMembers) && roster.staffMembers.includes(nm)) {
+        hits.push(roster.staffTitle || '교역자 및 교사');
+      }
+      return hits;
+    }
+
+    function replaceNameInCellRoster(oldName, newName) {
+      const oNm = String(oldName || '').trim();
+      const nNm = String(newName || '').trim();
+      const cur = getCellRosterConfig();
+      if (!oNm || !nNm || oNm === nNm) return { changed: false, nextRoster: cur };
+      let changed = false;
+      const replaceArr = (arr) => {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        const seen = new Set();
+        arr.forEach(item => {
+          const raw = String(item || '').trim();
+          if (!raw) return;
+          const mapped = raw === oNm ? nNm : raw;
+          if (raw === oNm) changed = true;
+          if (!seen.has(mapped)) {
+            seen.add(mapped);
+            out.push(mapped);
+          }
+        });
+        return out;
+      };
+      const nextRoster = {
+        ...cur,
+        newcomerMembers: replaceArr(cur.newcomerMembers),
+        cells: (Array.isArray(cur.cells) ? cur.cells : []).map(c => ({
+          ...c,
+          members: replaceArr(c && c.members)
+        })),
+        staffMembers: replaceArr(cur.staffMembers)
+      };
+      return { changed, nextRoster };
+    }
+
+    function getMemberStatusBadgeForRename(status) {
+      if (status === 'approved') return '<span class="tag green" style="font-size:10px; padding:2px 6px;">승인 회원</span>';
+      if (status === 'pending') return '<span class="tag warm" style="font-size:10px; padding:2px 6px;">가입 대기</span>';
+      if (status === 'rejected') return '<span class="tag red" style="font-size:10px; padding:2px 6px;">보류</span>';
+      if (status === 'reset_pending') return '<span class="tag warm" style="font-size:10px; padding:2px 6px;">비번 초기화 대기</span>';
+      return '<span class="tag slate" style="font-size:10px; padding:2px 6px;">기타</span>';
+    }
+
+    function getEligibleMembersForDirectRename() {
+      const rank = { approved: 0, pending: 1, rejected: 2 };
+      return (members || [])
+        .filter(m => m && m.status !== 'removed' && m.status !== 'reset_pending')
+        .sort((a, b) => {
+          const ra = rank[a.status] !== undefined ? rank[a.status] : 9;
+          const rb = rank[b.status] !== undefined ? rank[b.status] : 9;
+          if (ra !== rb) return ra - rb;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+        });
+    }
+
+    function renderMemberRenameModalTarget(memberId) {
+      const m = members.find(x => String(x.id) === String(memberId));
+      const hiddenEl = document.getElementById('renameMemberTargetId');
+      const infoEl = document.getElementById('memberRenameTargetInfo');
+      const cellRow = document.getElementById('memberRenameCellSyncRow');
+      const cellText = document.getElementById('memberRenameCellSyncText');
+      const cellCheck = document.getElementById('memberRenameCellSyncCheck');
+      const submitBtn = document.getElementById('submitMemberRenameBtn');
+      if (hiddenEl) hiddenEl.value = m ? String(m.id) : '';
+      if (!m) {
+        if (infoEl) infoEl.innerHTML = '<div style="color:#64748B;">이름을 변경할 회원을 선택해 주세요.</div>';
+        if (cellRow) cellRow.classList.add('hidden');
+        if (submitBtn) submitBtn.disabled = true;
+        return;
+      }
+      if (submitBtn) submitBtn.disabled = false;
+      const r = getRoleById(m.roleId);
+      const pendingHint = m.pendingName
+        ? `<div style="margin-top:4px; color:#B45309;"><b>⏳ 본인 이름 변경 신청 대기 중:</b> ${escapeHtml(m.pendingName)} <button class="btn-sm" type="button" style="padding:2px 7px; font-size:10.5px; margin-left:4px;" onclick="fillMemberRenameInput('${escapeJsAttr(m.pendingName)}')">이 이름 채우기</button></div>`
+        : '';
+      if (infoEl) {
+        infoEl.innerHTML = `
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <b>변경 대상:</b>
+            <span>${escapeHtml(m.name)}</span>
+            <span class="role-pill" style="background:${sanitizeHexColor(r.color)};">${escapeHtml(r.name)}</span>
+            ${getMemberStatusBadgeForRename(m.status)}
+          </div>
+          <div style="margin-top:3px;"><b>처리 관리자 (로그 기록):</b> ${escapeHtml(currentAdminName || '관리자')}</div>
+          ${m.prevName ? `<div style="margin-top:2px; font-size:11.5px; color:#64748B;">이전 이름: ${escapeHtml(m.prevName)}</div>` : ''}
+          ${pendingHint}
+        `;
+      }
+      const matchedCells = findMemberInCellRoster(m.name);
+      if (cellRow && cellText && cellCheck) {
+        if (matchedCells.length > 0) {
+          cellRow.classList.remove('hidden');
+          cellCheck.checked = true;
+          cellText.innerHTML = `<b>셀 명단(주간 출석부) 이름도 함께 변경</b><br><span style="font-size:11px; color:#166534;">등록 위치: ${escapeHtml(matchedCells.join(', '))} (연간 시트는 추후 [셀 재정렬] 버튼으로 반영)</span>`;
+        } else {
+          cellRow.classList.add('hidden');
+          cellCheck.checked = false;
+        }
+      }
+    }
+
+    window.fillMemberRenameInput = (val) => {
+      const inp = document.getElementById('memberRenameNewInput');
+      if (inp) {
+        inp.value = String(val || '').trim();
+        inp.focus();
+      }
+    };
+
+    window.applyMemberRenameReasonPreset = (txt) => {
+      const inp = document.getElementById('memberRenameReasonInput');
+      if (inp) inp.value = String(txt || '').trim();
+    };
+
+    window.filterMemberRenameSelect = (query = '') => {
+      const sel = document.getElementById('memberRenameSelect');
+      if (!sel) return;
+      const q = String(query || '').trim().toLowerCase();
+      const prevVal = sel.value || String((document.getElementById('renameMemberTargetId') || {}).value || '');
+      const list = getEligibleMembersForDirectRename().filter(m => {
+        if (!q) return true;
+        const rName = getRoleById(m.roleId).name || '';
+        return `${m.name || ''} ${m.prevName || ''} ${rName}`.toLowerCase().includes(q);
+      });
+      if (list.length === 0) {
+        sel.innerHTML = '<option value="">검색 결과에 해당하는 회원이 없습니다</option>';
+        renderMemberRenameModalTarget('');
+        return;
+      }
+      const statusTxt = (st) => st === 'approved' ? '승인' : (st === 'pending' ? '가입대기' : (st === 'rejected' ? '보류' : st));
+      sel.innerHTML = list.map(m => {
+        const rName = getRoleById(m.roleId).name;
+        return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(rName)} · ${statusTxt(m.status)})</option>`;
+      }).join('');
+      const keep = list.some(m => String(m.id) === String(prevVal)) ? prevVal : String(list[0].id);
+      sel.value = keep;
+      renderMemberRenameModalTarget(keep);
+    };
+
+    window.onMemberRenameSelectChange = () => {
+      const sel = document.getElementById('memberRenameSelect');
+      renderMemberRenameModalTarget(sel ? sel.value : '');
+    };
+
+    window.openMemberRenameModal = (memberId = '') => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return showToast('최고 관리자만 회원 이름을 변경할 수 있습니다.');
+      const pickerGroup = document.getElementById('memberRenamePickerGroup');
+      const searchEl = document.getElementById('memberRenameSearchInput');
+      const newInp = document.getElementById('memberRenameNewInput');
+      const reasonInp = document.getElementById('memberRenameReasonInput');
+      const errEl = document.getElementById('memberRenameError');
+      if (errEl) errEl.classList.remove('show');
+      if (newInp) newInp.value = '';
+      if (reasonInp) reasonInp.value = '';
+      if (searchEl) searchEl.value = '';
+
+      if (memberId) {
+        const target = members.find(x => String(x.id) === String(memberId));
+        if (!target || target.status === 'removed') {
+          return showToast('이름을 변경할 회원 정보를 찾을 수 없습니다.');
+        }
+        if (target.status === 'reset_pending') {
+          return showToast('비밀번호 초기화 대기 중인 회원은 초기화 완료 또는 취소 후 이름을 변경해 주세요.', 'warn');
+        }
+        if (pickerGroup) pickerGroup.classList.add('hidden');
+        document.getElementById('memberRenameModalTitle').textContent = '회원 이름 변경';
+        renderMemberRenameModalTarget(target.id);
+      } else {
+        const list = getEligibleMembersForDirectRename();
+        if (list.length === 0) {
+          return showToast('이름을 변경할 수 있는 회원이 없습니다.');
+        }
+        if (pickerGroup) pickerGroup.classList.remove('hidden');
+        document.getElementById('memberRenameModalTitle').textContent = '회원 이름 직접 변경';
+        filterMemberRenameSelect('');
+      }
+
+      document.getElementById('memberRenameModal').classList.add('open');
+      setTimeout(() => {
+        if (newInp) newInp.focus();
+      }, 60);
+    };
+
+    window.handleSubmitMemberRename = async () => {
+      const user = getCurrentUser();
+      if (!user || !user.isSuperAdmin) return;
+      const errEl = document.getElementById('memberRenameError');
+      if (errEl) errEl.classList.remove('show');
+
+      const targetId = String((document.getElementById('renameMemberTargetId') || {}).value || '').trim();
+      const newName = String((document.getElementById('memberRenameNewInput') || {}).value || '').trim();
+      const cleanReason = String((document.getElementById('memberRenameReasonInput') || {}).value || '').trim();
+      const syncCellCheck = document.getElementById('memberRenameCellSyncCheck');
+      const shouldSyncCell = !!(syncCellCheck && syncCellCheck.checked && !document.getElementById('memberRenameCellSyncRow').classList.contains('hidden'));
+
+      const m = members.find(x => String(x.id) === targetId);
+      if (!m || m.status === 'removed') {
+        if (errEl) { errEl.textContent = '이름을 변경할 대상 회원을 선택해 주세요.'; errEl.classList.add('show'); }
+        return;
+      }
+      if (m.status === 'reset_pending') {
+        if (errEl) { errEl.textContent = '비밀번호 초기화 대기 중인 회원은 초기화 완료 또는 취소 후 변경할 수 있습니다.'; errEl.classList.add('show'); }
+        return;
+      }
+      if (newName.length < 2 || newName.length > 10) {
+        if (errEl) { errEl.textContent = '회원 성명은 2~10글자 이내로 입력해 주세요.'; errEl.classList.add('show'); }
+        return;
+      }
+      if (typeof enforceInputSecurity === 'function') {
+        if (!enforceInputSecurity(newName, '회원 새 성명', true)) return;
+        if (cleanReason && !enforceInputSecurity(cleanReason, '회원 이름 변경 사유', true)) return;
+      }
+
+      const oldName = String(m.name || '').trim();
+      if (newName === oldName) {
+        if (errEl) { errEl.textContent = '현재 이름과 동일합니다. 다른 이름을 입력해 주세요.'; errEl.classList.add('show'); }
+        return;
+      }
+
+      const duplicated = members.some(other =>
+        String(other.id) !== String(m.id)
+        && other.status !== 'removed'
+        && String(other.name || '').trim() === newName
+      );
+      if (duplicated) {
+        if (errEl) { errEl.textContent = `이미 [${newName}] 이름을 사용하는 회원이 있습니다. 다른 이름을 입력해 주세요.`; errEl.classList.add('show'); }
+        return;
+      }
+
+      const cellNote = shouldSyncCell ? '
+• 셀 명단(주간 출석부)의 이름도 함께 변경됩니다.' : '';
+      const loginNote = m.status === 'approved'
+        ? '
+• 대상 회원에게 알림이 전송되며, 다음 로그인부터 새 이름으로 로그인하게 됩니다.'
+        : '
+• 다음 로그인부터 새 이름으로 로그인하게 됩니다.';
+      if (!confirm(`[${oldName}]님의 이름을 [${newName}](으)로 직접 변경할까요?${loginNote}${cellNote}
+• 변경 기록이 [로그] 탭과 구글 시트에 저장됩니다.`)) return;
+
+      const actorName = currentAdminName || '관리자';
+      const nowInfo = getKstNowInfo();
+      const nowTs = Date.now();
+      const oldHex = nameToHex(oldName);
+      const newHex = nameToHex(newName);
+      const actualAuthEmail = String(m.authEmail || hexToAuthEmail(oldHex, Number(m.authVer || 0)));
+      const oldCurVer = Math.max(await getAuthVerForHex(oldHex), Number(m.authVer || 0));
+      const roleName = getRoleById(m.roleId).name;
+
+      const btn = document.getElementById('submitMemberRenameBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '변경 및 로그 기록 중...'; }
+
+      try {
+        const batch = db.batch();
+        batch.update(db.collection('members').doc(String(m.id)), {
+          name: newName,
+          prevName: oldName,
+          authEmail: actualAuthEmail,
+          renameCount: Number(m.renameCount || 0) + 1,
+          renamedAt: nowInfo.dateTimeFull,
+          renamedBy: actorName,
+          pendingName: FieldValue.delete(),
+          pendingNameAt: FieldValue.delete(),
+          pendingNameTs: FieldValue.delete(),
+          lastRenameResult: {
+            status: 'admin_direct',
+            oldName,
+            newName,
+            reason: cleanReason,
+            by: actorName,
+            at: nowInfo.dateTimeFull,
+            ts: nowTs
+          }
+        });
+        batch.set(db.collection('authIndex').doc(newHex), {
+          loginEmail: actualAuthEmail,
+          updatedAt: nowTs
+        }, { merge: true });
+        if (oldHex !== newHex) {
+          batch.set(db.collection('authIndex').doc(oldHex), {
+            v: oldCurVer + 1,
+            loginEmail: FieldValue.delete(),
+            updatedAt: nowTs
+          }, { merge: true });
+        }
+        if (m.status === 'approved' && isNewcomerRoleId(m.roleId)) {
+          batch.set(db.collection('newcomers').doc(String(m.id)), {
+            uid: String(m.id),
+            name: newName,
+            joinedAt: m.createdAt || formatToday(),
+            addedTs: nowTs
+          });
+        }
+        const prevHist = memberHistoryMap.get(oldHex) || memberHistoryMap.get(newHex);
+        const histStatus = m.status === 'approved' ? '이름 변경' : (m.status === 'pending' ? '가입 대기 (이름 변경)' : '보류 (이름 변경)');
+        batch.set(db.collection('memberHistory').doc(newHex), {
+          name: newName,
+          prevName: oldName,
+          totalJoins: Number((prevHist && prevHist.totalJoins) || 1),
+          lastStatus: histStatus,
+          lastRole: roleName,
+          lastUpdatedAt: nowInfo.dateTime,
+          approvedBy: actorName
+        }, { merge: true });
+        await batch.commit();
+
+        let cellSyncedDone = false;
+        if (shouldSyncCell) {
+          const { changed, nextRoster } = replaceNameInCellRoster(oldName, newName);
+          if (changed) {
+            await db.collection('config').doc('cellRoster').set({
+              cellRoster: nextRoster,
+              rosterEditedTs: nowTs,
+              updatedAt: nowInfo.dateTime,
+              updatedTs: nowTs,
+              updatedBy: actorName
+            }, { merge: true });
+            adminCellRoster = nextRoster;
+            adminCellRosterEditedTs = nowTs;
+            cellSyncedDone = true;
+            if (getWeeklyAutoConfig().enabled && getAdminSheetUrl()) {
+              syncWeeklyAutoScheduleToGas(true).catch(() => {});
+            }
+          }
+        }
+
+        const detailParts = ['관리자 직접 변경'];
+        if (cleanReason) detailParts.push(`사유: ${cleanReason}`);
+        if (cellSyncedDone) detailParts.push('셀 명단 함께 반영');
+        if (m.status !== 'approved') detailParts.push(`상태: ${m.status === 'pending' ? '가입 대기' : '보류'}`);
+
+        await recordAuditLog({
+          actorType: 'admin',
+          actorName,
+          category: '회원',
+          action: '관리자 회원 이름 직접 변경',
+          target: newName,
+          beforeVal: oldName,
+          afterVal: newName,
+          detail: detailParts.join(' · '),
+          decision: 'approved'
+        });
+
+        const sheetStatus = m.status === 'approved'
+          ? '승인 (관리자 이름 변경)'
+          : (m.status === 'pending' ? '승인 대기 (이름 변경)' : '보류 (이름 변경)');
+        syncMemberEventToSheet({
+          name: newName,
+          role: roleName,
+          joinedAt: m.createdAt || nowInfo.dateTime,
+          status: sheetStatus,
+          prevName: oldName
+        });
+
+        if (m.status === 'approved') {
+          sendTargetedBackgroundPush({
+            prefKey: 'homeNews',
+            audience: 'uid',
+            targetUid: String(m.id),
+            excludeMyToken: false,
+            title: '[라이트 청년부] 관리자 이름 변경 안내',
+            body: `${oldName} → ${newName}님으로 변경되었습니다. 다음 로그인부터 새 이름으로 로그인해 주세요.`,
+            route: 'account',
+            tag: `ry-rename-adm-${m.id}`
+          });
+        }
+
+        document.getElementById('memberRenameModal').classList.remove('open');
+        showToast(cellSyncedDone
+          ? `✅ [${oldName}] → [${newName}] 이름 변경 완료! (셀 명단·보안 로그·시트 반영)`
+          : `✅ [${oldName}] → [${newName}] 이름 변경 완료! (보안 로그·시트 반영)`, 'ok');
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = `이름 변경 중 오류가 발생했습니다: ${err && err.message ? err.message : '권한 또는 네트워크 확인'}`;
+          errEl.classList.add('show');
+        }
+        handleDbError(err, '관리자 회원 이름 직접 변경');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '이름 변경 및 로그 기록'; }
       }
     };
 
