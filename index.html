@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=327" />
+  <link rel="manifest" href="./manifest.json?v=328" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=327" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=327" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=328" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=328" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -6020,7 +6020,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=327" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=328" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8244,8 +8244,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 327;
-    const APP_CACHE_NAME = 'right-youth-app-v10.227';
+    const APP_CLIENT_BUILD = 328;
+    const APP_CACHE_NAME = 'right-youth-app-v10.228';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8272,6 +8272,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.228',
+        date: '2026.12.01',
+        added: ['설교 · CCM 주간 날짜 탭을 연·월별 묶음 + 주간 날짜 드롭다운 선택 UI로 개편 (영상 누적 시에도 1~2줄 높이 유지)'],
+        removed: [],
+        changed: ['이용자 가이드 본문 문장 속 잔여 이모지(🔑, 🔔, 🎙️, 🎵)를 텍스트·SVG 아이콘 표기로 정리']
+      },
       {
         version: 'v10.227',
         date: '2026.12.01',
@@ -9750,7 +9757,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=327" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=328" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9774,8 +9781,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=327', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=327', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=328', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=328', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -16731,9 +16738,9 @@
           sub: `하단 ${getTabLabel('sermon')}·${getTabLabel('ccm')} 탭 예배 구분·날짜 순서 변경 및 주간 찬양 콘티 시청`,
           keywords: `${getTabLabel('sermon')} ${getTabLabel('ccm')} 설교 CCM 찬양 콘티 날짜 순서 최신순 오래된순 예배 구분 유튜브 영상 재생`,
           steps: [
-            `<b>${escapeHtml(getTabLabel('sermon'))} 탭 (${escapeHtml(getTabIcon('sermon'))}):</b> <b>라이트 청년부 예배</b>와 <b>구미제일감리교회 예배</b> 필터 및 주간 날짜 탭(예: 11월 29일 주일)으로 원하는 설교 영상을 편하게 찾아 시청할 수 있습니다.`,
-            `<b>${escapeHtml(getTabLabel('ccm'))} 탭 (${escapeHtml(getTabIcon('ccm'))}):</b> 관리자가 등록한 주일·예배 날짜 탭을 누르면 그 주 찬양 콘티 곡들을 순서대로 미리 들을 수 있습니다.`,
-            `<b>날짜 순서 변경:</b> 설교·찬양 날짜 선택 바 우측의 <b>[⇅ 최신순 / ⇅ 오래된순]</b> 버튼을 눌러 원하는 날짜 순서로 바꿔 볼 수 있습니다.`
+            `<b>${escapeHtml(getTabLabel('sermon'))} 탭:</b> <b>라이트 청년부 예배</b>와 <b>구미제일감리교회 예배</b> 필터 및 주간 날짜 탭(예: 11월 29일 주일)으로 원하는 설교 영상을 편하게 찾아 시청할 수 있습니다.`,
+            `<b>${escapeHtml(getTabLabel('ccm'))} 탭:</b> 관리자가 등록한 주일·예배 날짜 탭을 누르면 그 주 찬양 콘티 곡들을 순서대로 미리 들을 수 있습니다.`,
+            `<b>월별 · 주간 날짜 선택:</b> 상단에서 <b>연·월(예: 2026년 12월)</b>을 누른 뒤 아래 <b>주간 날짜 선택 상자</b>에서 원하는 주일·예배 날짜를 고를 수 있으며, <b>[⇅ 최신순 / ⇅ 오래된순]</b>으로 정렬 순서를 바꿀 수 있습니다.`
           ],
           tip: '설교와 찬양 영상은 최고 관리자가 4단계 보안·채널 검사를 거쳐 등록하므로 안심하고 시청할 수 있습니다.'
         },
@@ -16774,7 +16781,7 @@
             `<b>이름 변경 신청 · 관리자 변경 안내:</b> 하단 <b>[${stLbl}] → 내 계정 관리 → [내 이름 변경 신청]</b>에 새 성명(2~10글자)을 입력해 신청합니다. 관리자가 승인하거나 오타 수정·개명 등으로 직접 이름을 변경하면 실시간 알림과 푸시로 안내되며, 비밀번호 변경 없이 다음 로그인부터 새 이름으로 로그인하게 됩니다.`,
             `<b>전체 글자 크기 조절:</b> 하단 <b>[${stLbl}] → 전체 글자 크기</b>에서 보통·크게·아주 크게를 선택하면 앱 전체 글자가 보기 편하게 커집니다.`,
             '<b>비밀번호 변경:</b> 하단 <b>[비밀번호 변경]</b> 탭에서 현재 비밀번호와 새 비밀번호(6자리 이상)를 입력해 직접 변경할 수 있습니다. <b>(비밀번호 변경은 보안상 로그에 남지 않습니다.)</b>',
-            '<b>비밀번호를 잊어버렸을 때:</b> 관리자에게 비밀번호 초기화를 요청해 <b>8자리 초기화 코드(24시간 유효)</b>를 받은 뒤, 로그인 화면 하단의 <b>[🔑 새 비밀번호 설정]</b>에서 재설정하면 바로 로그인됩니다.'
+            '<b>비밀번호를 잊어버렸을 때:</b> 관리자에게 비밀번호 초기화를 요청해 <b>8자리 초기화 코드(24시간 유효)</b>를 받은 뒤, 로그인 화면 하단의 <b>[새 비밀번호 설정]</b>에서 재설정하면 바로 로그인됩니다.'
           ],
           tip: '이름 변경 신청/취소 및 회원 탈퇴는 보안상 관리자 로그에 기록되며, 비밀번호 변경은 기록되지 않습니다.'
         },
@@ -16786,7 +16793,7 @@
           sub: '앱이 꺼져 있어도 예배 출석·일정 변경·공지·영상·문의 답변 푸시 받기',
           keywords: `알림 설정 백그라운드 푸시 FCM 팝업 기기알림 테스트알림 예배 출석 휴무 장소변경 ${getTabLabel('home')} 영상 문의 진동 무음`,
           steps: [
-            `하단 <b>[${stLbl}] → 알림 설정</b>(또는 상단 <b>🔔</b> 아이콘)에서 전체 알림과 항목별 알림(<b>예배 출석·일정 변경 푸시</b> / <b>${hLbl} 새 소식</b> / <b>새 설교·찬양 영상</b> / <b>내 문의 답변</b>)을 자유롭게 켜고 끌 수 있습니다.`,
+            `하단 <b>[${stLbl}] → 알림 설정</b>(또는 상단 <b>종 모양 알림</b> 아이콘)에서 전체 알림과 항목별 알림(<b>예배 출석·일정 변경 푸시</b> / <b>${hLbl} 새 소식</b> / <b>새 설교·찬양 영상</b> / <b>내 문의 답변</b>)을 자유롭게 켜고 끌 수 있습니다.`,
             '<b>백그라운드 푸시 알림 (FCM):</b> <b>[기기 알림 허용하기]</b>를 눌러 권한을 허용하면 앱이 완전히 꺼져 있어도 휴대폰 상단 알림창으로 푸시가 도착하며, 알림을 누르면 설교·찬양·문의 등 해당 화면으로 바로 이동합니다.',
             '<b>소리·진동·무음 연동:</b> 알림은 스마트폰의 현재 모드(소리/진동/무음/방해 금지)를 그대로 따르므로 예배 중 무음 모드에서는 소리가 나지 않습니다.'
           ],
@@ -20819,7 +20826,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=327" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=328" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
@@ -45056,6 +45063,134 @@ ${handleUrl}`);
       `;
     }
 
+    let sermonMonthFilter = '';
+    let ccmMonthFilter = '';
+
+    function extractMonthGroupFromDateTab(t) {
+      const iso = normalizeDateAnyInput((t && t.date) || '');
+      if (iso) {
+        const [y, m] = iso.split('-').map(Number);
+        return {
+          monthKey: `${y}-${String(m).padStart(2, '0')}`,
+          monthLabel: `${y}년 ${m}월`,
+          sortNum: y * 100 + m
+        };
+      }
+      const lbl = String((t && t.label) || '').trim();
+      const ymMatch = lbl.match(/(20\d{2})\s*[년.\-/]\s*(\d{1,2})\s*월?/);
+      if (ymMatch) {
+        const y = Number(ymMatch[1]);
+        const m = Number(ymMatch[2]);
+        return {
+          monthKey: `${y}-${String(m).padStart(2, '0')}`,
+          monthLabel: `${y}년 ${m}월`,
+          sortNum: y * 100 + m
+        };
+      }
+      const mMatch = lbl.match(/(\d{1,2})\s*월/);
+      if (mMatch) {
+        const y = getKstNowInfo().y;
+        const m = Number(mMatch[1]);
+        return {
+          monthKey: `${y}-${String(m).padStart(2, '0')}`,
+          monthLabel: `${y}년 ${m}월`,
+          sortNum: y * 100 + m
+        };
+      }
+      return {
+        monthKey: '__other_dates__',
+        monthLabel: '기타 날짜',
+        sortNum: 0
+      };
+    }
+
+    function buildMonthlyGroupedDateSelectorState(dateTabsSorted, sortMode, currentSubFilter, currentMonthFilter, legacyCount, legacyUnread, legacyLabel, totalCount, totalUnread) {
+      const monthMap = new Map();
+      dateTabsSorted.forEach(t => {
+        const mg = extractMonthGroupFromDateTab(t);
+        if (!monthMap.has(mg.monthKey)) {
+          monthMap.set(mg.monthKey, {
+            monthKey: mg.monthKey,
+            monthLabel: mg.monthLabel,
+            sortNum: mg.sortNum,
+            tabs: [],
+            count: 0,
+            unread: 0
+          });
+        }
+        const entry = monthMap.get(mg.monthKey);
+        entry.tabs.push(t);
+        entry.count += Number(t.count || 0);
+        entry.unread += Number(t.unread || 0);
+      });
+
+      const monthGroups = Array.from(monthMap.values()).sort((a, b) => {
+        if (sortMode === 'custom') return 0;
+        if (a.sortNum !== b.sortNum) {
+          return sortMode === 'asc' ? (a.sortNum - b.sortNum) : (b.sortNum - a.sortNum);
+        }
+        return 0;
+      });
+
+      const monthChips = [
+        ...monthGroups.map(g => ({
+          key: g.monthKey,
+          label: g.monthLabel,
+          count: g.count,
+          unread: g.unread
+        })),
+        ...(legacyCount > 0 ? [{ key: '__legacy__', label: legacyLabel, count: legacyCount, unread: legacyUnread }] : []),
+        { key: '전체', label: '전체', count: totalCount, unread: totalUnread }
+      ];
+
+      let nextSubFilter = String(currentSubFilter || '').trim();
+      let nextMonthFilter = String(currentMonthFilter || '').trim();
+
+      if (!nextSubFilter) {
+        if (monthGroups.length > 0 && monthGroups[0].tabs.length > 0) {
+          nextMonthFilter = monthGroups[0].monthKey;
+          nextSubFilter = monthGroups[0].tabs[0].key;
+        } else {
+          nextMonthFilter = '전체';
+          nextSubFilter = '전체';
+        }
+      } else if (nextSubFilter === '전체' || nextSubFilter === '__legacy__') {
+        nextMonthFilter = nextSubFilter;
+      } else if (nextSubFilter.startsWith('month:')) {
+        const mk = nextSubFilter.slice('month:'.length);
+        const foundG = monthGroups.find(g => g.monthKey === mk);
+        if (foundG) {
+          nextMonthFilter = foundG.monthKey;
+        } else if (monthGroups.length > 0) {
+          nextMonthFilter = monthGroups[0].monthKey;
+          nextSubFilter = monthGroups[0].tabs[0].key;
+        } else {
+          nextMonthFilter = '전체';
+          nextSubFilter = '전체';
+        }
+      } else {
+        const ownerGroup = monthGroups.find(g => g.tabs.some(t => t.key === nextSubFilter));
+        if (ownerGroup) {
+          nextMonthFilter = ownerGroup.monthKey;
+        } else if (monthGroups.length > 0 && monthGroups[0].tabs.length > 0) {
+          nextMonthFilter = monthGroups[0].monthKey;
+          nextSubFilter = monthGroups[0].tabs[0].key;
+        } else {
+          nextMonthFilter = '전체';
+          nextSubFilter = '전체';
+        }
+      }
+
+      const activeMonthGroup = monthGroups.find(g => g.monthKey === nextMonthFilter) || null;
+      return {
+        monthGroups,
+        monthChips,
+        activeMonthGroup,
+        nextMonthFilter,
+        nextSubFilter
+      };
+    }
+
     function renderSermonView() {
       const user = getCurrentUser();
       if (!user) return;
@@ -45099,7 +45234,7 @@ ${handleUrl}`);
         }).join('');
       }
 
-      // 2) 주간 설교 날짜 탭 집계 (찬양 탭과 동일 · 등록된 날짜 탭 + 영상 날짜 병합, 최신순)
+      // 2) 연·월별 묶음 + 주간 설교 날짜 드롭다운 선택
       const worshipScoped = approved.filter(v => sermonCatFilter === '전체' || getSermonWorshipType(v).key === sermonCatFilter);
       const tabMetaMap = new Map();
       configuredDateTabs.forEach(t => {
@@ -45139,34 +45274,52 @@ ${handleUrl}`);
         return compareDateTabEntries(a, b, sermonSortMode);
       });
 
-      const allDateTabs = [
-        ...dateTabsSorted,
-        ...(legacyCount > 0 ? [{ key: '__legacy__', date: '', label: '이전 설교', count: legacyCount, unread: legacyUnread }] : []),
-        { key: '전체', date: '', label: '전체', count: worshipScoped.length, unread: scopedUnreadTotal }
-      ];
-
-      const validKeys = allDateTabs.map(t => t.key);
-      if (!sermonSubTabFilter || !validKeys.includes(sermonSubTabFilter)) {
-        sermonSubTabFilter = dateTabsSorted.length > 0 ? dateTabsSorted[0].key : '전체';
-      }
+      const grouped = buildMonthlyGroupedDateSelectorState(
+        dateTabsSorted,
+        sermonSortMode,
+        sermonSubTabFilter,
+        sermonMonthFilter,
+        legacyCount,
+        legacyUnread,
+        '이전 설교',
+        worshipScoped.length,
+        scopedUnreadTotal
+      );
+      sermonMonthFilter = grouped.nextMonthFilter;
+      sermonSubTabFilter = grouped.nextSubFilter;
 
       const sermonOrderBtnLabel = sermonSortMode === 'asc' ? '⇅ 오래된순' : (sermonSortMode === 'custom' ? '⇅ 지정순' : '⇅ 최신순');
       const subBoxEl = document.getElementById('sermonSubTabsBox');
       if (subBoxEl) {
+        const activeG = grouped.activeMonthGroup;
+        const dropdownHtml = (activeG && activeG.tabs.length > 0) ? `
+          <div style="margin-top:8px; display:flex; align-items:center; gap:6px;">
+            <select id="sermonWeekDropdown" class="form-select" style="flex:1; padding:8px 11px; font-size:13px; font-weight:800; background:#FFFFFF; border-color:#93C5FD; color:#0F172A; border-radius:10px;" onchange="onSermonWeekDropdownChange(this.value)">
+              ${activeG.tabs.map(t => {
+                const cntTxt = t.count > 0 ? ` (${t.count}편)` : ' (0편)';
+                const newTxt = t.unread > 0 ? ' · NEW' : '';
+                return `<option value="${escapeHtml(t.key)}" ${sermonSubTabFilter === t.key ? 'selected' : ''}>${escapeHtml(t.label)}${escapeHtml(cntTxt)}${newTxt}</option>`;
+              }).join('')}
+              <option value="month:${escapeHtml(activeG.monthKey)}" ${sermonSubTabFilter === `month:${activeG.monthKey}` ? 'selected' : ''}>${escapeHtml(activeG.monthLabel)} 전체 보기 (총 ${activeG.count}편)</option>
+            </select>
+          </div>
+        ` : '';
+
         subBoxEl.innerHTML = `
           <div class="sermon-subtabs-head">
-            <span class="sermon-subtabs-label">주간 설교 날짜 선택</span>
+            <span class="sermon-subtabs-label">월별 · 주간 설교 날짜 선택</span>
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
               <button class="btn-sm" type="button" style="padding:2.5px 8px; font-size:10.5px; background:#EFF6FF; border-color:#BFDBFE; color:#1D4ED8;" onclick="toggleSermonDateOrder()" title="설교 날짜 순서 변경">${sermonOrderBtnLabel}</button>
               ${isAdmin ? '<button class="btn-sm" type="button" style="padding:2.5px 7px; font-size:10.5px;" onclick="openSermonTabsModal()">+ 날짜 탭 관리</button>' : ''}
             </div>
           </div>
           <div class="sermon-subtab-row" data-ts-bar="sermon_sub" data-ts-body="#sermonListArea">
-            ${allDateTabs.map(t => {
-              const cntTxt = t.count > 0 ? ` (${t.count})` : '';
-              return `<button class="sermon-subtab-chip ${sermonSubTabFilter === t.key ? 'active' : ''} ${t.unread > 0 ? 'has-badge' : ''}" type="button" onclick="setSermonSubTabFilter('${escapeJsAttr(t.key)}')"><span>${escapeHtml(t.label)}${cntTxt}</span>${buildSubTabBadgeHtml(t.unread)}</button>`;
+            ${grouped.monthChips.map(mc => {
+              const cntTxt = mc.count > 0 ? ` (${mc.count})` : '';
+              return `<button class="sermon-subtab-chip ${sermonMonthFilter === mc.key ? 'active' : ''} ${mc.unread > 0 ? 'has-badge' : ''}" type="button" onclick="setSermonMonthFilter('${escapeJsAttr(mc.key)}')"><span>${escapeHtml(mc.label)}${cntTxt}</span>${buildSubTabBadgeHtml(mc.unread)}</button>`;
             }).join('')}
           </div>
+          ${dropdownHtml}
         `;
       }
 
@@ -45174,8 +45327,10 @@ ${handleUrl}`);
       const clr = document.getElementById('sermonSearchClear');
       if (clr) clr.classList.toggle('hidden', !q);
 
-      const isSingleDateTab = sermonSubTabFilter !== '전체' && sermonSubTabFilter !== '__legacy__';
-      const activeTabMeta = allDateTabs.find(t => t.key === sermonSubTabFilter) || null;
+      const isMonthAll = sermonSubTabFilter.startsWith('month:');
+      const isSingleDateTab = sermonSubTabFilter !== '전체' && sermonSubTabFilter !== '__legacy__' && !isMonthAll;
+      const activeTabMeta = dateTabsSorted.find(t => t.key === sermonSubTabFilter) || null;
+      const activeMonthMeta = isMonthAll ? grouped.activeMonthGroup : null;
 
       let filtered = [];
       if (q) {
@@ -45186,6 +45341,11 @@ ${handleUrl}`);
             const hay = `${v.title || ''} ${v.channelName || ''} ${w.label || ''} ${info.label || ''} ${info.date || ''} ${v.note || ''}`.toLowerCase();
             return hay.includes(q);
           })
+          .sort((a, b) => compareSermonVideos(a, b, false));
+      } else if (isMonthAll && activeMonthMeta) {
+        const allowedKeys = new Set(activeMonthMeta.tabs.map(t => t.key));
+        filtered = worshipScoped
+          .filter(v => allowedKeys.has(getVideoSermonDateInfo(v).key))
           .sort((a, b) => compareSermonVideos(a, b, false));
       } else {
         filtered = worshipScoped
@@ -45213,20 +45373,27 @@ ${handleUrl}`);
                 </div>
                 ${isAdmin ? `<button class="btn-sm primary" type="button" style="background:#1D4ED8; border-color:#1D4ED8;" onclick="openVideoSubmitModal('${escapeJsAttr(defaultSubmitCat)}', '${escapeJsAttr(activeTabMeta.key)}')">+ 이 주에 설교 추가</button>` : ''}
               </div>
-            ` : '');
+            ` : (isMonthAll && activeMonthMeta ? `
+              <div class="sermon-week-banner">
+                <div style="min-width:0; flex:1;">
+                  <div class="sermon-week-title">${escapeHtml(activeMonthMeta.monthLabel)} 설교 모음</div>
+                  <div class="sermon-week-sub">${activeMonthMeta.tabs.length}개 주간 · 총 ${filtered.length}편${breakdownParts.length > 0 ? ` · ${breakdownParts.join(' · ')}` : ''}</div>
+                </div>
+              </div>
+            ` : ''));
 
         if (filtered.length === 0) {
           const emptyScope = [
             sermonCatFilter !== '전체' ? sermonCatFilter : '',
-            activeTabMeta && activeTabMeta.key !== '전체' ? activeTabMeta.label : ''
+            isSingleDateTab && activeTabMeta ? activeTabMeta.label : (isMonthAll && activeMonthMeta ? activeMonthMeta.monthLabel : '')
           ].filter(Boolean).join(' · ');
           listEl.innerHTML = headerHtml + `
             <div class="card" style="text-align:center; padding:30px 16px; color:#64748B;">
               <div class="empty-state-svg">${renderUiIconHtml('sermon', { forceOutline: true })}</div>
-              <div style="font-size:14px; font-weight:800; color:#334155;">${q ? '검색 결과에 맞는 설교가 없습니다.' : (emptyScope ? `[${escapeHtml(emptyScope)}] 설교가 아직 등록되지 않았습니다.` : `등록된 ${escapeHtml(sLbl)} 영상이 아직 없습니다.`)}</div>
-              <div style="font-size:12px; margin-top:4px; line-height:1.5;">${isAdmin ? '오른쪽 위 [+ 설교 등록] 버튼으로 날짜와 예배 구분을 선택해 설교를 올려 보세요.' : '관리자가 이번 주 설교 영상을 등록하면 날짜 탭에 바로 표시됩니다.'}</div>
+              <div style="font-size:14px; font-weight:800; color:#334155;">${q ? '검색 결과에 맞는 설교 영상이 없습니다.' : (emptyScope ? `[${escapeHtml(emptyScope)}] 조건에 등록된 설교가 없습니다.` : `등록된 ${escapeHtml(sLbl)} 영상이 아직 없습니다.`)}</div>
+              <div style="font-size:12px; margin-top:4px; line-height:1.5;">${isAdmin ? '오른쪽 위 [+ 설교 등록] 버튼으로 주일 설교 영상을 올려 보세요.' : '최고 관리자가 주간 설교 영상을 등록하면 바로 시청할 수 있습니다.'}</div>
               ${(isAdmin && !q)
-                ? `<button class="btn-sm primary" type="button" style="margin-top:11px; padding:7px 12px; background:#1D4ED8; border-color:#1D4ED8;" onclick="openVideoSubmitModal('${escapeJsAttr(defaultSubmitCat)}', '${escapeJsAttr(isSingleDateTab ? sermonSubTabFilter : '')}')">+ ${isSingleDateTab && activeTabMeta ? `[${escapeHtml(activeTabMeta.label)}] ` : ''}설교 등록</button>`
+                ? `<button class="btn-sm primary" type="button" style="margin-top:11px; padding:7px 12px; background:#1D4ED8; border-color:#1D4ED8;" onclick="openVideoSubmitModal('${escapeJsAttr(defaultSubmitCat)}', '${escapeJsAttr(isSingleDateTab ? sermonSubTabFilter : '')}')">+ ${isSingleDateTab && activeTabMeta ? `[${escapeHtml(activeTabMeta.label)}] ` : ''}설교 영상 등록</button>`
                 : ''}
             </div>
           `;
@@ -45243,7 +45410,27 @@ ${handleUrl}`);
     }
 
     window.setSermonCatFilter = (cat) => {
-      sermonCatFilter = cat;
+      sermonCatFilter = cat || '전체';
+      renderSermonView();
+    };
+    window.setSermonMonthFilter = (monthKey) => {
+      const mk = String(monthKey || '전체').trim();
+      sermonMonthFilter = mk;
+      if (mk === '전체' || mk === '__legacy__') {
+        sermonSubTabFilter = mk;
+      } else {
+        const tabs = getConfiguredSermonDateTabs(sermonDateSortLocal || getSermonDateSortMode());
+        const matchedTabs = tabs.filter(t => extractMonthGroupFromDateTab(t).monthKey === mk);
+        if (matchedTabs.length > 0) {
+          sermonSubTabFilter = matchedTabs[0].date || `lbl:${matchedTabs[0].label}`;
+        } else {
+          sermonSubTabFilter = `month:${mk}`;
+        }
+      }
+      renderSermonView();
+    };
+    window.onSermonWeekDropdownChange = (val) => {
+      sermonSubTabFilter = val || '전체';
       renderSermonView();
     };
     window.setSermonSubTabFilter = (subTab) => {
@@ -45312,35 +45499,52 @@ ${handleUrl}`);
         return compareDateTabEntries(a, b, ccmSortMode);
       });
 
-      const allTabs = [
-        ...dateTabsSorted,
-        ...(legacyCount > 0 ? [{ key: '__legacy__', date: '', label: '이전 찬양', count: legacyCount, unread: legacyUnread }] : []),
-        { key: '전체', date: '', label: '전체', count: approved.length, unread: totalUnread }
-      ];
-
-      const validKeys = allTabs.map(t => t.key);
-      if (!ccmSubTabFilter || !validKeys.includes(ccmSubTabFilter)) {
-        // 기본 선택: 첫 번째 날짜 탭 (등록된 날짜 탭이 없으면 전체)
-        ccmSubTabFilter = dateTabsSorted.length > 0 ? dateTabsSorted[0].key : '전체';
-      }
+      const grouped = buildMonthlyGroupedDateSelectorState(
+        dateTabsSorted,
+        ccmSortMode,
+        ccmSubTabFilter,
+        ccmMonthFilter,
+        legacyCount,
+        legacyUnread,
+        '이전 찬양',
+        approved.length,
+        totalUnread
+      );
+      ccmMonthFilter = grouped.nextMonthFilter;
+      ccmSubTabFilter = grouped.nextSubFilter;
 
       const ccmOrderBtnLabel = ccmSortMode === 'asc' ? '⇅ 오래된순' : (ccmSortMode === 'custom' ? '⇅ 지정순' : '⇅ 최신순');
       const subBoxEl = document.getElementById('ccmSubTabsBox');
       if (subBoxEl) {
+        const activeG = grouped.activeMonthGroup;
+        const dropdownHtml = (activeG && activeG.tabs.length > 0) ? `
+          <div style="margin-top:8px; display:flex; align-items:center; gap:6px;">
+            <select id="ccmWeekDropdown" class="form-select" style="flex:1; padding:8px 11px; font-size:13px; font-weight:800; background:#FFFFFF; border-color:#C4B5FD; color:#4C1D95; border-radius:10px;" onchange="onCcmWeekDropdownChange(this.value)">
+              ${activeG.tabs.map(t => {
+                const cntTxt = t.count > 0 ? ` (${t.count}곡)` : ' (0곡)';
+                const newTxt = t.unread > 0 ? ' · NEW' : '';
+                return `<option value="${escapeHtml(t.key)}" ${ccmSubTabFilter === t.key ? 'selected' : ''}>${escapeHtml(t.label)}${escapeHtml(cntTxt)}${newTxt}</option>`;
+              }).join('')}
+              <option value="month:${escapeHtml(activeG.monthKey)}" ${ccmSubTabFilter === `month:${activeG.monthKey}` ? 'selected' : ''}>${escapeHtml(activeG.monthLabel)} 전체 보기 (총 ${activeG.count}곡)</option>
+            </select>
+          </div>
+        ` : '';
+
         subBoxEl.innerHTML = `
           <div class="sermon-subtabs-head">
-            <span class="ccm-subtabs-label">주간 찬양 콘티 날짜 선택</span>
+            <span class="ccm-subtabs-label">월별 · 주간 찬양 콘티 날짜 선택</span>
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
               <button class="btn-sm" type="button" style="padding:2.5px 8px; font-size:10.5px; background:#F3E8FF; border-color:#DDD6FE; color:#6B21A8;" onclick="toggleCcmDateOrder()" title="찬양 날짜 순서 변경">${ccmOrderBtnLabel}</button>
               ${isAdmin ? '<button class="btn-sm" type="button" style="padding:2.5px 7px; font-size:10.5px;" onclick="openCcmTabsModal()">+ 날짜 탭 관리</button>' : ''}
             </div>
           </div>
           <div class="sermon-subtab-row" data-ts-bar="ccm_sub" data-ts-body="#ccmListArea">
-            ${allTabs.map(t => {
-              const cntTxt = t.count > 0 ? ` (${t.count})` : '';
-              return `<button class="ccm-subtab-chip ${ccmSubTabFilter === t.key ? 'active' : ''} ${t.unread > 0 ? 'has-badge' : ''}" type="button" onclick="setCcmDateFilter('${escapeJsAttr(t.key)}')"><span>${escapeHtml(t.label)}${cntTxt}</span>${buildSubTabBadgeHtml(t.unread)}</button>`;
+            ${grouped.monthChips.map(mc => {
+              const cntTxt = mc.count > 0 ? ` (${mc.count})` : '';
+              return `<button class="ccm-subtab-chip ${ccmMonthFilter === mc.key ? 'active' : ''} ${mc.unread > 0 ? 'has-badge' : ''}" type="button" onclick="setCcmMonthFilter('${escapeJsAttr(mc.key)}')"><span>${escapeHtml(mc.label)}${cntTxt}</span>${buildSubTabBadgeHtml(mc.unread)}</button>`;
             }).join('')}
           </div>
+          ${dropdownHtml}
         `;
       }
 
@@ -45348,8 +45552,10 @@ ${handleUrl}`);
       const clr = document.getElementById('ccmSearchClear');
       if (clr) clr.classList.toggle('hidden', !q);
 
-      const isSingleDateTab = ccmSubTabFilter !== '전체' && ccmSubTabFilter !== '__legacy__';
-      const activeTabMeta = allTabs.find(t => t.key === ccmSubTabFilter) || null;
+      const isMonthAll = ccmSubTabFilter.startsWith('month:');
+      const isSingleDateTab = ccmSubTabFilter !== '전체' && ccmSubTabFilter !== '__legacy__' && !isMonthAll;
+      const activeTabMeta = dateTabsSorted.find(t => t.key === ccmSubTabFilter) || null;
+      const activeMonthMeta = isMonthAll ? grouped.activeMonthGroup : null;
 
       // 검색어가 있으면 전체 주차에서 검색, 아니면 선택한 날짜 탭 표시
       let filtered = [];
@@ -45360,6 +45566,11 @@ ${handleUrl}`);
             const hay = `${v.title || ''} ${v.channelName || ''} ${info.label || ''} ${info.date || ''} ${v.note || ''}`.toLowerCase();
             return hay.includes(q);
           })
+          .sort((a, b) => compareCcmContiSongs(a, b, false));
+      } else if (isMonthAll && activeMonthMeta) {
+        const allowedKeys = new Set(activeMonthMeta.tabs.map(t => t.key));
+        filtered = approved
+          .filter(v => allowedKeys.has(getVideoContiInfo(v).key))
           .sort((a, b) => compareCcmContiSongs(a, b, false));
       } else {
         filtered = approved
@@ -45380,13 +45591,20 @@ ${handleUrl}`);
                 </div>
                 ${isAdmin ? `<button class="btn-sm primary" type="button" style="background:#7E22CE; border-color:#7E22CE;" onclick="openVideoSubmitModal('CCM', '${escapeJsAttr(activeTabMeta.key)}')">+ 이 주에 곡 추가</button>` : ''}
               </div>
-            ` : '');
+            ` : (isMonthAll && activeMonthMeta ? `
+              <div class="conti-week-banner">
+                <div style="min-width:0; flex:1;">
+                  <div class="conti-week-title">${escapeHtml(activeMonthMeta.monthLabel)} 찬양 콘티 모음</div>
+                  <div class="conti-week-sub">${activeMonthMeta.tabs.length}개 주간 · 총 ${filtered.length}곡</div>
+                </div>
+              </div>
+            ` : ''));
 
         if (filtered.length === 0) {
           listEl.innerHTML = headerHtml + `
             <div class="card" style="text-align:center; padding:30px 16px; color:#64748B;">
               <div class="empty-state-svg">${renderUiIconHtml('ccm', { forceOutline: true })}</div>
-              <div style="font-size:14px; font-weight:800; color:#334155;">${q ? '검색 결과에 맞는 찬양이 없습니다.' : (activeTabMeta && activeTabMeta.key !== '전체' ? `[${escapeHtml(activeTabMeta.label)}] 찬양 콘티가 아직 등록되지 않았습니다.` : `등록된 ${escapeHtml(cLbl)} 찬양 콘티가 아직 없습니다.`)}</div>
+              <div style="font-size:14px; font-weight:800; color:#334155;">${q ? '검색 결과에 맞는 찬양이 없습니다.' : (activeTabMeta ? `[${escapeHtml(activeTabMeta.label)}] 찬양 콘티가 아직 등록되지 않았습니다.` : (activeMonthMeta ? `[${escapeHtml(activeMonthMeta.monthLabel)}] 찬양 콘티가 아직 등록되지 않았습니다.` : `등록된 ${escapeHtml(cLbl)} 찬양 콘티가 아직 없습니다.`))}</div>
               <div style="font-size:12px; margin-top:4px; line-height:1.5;">${isAdmin ? '오른쪽 위 [+ 콘티 등록] 버튼으로 그 주 찬양곡을 순서대로 올려 보세요.' : '관리자가 이번 주 찬양 콘티를 등록하면 날짜 탭에 바로 표시됩니다.'}</div>
               ${(isAdmin && !q)
                 ? `<button class="btn-sm primary" type="button" style="margin-top:11px; padding:7px 12px; background:#7E22CE; border-color:#7E22CE;" onclick="openVideoSubmitModal('CCM', '${escapeJsAttr(isSingleDateTab ? ccmSubTabFilter : '')}')">+ ${isSingleDateTab && activeTabMeta ? `[${escapeHtml(activeTabMeta.label)}] ` : ''}찬양 곡 등록</button>`
@@ -45411,6 +45629,26 @@ ${handleUrl}`);
       }
     }
 
+    window.setCcmMonthFilter = (monthKey) => {
+      const mk = String(monthKey || '전체').trim();
+      ccmMonthFilter = mk;
+      if (mk === '전체' || mk === '__legacy__') {
+        ccmSubTabFilter = mk;
+      } else {
+        const tabs = getConfiguredCcmDateTabs(ccmDateSortLocal || getCcmDateSortMode());
+        const matchedTabs = tabs.filter(t => extractMonthGroupFromDateTab(t).monthKey === mk);
+        if (matchedTabs.length > 0) {
+          ccmSubTabFilter = matchedTabs[0].date || `lbl:${matchedTabs[0].label}`;
+        } else {
+          ccmSubTabFilter = `month:${mk}`;
+        }
+      }
+      renderCcmView();
+    };
+    window.onCcmWeekDropdownChange = (val) => {
+      ccmSubTabFilter = val || '전체';
+      renderCcmView();
+    };
     window.setCcmDateFilter = (dateKey) => {
       ccmSubTabFilter = dateKey || '전체';
       renderCcmView();
@@ -45427,7 +45665,6 @@ ${handleUrl}`);
       if (inp) { inp.value = ''; inp.focus(); }
       renderCcmView();
     };
-
 
 
     function applyVideoTitleFieldLock(user) {
