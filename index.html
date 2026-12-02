@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=331" />
+  <link rel="manifest" href="./manifest.json?v=332" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=331" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=331" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=332" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=332" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -139,11 +139,13 @@
       pointer-events: none;
     }
     .lantern-glass-glow {
-      transform-origin: 60px 55px;
+      transform-box: fill-box;
+      transform-origin: center;
       animation: lanternGlassGlow 1.85s ease-in-out infinite;
     }
     .lantern-cross-blink {
-      transform-origin: 60px 54px;
+      transform-box: fill-box;
+      transform-origin: center;
       animation: lanternCrossBlink 1.85s ease-in-out infinite;
     }
     .lantern-sparkle {
@@ -6131,7 +6133,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=331" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=332" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -8390,8 +8392,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 331;
-    const APP_CACHE_NAME = 'right-youth-app-v10.231';
+    const APP_CLIENT_BUILD = 332;
+    const APP_CACHE_NAME = 'right-youth-app-v10.232';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8418,6 +8420,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.232',
+        date: '2026.12.02',
+        added: [],
+        removed: [],
+        changed: ['초기 로딩 화면 랜턴 십자가(.lantern-cross-blink)와 내부 빛(.lantern-glass-glow)의 확대 중심축(transform-origin)을 정중앙(transform-box: fill-box; transform-origin: center)으로 보정']
+      },
       {
         version: 'v10.231',
         date: '2026.12.01',
@@ -9924,7 +9933,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=331" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=332" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9948,8 +9957,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=331', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=331', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=332', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=332', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -20993,7 +21002,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=331" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=332" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
