@@ -8,13 +8,13 @@
   <title>라이트 청년부</title>
 
   <!-- PWA 필수 설정 -->
-  <link rel="manifest" href="./manifest.json?v=332" />
+  <link rel="manifest" href="./manifest.json?v=333" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=332" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=332" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=333" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=333" />
 
   <!-- Firebase SDK (Auth + Firestore Compat · 로컬 자체 보관) -->
   <script src="./firebase-app-compat.js"></script>
@@ -97,8 +97,8 @@
       position: absolute;
       inset: 6px;
       border-radius: 50%;
-      border: 1.5px solid rgba(253, 224, 71, 0.34);
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.22);
+      border: 1.5px solid rgba(248, 113, 113, 0.34);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.22);
       animation: lanternRipplePulse 1.85s ease-in-out infinite;
       pointer-events: none;
     }
@@ -112,9 +112,9 @@
       width: 112px;
       height: 112px;
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 44%, #18181B 0%, #050507 72%, #000000 100%);
-      border: 2px solid rgba(253, 230, 138, 0.28);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 26px rgba(245, 158, 11, 0.22);
+      background: #000000;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.68), 0 0 24px rgba(239, 68, 68, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -138,9 +138,13 @@
       z-index: 2;
       pointer-events: none;
     }
+    .lantern-cross-dim {
+      animation: lanternCrossDim 1.85s ease-in-out infinite;
+    }
     .lantern-glass-glow {
       transform-box: fill-box;
       transform-origin: center;
+      mix-blend-mode: screen;
       animation: lanternGlassGlow 1.85s ease-in-out infinite;
     }
     .lantern-cross-blink {
@@ -155,25 +159,29 @@
     }
     .lantern-sparkle.sp-2 { animation-delay: 0.55s; }
     .lantern-sparkle.sp-3 { animation-delay: 1.05s; }
+    @keyframes lanternCrossDim {
+      0%, 100% { opacity: 0.68; }
+      38%, 62% { opacity: 0; }
+    }
     @keyframes lanternCrossBlink {
       0%, 100% {
-        opacity: 0.24;
-        transform: scale(0.95);
-        filter: drop-shadow(0 0 1px rgba(245, 158, 11, 0.25));
+        opacity: 0;
+        transform: scale(0.96);
+        filter: drop-shadow(0 0 0px rgba(239, 68, 68, 0));
       }
       42%, 58% {
-        opacity: 1;
-        transform: scale(1.04);
-        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 13px rgba(251, 191, 36, 0.9));
+        opacity: 0.96;
+        transform: scale(1.03);
+        filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 8px rgba(239, 68, 68, 0.95));
       }
     }
     @keyframes lanternGlassGlow {
       0%, 100% {
-        opacity: 0.16;
-        transform: scale(0.88);
+        opacity: 0;
+        transform: scale(0.84);
       }
       45%, 55% {
-        opacity: 0.92;
+        opacity: 0.88;
         transform: scale(1.08);
       }
     }
@@ -183,18 +191,19 @@
         transform: scale(0.96);
       }
       50% {
-        opacity: 0.85;
+        opacity: 0.82;
         transform: scale(1.05);
       }
     }
     @keyframes lanternSparkleTwinkle {
       0%, 25%, 100% { opacity: 0; transform: scale(0.5); }
-      50% { opacity: 0.95; transform: scale(1.15); }
+      50% { opacity: 0.9; transform: scale(1.1); }
     }
     @media (prefers-reduced-motion: reduce) {
+      .lantern-cross-dim { animation: none !important; opacity: 0 !important; }
       .lantern-cross-blink, .lantern-glass-glow, .loading-lantern-ripple, .lantern-sparkle {
         animation: none !important;
-        opacity: 1 !important;
+        opacity: 0.6 !important;
       }
     }
     .spinner {
@@ -6133,7 +6142,7 @@
 
     <!-- 인앱 실시간 알림 팝업 배너 -->
     <div id="inAppNotif" class="inapp-notif" onclick="handleInAppNotifClick()">
-      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=332" alt="라이트 청년부" /></div>
+      <div id="inAppNotifIcon" class="inapp-notif-icon"><img src="./icon-192.png?v=333" alt="라이트 청년부" /></div>
       <div style="min-width:0; flex:1;">
         <div id="inAppNotifTitle" class="inapp-notif-title">새 알림</div>
         <div id="inAppNotifBody" class="inapp-notif-body"></div>
@@ -6154,35 +6163,42 @@
         <span class="loading-lantern-ripple"></span>
         <span class="loading-lantern-ripple ring-2"></span>
         <div class="loading-lantern-badge">
-          <img src="./icon-512.png" alt="라이트 청년부 로고" class="loading-lantern-base-img" />
+          <img src="./icon-512.png?v=333" alt="라이트 청년부 로고" class="loading-lantern-base-img" />
           <svg class="loading-lantern-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
-              <radialGradient id="lanternWarmHalo" cx="50%" cy="46%" r="34%">
-                <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.92"/>
-                <stop offset="45%" stop-color="#FCD34D" stop-opacity="0.52"/>
-                <stop offset="80%" stop-color="#F59E0B" stop-opacity="0.16"/>
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+              <radialGradient id="lanternDimVeil" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#050507" stop-opacity="0.96"/>
+                <stop offset="72%" stop-color="#050507" stop-opacity="0.82"/>
+                <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lanternNeonHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+                <stop offset="32%" stop-color="#FF6B6B" stop-opacity="0.52"/>
+                <stop offset="68%" stop-color="#DC2626" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
               </radialGradient>
               <linearGradient id="lanternCrossFill" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="55%" stop-color="#FEF08A"/>
-                <stop offset="100%" stop-color="#F59E0B"/>
+                <stop offset="0%" stop-color="#FF6B6B"/>
+                <stop offset="50%" stop-color="#EF4444"/>
+                <stop offset="100%" stop-color="#DC2626"/>
               </linearGradient>
             </defs>
 
-            <!-- 랜턴 유리 내부 따뜻한 빛 퍼짐 -->
-            <circle class="lantern-glass-glow" cx="60" cy="48" r="24" fill="url(#lanternWarmHalo)"/>
+            <!-- 원본 십자가 영역만 자연스럽게 어두워졌다 밝아지는 점멸 마스크 (랜턴 테두리·받침대 미침범) -->
+            <ellipse class="lantern-cross-dim" cx="59.8" cy="45.6" rx="5.3" ry="6.0" fill="url(#lanternDimVeil)"/>
 
-            <!-- 랜턴 내부 깜빡이는 십자가 (X 표시 없이 깔끔한 십자가만 점멸) -->
+            <!-- 랜턴 유리 내부 붉은 네온 빛 퍼짐 -->
+            <circle class="lantern-glass-glow" cx="59.8" cy="45.5" r="15.5" fill="url(#lanternNeonHalo)"/>
+
+            <!-- 원본 icon-512.png 십자가 실측 좌표(x:55.2~64.4, y:40.2~51.0)에 정밀 일치시킨 네온 점멸 십자가 -->
             <g class="lantern-cross-blink">
-              <rect x="58.1" y="36" width="3.8" height="22" rx="1.4" fill="url(#lanternCrossFill)"/>
-              <rect x="51.8" y="42.8" width="16.4" height="3.8" rx="1.4" fill="url(#lanternCrossFill)"/>
+              <path d="M58.35 40.3H61.25V43.15H64.35V45.65H61.25V50.95H58.35V45.65H55.25V43.15H58.35Z" fill="url(#lanternCrossFill)" stroke="#FFF1F2" stroke-width="0.95" stroke-linejoin="round"/>
             </g>
 
-            <!-- 유리 주변 반짝이는 작은 별빛 -->
-            <path class="lantern-sparkle sp-1" d="M36 41L37.1 43.6L39.7 44.7L37.1 45.8L36 48.4L34.9 45.8L32.3 44.7L34.9 43.6Z" fill="#FEF08A"/>
-            <path class="lantern-sparkle sp-2" d="M84 39L84.9 41.1L87 42L84.9 42.9L84 45L83.1 42.9L81 42L83.1 41.1Z" fill="#FDE68A"/>
-            <path class="lantern-sparkle sp-3" d="M83 56L83.8 57.8L85.6 58.6L83.8 59.4L83 61.2L82.2 59.4L80.4 58.6L82.2 57.8Z" fill="#FEF08A"/>
+            <!-- 랜턴 주변 작은 네온 별빛 -->
+            <path class="lantern-sparkle sp-1" d="M40.5 34L41.3 35.9L43.2 36.7L41.3 37.5L40.5 39.4L39.7 37.5L37.8 36.7L39.7 35.9Z" fill="#FECACA"/>
+            <path class="lantern-sparkle sp-2" d="M79.5 33L80.2 34.6L81.8 35.3L80.2 36L79.5 37.6L78.8 36L77.2 35.3L78.8 34.6Z" fill="#FEF08A"/>
+            <path class="lantern-sparkle sp-3" d="M79 47.5L79.6 48.9L81 49.5L79.6 50.1L79 51.5L78.4 50.1L77 49.5L78.4 48.9Z" fill="#FECACA"/>
           </svg>
         </div>
       </div>
@@ -8392,8 +8408,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 332;
-    const APP_CACHE_NAME = 'right-youth-app-v10.232';
+    const APP_CLIENT_BUILD = 333;
+    const APP_CACHE_NAME = 'right-youth-app-v10.233';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8420,6 +8436,13 @@
       { name: '생일 변경 로그', removedIn: 'v10.69', reason: '생년월일 기능 폐기 및 개인정보 최소화 (회원 명단 생년월일 열 포함)' }
     ];
     const SHEET_SCHEMA_CHANGELOG = [
+      {
+        version: 'v10.233',
+        date: '2026.12.02',
+        added: [],
+        removed: [],
+        changed: ['원본 icon-512.png 실측 좌표(x:55.2~64.4, y:40.2~51.0)에 맞춰 로딩 화면 랜턴 속 빨간 네온 십자가의 위치·크기·네온 색감 및 점멸 효과 정밀 보정']
+      },
       {
         version: 'v10.232',
         date: '2026.12.02',
@@ -9933,7 +9956,7 @@
     function showInAppNotif(icon, title, body, onClickAction, variant = '') {
       document.getElementById('inAppNotifIcon').innerHTML = variant === 'sec-alert'
         ? `<span style="color:#FECACA; display:inline-flex; align-items:center; justify-content:center;">${renderMonoSvg('alertShield', 20)}</span>`
-        : '<img src="./icon-192.png?v=332" alt="라이트 청년부" />';
+        : '<img src="./icon-192.png?v=333" alt="라이트 청년부" />';
       document.getElementById('inAppNotifTitle').textContent = title;
       document.getElementById('inAppNotifBody').textContent = body;
       inAppNotifAction = onClickAction || null;
@@ -9957,8 +9980,8 @@
 
     async function sendDeviceNotification(title, body, fixedTag = '') {
       if (getNotifPermissionState() !== 'granted') return false;
-      const iconUrl = new URL('./icon-192.png?v=332', window.location.href).href;
-      const badgeUrl = new URL('./badge-96.png?v=332', window.location.href).href;
+      const iconUrl = new URL('./icon-192.png?v=333', window.location.href).href;
+      const badgeUrl = new URL('./badge-96.png?v=333', window.location.href).href;
       const notifTag = fixedTag ? `right-youth-${fixedTag}` : ('right-youth-' + Date.now());
       try {
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -21002,7 +21025,7 @@
 
             <div class="cell-preview-phone-header">
               <div class="brand">
-                <img src="./icon-192.png?v=332" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
+                <img src="./icon-192.png?v=333" alt="로고" class="brand-logo" style="width:34px; height:34px;" />
                 <div class="brand-info">
                   <div class="brand-title" style="font-size:14px;">라이트 청년부</div>
                   <div class="brand-meta">
