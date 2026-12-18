@@ -8408,8 +8408,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 333;
-    const APP_CACHE_NAME = 'right-youth-app-v10.233';
+    const APP_CLIENT_BUILD = 334;
+    const APP_CACHE_NAME = 'right-youth-app-v10.234';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -47655,6 +47655,217 @@ ${handleUrl}`);
     }
     initCalendarSwipeEngine();
 
+  </script>
+
+  <!-- ===== [3단계] 앱 전역 오류 자동 감지 (방법 1 즉시 보고 + 방법 2 Firestore 대기열) ===== -->
+  <script>
+  (function () {
+    if (window.__ryAutoErrorReporterInstalled) return;
+    window.__ryAutoErrorReporterInstalled = true;
+
+    var ADMIN_EMAIL = 'admin@right-youth.app';
+    var COOLDOWN_MS = 60 * 60 * 1000; // 동일 오류 1시간 쿨다운
+    var MAX_PER_SESSION = 3;          // 세션당 최대 3건 제한
+    var sessionCount = 0;
+    var isReporting = false;
+    var cachedAppsScriptUrl = null;
+    var urlFetchPromise = null;
+
+    function cleanText(str, maxLen) {
+      var s = String(str || '').replace(/\s+/g, ' ').trim();
+      s = s.replace(/AIza[0-9A-Za-z\-_]{20,}/g, '[API_KEY]');
+      s = s.replace(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, '[PHONE]');
+      s = s.replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer [TOKEN]');
+      return s.slice(0, maxLen || 300);
+    }
+
+    function shouldIgnore(msg) {
+      var m = String(msg || '');
+      if (!m) return true;
+      if (m === 'Script error.' || m === 'Script error') return true;
+      if (m.indexOf('ResizeObserver loop') !== -1) return true;
+      if (m.indexOf('chrome-extension://') !== -1 || m.indexOf('safari-extension://') !== -1) return true;
+      return false;
+    }
+
+    function makeCooldownKey(msg) {
+      var s = String(msg || '').slice(0, 80);
+      var h = 0;
+      for (var i = 0; i < s.length; i++) {
+        h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      }
+      return 'ry_err_cd_' + Math.abs(h);
+    }
+
+    function isCoolingDown(msg) {
+      try {
+        var key = makeCooldownKey(msg);
+        var prev = Number(localStorage.getItem(key) || 0);
+        if (prev && (Date.now() - prev) < COOLDOWN_MS) return true;
+        localStorage.setItem(key, String(Date.now()));
+      } catch (e) {}
+      return false;
+    }
+
+    function getCurrentPage() {
+      var p = (location.pathname || '/') + (location.hash || '');
+      return cleanText(p, 100) || 'home';
+    }
+
+    function getAdminScriptUrl(db) {
+      if (cachedAppsScriptUrl) return Promise.resolve(cachedAppsScriptUrl);
+      if (urlFetchPromise) return urlFetchPromise;
+      urlFetchPromise = db.collection('config').doc('sheetSecret').get()
+        .then(function (snap) {
+          if (!snap || !snap.exists) return '';
+          var data = snap.data() || {};
+          if (typeof data.url === 'string' && data.url.indexOf('https://script.google.com/macros/s/') === 0) {
+            cachedAppsScriptUrl = data.url.trim();
+            return cachedAppsScriptUrl;
+          }
+          var keys = Object.keys(data);
+          for (var i = 0; i < keys.length; i++) {
+            var v = data[keys[i]];
+            if (typeof v === 'string' && v.indexOf('https://script.google.com/macros/s/') === 0) {
+              cachedAppsScriptUrl = v.trim();
+              return cachedAppsScriptUrl;
+            }
+          }
+          return '';
+        })
+        .catch(function () { return ''; })
+        .finally(function () { urlFetchPromise = null; });
+      return urlFetchPromise;
+    }
+
+    function sendMethod1(url, payload) {
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'report_client_error',
+          source: payload.source,
+          page: payload.page,
+          message: payload.message,
+          stack: payload.stack,
+          isTest: payload.isTest === true
+        })
+      }).then(function (res) {
+        return res.ok ? res.json().catch(function () { return { ok: true }; }) : { ok: false };
+      });
+    }
+
+    function sendMethod2(db, user, payload) {
+      var now = Date.now();
+      return db.collection('errorLogs').add({
+        uid: String(user.uid),
+        source: cleanText(payload.source || 'app-user', 40),
+        page: cleanText(payload.page || 'unknown', 100),
+        message: cleanText(payload.message || '알 수 없는 오류', 300),
+        stack: cleanText(payload.stack || '', 400),
+        reported: false,
+        createdTs: now,
+        createdAt: new Date(now).toISOString().slice(0, 40)
+      });
+    }
+
+    function reportAppError(rawMsg, rawStack, opts) {
+      opts = opts || {};
+      var isTest = opts.isTest === true;
+      var forceMode = opts.forceMode || 0;
+      var msg = cleanText(rawMsg, 300);
+      var stack = cleanText(rawStack, 400);
+
+      if (!isTest) {
+        if (shouldIgnore(msg)) return Promise.resolve({ skipped: 'ignored' });
+        if (isReporting || sessionCount >= MAX_PER_SESSION) return Promise.resolve({ skipped: 'limit' });
+        if (isCoolingDown(msg)) return Promise.resolve({ skipped: 'cooldown' });
+      }
+
+      if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) {
+        return Promise.resolve({ skipped: 'no_firebase' });
+      }
+      var user = firebase.auth && firebase.auth().currentUser;
+      if (!user || !user.uid) return Promise.resolve({ skipped: 'not_signed_in' });
+
+      var db = firebase.firestore();
+      var isAdmin = (user.email === ADMIN_EMAIL);
+      var payload = {
+        source: isAdmin ? 'app-admin' : 'app-user',
+        page: getCurrentPage(),
+        message: msg || '알 수 없는 오류',
+        stack: stack,
+        isTest: isTest
+      };
+
+      isReporting = true;
+      if (!isTest) sessionCount++;
+
+      // 방법 1: 최고 관리자 기기 즉시 보고 (실패 시 방법 2 자동 전환)
+      var work = (isAdmin && forceMode !== 2)
+        ? getAdminScriptUrl(db).then(function (scriptUrl) {
+            if (scriptUrl) {
+              return sendMethod1(scriptUrl, payload).then(function (r) {
+                if (r && r.ok) return { ok: true, mode: 1 };
+                return sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
+              }).catch(function () {
+                return sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
+              });
+            }
+            return sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
+          })
+        // 방법 2: 일반 회원 기기 Firestore 대기열 저장
+        : sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
+
+      return work
+        .catch(function (e) { return { ok: false, error: String(e && e.message || e) }; })
+        .finally(function () { isReporting = false; });
+    }
+
+    window.addEventListener('error', function (ev) {
+      try {
+        var msg = (ev && ev.message) || (ev && ev.error && ev.error.message) || '';
+        var stack = (ev && ev.error && ev.error.stack)
+          || (ev && ev.filename ? (ev.filename + ':' + ev.lineno + ':' + ev.colno) : '');
+        reportAppError(msg, stack);
+      } catch (e) {}
+    });
+
+    window.addEventListener('unhandledrejection', function (ev) {
+      try {
+        var r = ev && ev.reason;
+        var msg = (r && r.message) ? r.message : String(r || '');
+        var stack = (r && r.stack) ? r.stack : '';
+        reportAppError('Promise 오류: ' + msg, stack);
+      } catch (e) {}
+    });
+
+    // 최고 관리자 전용 동작 테스트 (?testErrorReport=1 즉시보고 / ?testErrorReport=2 Firestore대기열)
+    if (location.search.indexOf('testErrorReport=') !== -1) {
+      var m = location.search.match(/testErrorReport=([12])/);
+      var mode = m ? Number(m[1]) : 1;
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        if (tries > 20) { clearInterval(timer); return; }
+        if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
+        var u = firebase.auth && firebase.auth().currentUser;
+        if (!u) return;
+        clearInterval(timer);
+        if (u.email !== ADMIN_EMAIL) return;
+        try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+        reportAppError(
+          mode === 1 ? '[테스트] 방법1 관리자 즉시 오류 보고 점검' : '[테스트] 방법2 Firestore 대기열 저장 점검',
+          'testErrorReport=' + mode,
+          { isTest: true, forceMode: mode }
+        ).then(function (res) {
+          alert(res && res.ok
+            ? ('오류 자동 보고 테스트 성공! (경로: 방법 ' + res.mode + ')')
+            : ('오류 보고 테스트 실패: ' + (res && res.error || '권한/네트워크 확인')));
+        });
+      }, 500);
+    }
+  })();
   </script>
 </body>
 </html>
