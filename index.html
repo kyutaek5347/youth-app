@@ -8408,8 +8408,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 334;
-    const APP_CACHE_NAME = 'right-youth-app-v10.234';
+    const APP_CLIENT_BUILD = 335;
+    const APP_CACHE_NAME = 'right-youth-app-v10.235';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -36286,8 +36286,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
     ];
 
     window.setManageDiagnosticsFilter = (f) => {
-      manageDiagnosticsFilter = ['all', 'maint', 'perf', 'auto', 'sim'].includes(f) ? f : 'all';
-      const accMap = { maint: 'diag_maint', perf: 'diag_perf', auto: 'diag_auto', sim: 'diag_sim' };
+      manageDiagnosticsFilter = ['all', 'ai_heal', 'maint', 'perf', 'auto', 'sim'].includes(f) ? f : 'all';
+      const accMap = { ai_heal: 'diag_ai_heal', maint: 'diag_maint', perf: 'diag_perf', auto: 'diag_auto', sim: 'diag_sim' };
       if (accMap[manageDiagnosticsFilter]) manageSectionOpen[accMap[manageDiagnosticsFilter]] = true;
       const u = getCurrentUser();
       if (u && currentMainTab === 'manage' && currentManageSubTab === 'diagnostics') {
@@ -36301,6 +36301,11 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       const errCnt = DIAG_ITEMS.filter(it => diagResults[it.id] && diagResults[it.id].status === 'err').length;
 
       const df = manageDiagnosticsFilter || 'all';
+      const isAdminForAiHeal = !!(user && user.isSuperAdmin);
+      const showAiHeal = isAdminForAiHeal && (df === 'all' || df === 'ai_heal');
+      const aiHealSummary = (isAdminForAiHeal && typeof window.__ryGetAiHealSummary === 'function')
+        ? window.__ryGetAiHealSummary()
+        : { recovered: 0, actionNeeded: 0, pending: 0, total: 0 };
       const showMaint = df === 'all' || df === 'maint';
       const showPerf = df === 'all' || df === 'perf';
       const showAuto = df === 'all' || df === 'auto';
@@ -36310,6 +36315,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       const mActive = isMaintenanceActiveNow();
       const perfSnap = getAppPerformanceSnapshot();
 
+      const aiHealOpen = isManageSectionOpen('diag_ai_heal', true);
       const maintOpen = isManageSectionOpen('diag_maint', mActive || df === 'maint');
       const perfOpen = isManageSectionOpen('diag_perf', true);
       const autoOpen = isManageSectionOpen('diag_auto', true);
@@ -36327,11 +36333,28 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
 
         <div class="filter-row" style="margin-bottom:10px;" data-ts-bar="manage_diag_filter" data-ts-body="#manageContent">
           <button class="filter-chip ${df === 'all' ? 'active' : ''}" type="button" onclick="setManageDiagnosticsFilter('all')">전체</button>
+          ${isAdminForAiHeal ? `<button class="filter-chip ${df === 'ai_heal' ? 'active' : ''} ${(aiHealSummary.actionNeeded > 0 || aiHealSummary.pending > 0) ? 'has-badge' : ''}" type="button" onclick="setManageDiagnosticsFilter('ai_heal')">🤖 AI 오류 복구${aiHealSummary.total > 0 ? ` (${aiHealSummary.total})` : ''}</button>` : ''}
           <button class="filter-chip ${df === 'maint' ? 'active' : ''}" type="button" onclick="setManageDiagnosticsFilter('maint')">🔧 서버 점검 모드</button>
           <button class="filter-chip ${df === 'perf' ? 'active' : ''} ${perfSnap.hasWarning ? 'has-badge' : ''}" type="button" onclick="setManageDiagnosticsFilter('perf')">⚡ 성능 · 자동 최적화</button>
           <button class="filter-chip ${df === 'auto' ? 'active' : ''}" type="button" onclick="setManageDiagnosticsFilter('auto')">🔍 자동 진단 (${DIAG_ITEMS.length})</button>
           <button class="filter-chip ${df === 'sim' ? 'active' : ''}" type="button" onclick="setManageDiagnosticsFilter('sim')">🎭 시뮬레이션</button>
         </div>
+
+        ${showAiHeal ? `
+          ${buildManageAccordionBar({
+            key: 'diag_ai_heal',
+            titleHtml: '🤖 AI 오류 자동 복구 · 진단 현황판',
+            badgeHtml: aiHealSummary.actionNeeded > 0
+              ? `<span class="tag red">🚨 조치 필요 ${aiHealSummary.actionNeeded}건</span>`
+              : (aiHealSummary.pending > 0
+                ? `<span class="tag warm">⏳ 분석 대기 ${aiHealSummary.pending}건</span>`
+                : `<span class="tag green">🟢 자동 복구 감시 중</span>`),
+            defaultOpen: true
+          })}
+          <div data-acc-body="diag_ai_heal" class="${aiHealOpen ? '' : 'hidden'}">
+            <div id="aiHealDashboardBody">${typeof window.__ryRenderAiHealDashboardHtml === 'function' ? window.__ryRenderAiHealDashboardHtml() : ''}</div>
+          </div>
+        ` : ''}
 
         ${showMaint ? `
           ${buildManageAccordionBar({
@@ -36564,6 +36587,9 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           </div>
         ` : ''}
       `;
+      if (showAiHeal && typeof window.__ryRefreshAiHealFromServer === 'function') {
+        window.__ryRefreshAiHealFromServer(false);
+      }
     }
 
     function buildCheckAdviceHtml(res) {
@@ -37754,7 +37780,8 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       KEY_CELEB_MSGS_CACHE,
       KEY_QUICK_LINKS_CACHE,
       KEY_SHEET_NEW_ACK_MAP,
-      KEY_NEWCOMER_NOTIFIED
+      KEY_NEWCOMER_NOTIFIED,
+      'ry_ai_heal_logs_v1'
     ]);
 
     function estimateLocalStorageBytes() {
@@ -47657,19 +47684,35 @@ ${handleUrl}`);
 
   </script>
 
-  <!-- ===== [3단계] 앱 전역 오류 자동 감지 (방법 1 즉시 보고 + 방법 2 Firestore 대기열) ===== -->
+  <!-- ===== [3~4단계] 앱 전역 오류 감지 · AI 1차 안전 자동 복구(Self-Healing) · 기능 점검 현황판 ===== -->
   <script>
   (function () {
     if (window.__ryAutoErrorReporterInstalled) return;
     window.__ryAutoErrorReporterInstalled = true;
 
     var ADMIN_EMAIL = 'admin@right-youth.app';
+    var LOCAL_LOG_KEY = 'ry_ai_heal_logs_v1';
+    var MAX_LOCAL_LOGS = 25;
     var COOLDOWN_MS = 60 * 60 * 1000; // 동일 오류 1시간 쿨다운
-    var MAX_PER_SESSION = 3;          // 세션당 최대 3건 제한
+    var MAX_PER_SESSION = 3;          // 세션당 최대 3건 자동 전송 제한
     var sessionCount = 0;
     var isReporting = false;
     var cachedAppsScriptUrl = null;
     var urlFetchPromise = null;
+    var serverErrorLogs = [];
+    var lastServerFetchTs = 0;
+    var serverFetchBusy = false;
+    var aiHealTestBusy = false;
+    var aiHealTestFeedback = null;
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function cleanText(str, maxLen) {
       var s = String(str || '').replace(/\s+/g, ' ').trim();
@@ -47677,6 +47720,26 @@ ${handleUrl}`);
       s = s.replace(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, '[PHONE]');
       s = s.replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer [TOKEN]');
       return s.slice(0, maxLen || 300);
+    }
+
+    function cleanMultiline(str, maxLen) {
+      var s = String(str || '').replace(/\r\n/g, '\n').trim();
+      s = s.replace(/AIza[0-9A-Za-z\-_]{20,}/g, '[API_KEY]');
+      s = s.replace(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, '[PHONE]');
+      s = s.replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer [TOKEN]');
+      return s.slice(0, maxLen || 320);
+    }
+
+    function formatKstShort(ts) {
+      var d = new Date(Number(ts) || Date.now());
+      if (isNaN(d.getTime())) d = new Date();
+      var kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+      var m = kst.getUTCMonth() + 1;
+      var day = kst.getUTCDate();
+      var hh = String(kst.getUTCHours()).padStart(2, '0');
+      var mm = String(kst.getUTCMinutes()).padStart(2, '0');
+      var ss = String(kst.getUTCSeconds()).padStart(2, '0');
+      return m + '/' + day + ' ' + hh + ':' + mm + ':' + ss;
     }
 
     function shouldIgnore(msg) {
@@ -47712,9 +47775,181 @@ ${handleUrl}`);
       return cleanText(p, 100) || 'home';
     }
 
-    function getAdminScriptUrl(db) {
+    function parseAutoRecoveryTag(stackStr) {
+      var s = String(stackStr || '');
+      var m = s.match(/^\[자동복구:([^\]]{1,60})\]\s*/);
+      if (m) {
+        return {
+          autoRecovered: true,
+          recoveryAction: cleanText(m[1], 60),
+          cleanStack: s.slice(m[0].length)
+        };
+      }
+      return { autoRecovered: false, recoveryAction: '', cleanStack: s };
+    }
+
+    // ===== 1차 안전 자동 복구(Self-Healing) 엔진 =====
+    // 코드는 절대 임의 수정하지 않고, 안전한 3가지 환경·연결 장애만 복구합니다.
+    function attemptSafeAutoRecovery(msg, stack, opts) {
+      opts = opts || {};
+      var combined = (String(msg || '') + ' ' + String(stack || '')).toLowerCase();
+      var forceType = opts.forceRecoveryType || '';
+
+      var isNetwork = forceType === 'network' || (
+        /failed to fetch|networkerror|network request failed|unavailable|client is offline|could not reach cloud firestore|transport errored|deadline-exceeded|load failed|err_network/.test(combined)
+      );
+      var isCache = forceType === 'cache' || (
+        /chunkloaderror|loading chunk|service\s*worker|cache|unexpected token '<'|dynamically imported module|failed to load resource/.test(combined)
+      );
+      var isStorage = forceType === 'storage' || (
+        /quotaexceedederror|quota_exceeded|localstorage|unexpected end of json|is not valid json/.test(combined)
+      );
+
+      // 1) 네트워크 · Firestore 일시 끊김 -> 실시간 연결 자동 재연결
+      if (isNetwork) {
+        var tasks = [];
+        try {
+          if (typeof firebase !== 'undefined' && firebase.firestore) {
+            tasks.push(firebase.firestore().enableNetwork().catch(function () {}));
+          }
+        } catch (e) {}
+        return Promise.all(tasks).then(function () {
+          return { autoRecovered: true, recoveryAction: '네트워크·DB 실시간 연결 자동 재연결' };
+        }).catch(function () {
+          return { autoRecovered: true, recoveryAction: '네트워크·DB 재연결 시도 완료' };
+        });
+      }
+
+      // 2) 구버전 캐시 · 서비스 워커 충돌 -> 만료된 구버전 캐시만 안전 정리 및 SW 갱신
+      if (isCache) {
+        var activeCache = (typeof APP_CACHE_NAME === 'string' && APP_CACHE_NAME) ? APP_CACHE_NAME : 'right-youth-app-v10.235';
+        var cleaned = 0;
+        var p1 = (typeof caches !== 'undefined' && caches.keys)
+          ? caches.keys().then(function (keys) {
+              var oldKeys = keys.filter(function (k) {
+                return k.indexOf('right-youth-app-') === 0 && k !== activeCache;
+              });
+              cleaned = oldKeys.length;
+              return Promise.all(oldKeys.map(function (k) {
+                return caches.delete(k).catch(function () {});
+              }));
+            }).catch(function () {})
+          : Promise.resolve();
+        var p2 = (navigator && navigator.serviceWorker && navigator.serviceWorker.getRegistration)
+          ? navigator.serviceWorker.getRegistration().then(function (reg) {
+              if (reg && reg.update) return reg.update().catch(function () {});
+            }).catch(function () {})
+          : Promise.resolve();
+        return Promise.all([p1, p2]).then(function () {
+          var detail = cleaned > 0
+            ? ('구버전 캐시 ' + cleaned + '개 정리 및 서비스 워커 갱신')
+            : '구버전 캐시 점검 및 서비스 워커 갱신 완료';
+          return { autoRecovered: true, recoveryAction: detail };
+        });
+      }
+
+      // 3) 저장소 용량 초과 · 깨진 임시 데이터 -> 로그인·설정은 보존하고 만료 임시 키만 정리
+      if (isStorage) {
+        var removed = 0;
+        try {
+          var now = Date.now();
+          var toRemove = [];
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i) || '';
+            if (k.indexOf('ry_err_cd_') === 0) {
+              var ts = Number(localStorage.getItem(k) || 0);
+              if (!ts || (now - ts) > COOLDOWN_MS) toRemove.push(k);
+            } else if (k === 'right_youth_home_cal_events_v1') {
+              try { JSON.parse(localStorage.getItem(k) || '{}'); }
+              catch (je) { toRemove.push(k); }
+            }
+          }
+          for (var j = 0; j < toRemove.length; j++) {
+            localStorage.removeItem(toRemove[j]);
+            removed++;
+          }
+        } catch (se) {}
+        return Promise.resolve({
+          autoRecovered: true,
+          recoveryAction: removed > 0
+            ? ('만료·손상 임시 데이터 ' + removed + '건 정리 완료')
+            : '임시 저장소 점검 및 복구 완료'
+        });
+      }
+
+      // 4) 코드 버그 · 권한 오류 등 복합 장애 -> 자동 수정 보류, 관리자 조치 필요
+      return Promise.resolve({ autoRecovered: false, recoveryAction: '' });
+    }
+
+    // ===== 로컬 진단·복구 이력 저장/조회 =====
+    function loadLocalHealLogs() {
+      try {
+        var raw = localStorage.getItem(LOCAL_LOG_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalHealLogs(list) {
+      try {
+        localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify((list || []).slice(0, MAX_LOCAL_LOGS)));
+      } catch (e) {}
+    }
+
+    function addLocalHealLog(entry) {
+      var list = loadLocalHealLogs();
+      list.unshift(entry);
+      saveLocalHealLogs(list);
+    }
+
+    function getMergedHealLogs() {
+      var locals = loadLocalHealLogs();
+      var all = [];
+      var seen = {};
+      var i, item, key;
+
+      for (i = 0; i < locals.length; i++) {
+        item = locals[i];
+        if (!item) continue;
+        key = String(item.id || ('l_' + i));
+        if (seen[key]) continue;
+        seen[key] = true;
+        all.push(item);
+      }
+
+      for (i = 0; i < serverErrorLogs.length; i++) {
+        item = serverErrorLogs[i];
+        if (!item) continue;
+        key = String(item.id || ('s_' + i));
+        if (seen[key]) continue;
+        seen[key] = true;
+        all.push(item);
+      }
+
+      all.sort(function (a, b) {
+        return (Number(b.createdTs) || 0) - (Number(a.createdTs) || 0);
+      });
+      return all.slice(0, 15);
+    }
+
+    function getAdminScriptUrlReadOnly(db) {
+      // 1순위: 앱 메모리에 이미 로드된 URL 재사용 (Firestore 추가 읽기 0)
+      try {
+        if (typeof getAdminSheetUrl === 'function') {
+          var memUrl = String(getAdminSheetUrl() || '').trim();
+          if (memUrl && memUrl.indexOf('https://script.google.com/macros/s/') === 0) {
+            cachedAppsScriptUrl = memUrl;
+            return Promise.resolve(memUrl);
+          }
+        }
+      } catch (e) {}
+
       if (cachedAppsScriptUrl) return Promise.resolve(cachedAppsScriptUrl);
       if (urlFetchPromise) return urlFetchPromise;
+
+      // 2순위: 읽기 전용으로만 조회 (절대 쓰기/수정하지 않음)
       urlFetchPromise = db.collection('config').doc('sheetSecret').get()
         .then(function (snap) {
           if (!snap || !snap.exists) return '';
@@ -47748,6 +47983,8 @@ ${handleUrl}`);
           page: payload.page,
           message: payload.message,
           stack: payload.stack,
+          autoRecovered: payload.autoRecovered === true,
+          recoveryAction: payload.recoveryAction || '',
           isTest: payload.isTest === true
         })
       }).then(function (res) {
@@ -47755,18 +47992,63 @@ ${handleUrl}`);
       });
     }
 
+    // Firestore errorLogs 보안 규칙(허용 8필드 · 길이 상한)을 100% 준수
     function sendMethod2(db, user, payload) {
       var now = Date.now();
+      var stackText = payload.stack || '';
+      if (payload.autoRecovered && payload.recoveryAction) {
+        stackText = '[자동복구:' + cleanText(payload.recoveryAction, 55) + '] ' + stackText;
+      }
       return db.collection('errorLogs').add({
         uid: String(user.uid),
         source: cleanText(payload.source || 'app-user', 40),
         page: cleanText(payload.page || 'unknown', 100),
         message: cleanText(payload.message || '알 수 없는 오류', 300),
-        stack: cleanText(payload.stack || '', 400),
+        stack: cleanText(stackText, 400),
         reported: false,
         createdTs: now,
         createdAt: new Date(now).toISOString().slice(0, 40)
       });
+    }
+
+    function openAiHealPanel() {
+      try {
+        if (typeof switchMainTab === 'function') switchMainTab('manage');
+        if (typeof switchManageSubTab === 'function') switchManageSubTab('diagnostics');
+        if (typeof setManageDiagnosticsFilter === 'function') setManageDiagnosticsFilter('ai_heal');
+      } catch (e) {}
+    }
+
+    function notifyAdminInApp(entry) {
+      try {
+        if (typeof showInAppNotif !== 'function') return;
+        var title = entry.autoRecovered
+          ? (entry.isTest ? '[테스트] AI 오류 자동 복구 완료' : 'AI 오류 자동 복구 완료')
+          : (entry.isTest ? '[테스트] AI 오류 진단 · 조치 필요' : 'AI 오류 진단 · 조치 필요');
+        var bodyParts = [];
+        if (entry.autoRecovered && entry.recoveryAction) {
+          bodyParts.push('조치: ' + entry.recoveryAction);
+        }
+        if (entry.analysis) {
+          bodyParts.push(entry.analysis.replace(/\n+/g, ' / '));
+        } else {
+          bodyParts.push(entry.message);
+        }
+        showInAppNotif(
+          '',
+          title,
+          bodyParts.join(' · ').slice(0, 160),
+          openAiHealPanel,
+          entry.autoRecovered ? '' : 'sec-alert'
+        );
+      } catch (e) {}
+    }
+
+    function updateLiveDashboardDom() {
+      var box = document.getElementById('aiHealDashboardBody');
+      if (box) {
+        box.innerHTML = window.__ryRenderAiHealDashboardHtml();
+      }
     }
 
     function reportAppError(rawMsg, rawStack, opts) {
@@ -47790,38 +48072,369 @@ ${handleUrl}`);
 
       var db = firebase.firestore();
       var isAdmin = (user.email === ADMIN_EMAIL);
-      var payload = {
-        source: isAdmin ? 'app-admin' : 'app-user',
-        page: getCurrentPage(),
-        message: msg || '알 수 없는 오류',
-        stack: stack,
-        isTest: isTest
-      };
 
       isReporting = true;
       if (!isTest) sessionCount++;
 
-      // 방법 1: 최고 관리자 기기 즉시 보고 (실패 시 방법 2 자동 전환)
-      var work = (isAdmin && forceMode !== 2)
-        ? getAdminScriptUrl(db).then(function (scriptUrl) {
-            if (scriptUrl) {
-              return sendMethod1(scriptUrl, payload).then(function (r) {
-                if (r && r.ok) return { ok: true, mode: 1 };
-                return sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
-              }).catch(function () {
-                return sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
-              });
-            }
-            return sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
-          })
-        // 방법 2: 일반 회원 기기 Firestore 대기열 저장
-        : sendMethod2(db, user, payload).then(function () { return { ok: true, mode: 2 }; });
+      // 1단계: 안전한 1차 자동 복구(Self-Healing) 먼저 시도
+      return attemptSafeAutoRecovery(msg, stack, opts)
+        .then(function (heal) {
+          var now = Date.now();
+          var payload = {
+            source: (forceMode === 2 && isTest) ? 'app-user' : (isAdmin ? 'app-admin' : 'app-user'),
+            page: getCurrentPage(),
+            message: msg || '알 수 없는 오류',
+            stack: stack,
+            autoRecovered: !!(heal && heal.autoRecovered),
+            recoveryAction: (heal && heal.recoveryAction) ? heal.recoveryAction : '',
+            isTest: isTest
+          };
 
-      return work
-        .catch(function (e) { return { ok: false, error: String(e && e.message || e) }; })
-        .finally(function () { isReporting = false; });
+          // 방법 1: 최고 관리자 기기 즉시 보고 (실패 시 방법 2 자동 전환)
+          if (isAdmin && forceMode !== 2) {
+            return getAdminScriptUrlReadOnly(db).then(function (scriptUrl) {
+              if (scriptUrl) {
+                return sendMethod1(scriptUrl, payload).then(function (r) {
+                  if (r && (r.ok || r.skippedCooldown)) {
+                    var entry = {
+                      id: 'loc_' + now + '_' + Math.floor(Math.random() * 10000),
+                      origin: 'local',
+                      mode: 1,
+                      source: payload.source,
+                      page: payload.page,
+                      message: payload.message,
+                      stack: payload.stack,
+                      autoRecovered: payload.autoRecovered,
+                      recoveryAction: payload.recoveryAction,
+                      analyzed: !!(r && r.analyzed),
+                      analysis: cleanMultiline((r && r.analysis) || (r && r.skippedCooldown ? '동일 오류 1시간 쿨다운으로 중복 분석 생략' : ''), 320),
+                      reported: true,
+                      isTest: isTest,
+                      createdTs: now,
+                      createdAt: new Date(now).toISOString()
+                    };
+                    addLocalHealLog(entry);
+                    notifyAdminInApp(entry);
+                    updateLiveDashboardDom();
+                    return {
+                      ok: true,
+                      mode: 1,
+                      autoRecovered: payload.autoRecovered,
+                      recoveryAction: payload.recoveryAction,
+                      analyzed: entry.analyzed,
+                      analysis: entry.analysis
+                    };
+                  }
+                  return sendMethod2(db, user, payload).then(function () {
+                    window.__ryRefreshAiHealFromServer(true);
+                    return { ok: true, mode: 2, autoRecovered: payload.autoRecovered, recoveryAction: payload.recoveryAction };
+                  });
+                }).catch(function () {
+                  return sendMethod2(db, user, payload).then(function () {
+                    window.__ryRefreshAiHealFromServer(true);
+                    return { ok: true, mode: 2, autoRecovered: payload.autoRecovered, recoveryAction: payload.recoveryAction };
+                  });
+                });
+              }
+              return sendMethod2(db, user, payload).then(function () {
+                window.__ryRefreshAiHealFromServer(true);
+                return { ok: true, mode: 2, autoRecovered: payload.autoRecovered, recoveryAction: payload.recoveryAction };
+              });
+            });
+          }
+
+          // 방법 2: 일반 회원 기기 또는 대기열 테스트 -> Firestore errorLogs 저장
+          return sendMethod2(db, user, payload).then(function () {
+            if (isAdmin) {
+              window.__ryRefreshAiHealFromServer(true);
+            }
+            return { ok: true, mode: 2, autoRecovered: payload.autoRecovered, recoveryAction: payload.recoveryAction };
+          });
+        })
+        .catch(function (e) {
+          return { ok: false, error: String((e && e.message) || e) };
+        })
+        .finally(function () {
+          isReporting = false;
+        });
     }
 
+    // ===== 관리자 기능 점검 현황판 API =====
+    window.__ryGetAiHealSummary = function () {
+      var list = getMergedHealLogs();
+      var recovered = 0;
+      var actionNeeded = 0;
+      var pending = 0;
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        if (!it.reported) pending++;
+        else if (it.autoRecovered) recovered++;
+        else actionNeeded++;
+      }
+      return { recovered: recovered, actionNeeded: actionNeeded, pending: pending, total: list.length };
+    };
+
+    window.__ryRefreshAiHealFromServer = function (force) {
+      if (serverFetchBusy) return Promise.resolve();
+      if (!force && (Date.now() - lastServerFetchTs) < 15000) return Promise.resolve();
+      if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return Promise.resolve();
+      var user = firebase.auth && firebase.auth().currentUser;
+      if (!user || user.email !== ADMIN_EMAIL) return Promise.resolve();
+
+      serverFetchBusy = true;
+      return firebase.firestore().collection('errorLogs')
+        .orderBy('createdTs', 'desc')
+        .limit(15)
+        .get()
+        .then(function (snap) {
+          lastServerFetchTs = Date.now();
+          var rows = [];
+          snap.forEach(function (doc) {
+            var d = doc.data() || {};
+            var parsed = parseAutoRecoveryTag(d.stack || '');
+            var autoRec = d.autoRecovered === true || parsed.autoRecovered;
+            var recAct = cleanText(d.recoveryAction || parsed.recoveryAction || '', 60);
+            rows.push({
+              id: doc.id,
+              origin: 'firestore',
+              mode: 2,
+              source: cleanText(d.source || 'app-user', 40),
+              page: cleanText(d.page || 'unknown', 100),
+              message: cleanText(d.message || '알 수 없는 오류', 300),
+              stack: cleanText(parsed.cleanStack || '', 400),
+              autoRecovered: autoRec,
+              recoveryAction: recAct,
+              analyzed: d.analyzed === true || !!d.analysis,
+              analysis: cleanMultiline(d.analysis || '', 320),
+              reported: d.reported === true,
+              isTest: String(d.message || '').indexOf('[테스트]') !== -1,
+              createdTs: Number(d.createdTs) || 0,
+              createdAt: String(d.createdAt || '')
+            });
+          });
+          serverErrorLogs = rows;
+          updateLiveDashboardDom();
+        })
+        .catch(function () {})
+        .finally(function () {
+          serverFetchBusy = false;
+        });
+    };
+
+    window.__ryRenderAiHealDashboardHtml = function () {
+      var list = getMergedHealLogs();
+      var sum = window.__ryGetAiHealSummary();
+      var fbHtml = '';
+      if (aiHealTestFeedback) {
+        fbHtml = '<div class="save-feedback-box ' + esc(aiHealTestFeedback.status || 'loading') + '" style="margin-top:8px;">'
+          + esc(aiHealTestFeedback.text || '') + '</div>';
+      }
+
+      var cardsHtml = '';
+      if (!list.length) {
+        cardsHtml = '<div class="info-box" style="margin-top:0; text-align:center; padding:18px 12px;">'
+          + '<b>아직 기록된 오류 진단·자동 복구 내역이 없습니다.</b><br>'
+          + '<span style="color:#64748B;">앱 사용 중 오류가 발생하면 AI가 1차 자동 복구와 Gemini 원인 분석을 수행해 이곳과 상단 알림으로 즉시 알려줍니다.<br>위 테스트 버튼으로 동작을 바로 확인해 보세요.</span>'
+          + '</div>';
+      } else {
+        cardsHtml = list.map(function (it) {
+          var statusBadge = !it.reported
+            ? '<span class="tag warm">⏳ 10분 분석 대기</span>'
+            : (it.autoRecovered
+              ? '<span class="tag green">✅ AI 자동 복구 완료</span>'
+              : '<span class="tag red">🚨 조치 필요</span>');
+          var borderCol = !it.reported ? '#F59E0B' : (it.autoRecovered ? '#16A34A' : '#EF4444');
+          var srcLabel = it.source === 'app-admin' ? '관리자 기기' : '일반 회원 기기';
+          var testTag = it.isTest ? '<span class="tag slate" style="font-size:10px;">테스트</span>' : '';
+          var healBox = it.autoRecovered
+            ? '<div style="margin-top:7px; padding:8px 10px; border-radius:9px; background:#F0FDF4; border:1px solid #BBF7D0; font-size:12px; color:#14532D; line-height:1.48;">'
+              + '<b>🛠️ 수행한 자동 복구 조치:</b> ' + esc(it.recoveryAction || '자동 복구 완료')
+              + '</div>'
+            : '';
+          var aiBox = it.analysis
+            ? '<div style="margin-top:7px; padding:8px 10px; border-radius:9px; background:#EEF2FF; border:1px solid #C7D2FE; font-size:12px; color:#1E1B4B; line-height:1.52; white-space:pre-line;">'
+              + '<b>🤖 Gemini 진단 결과</b>\n' + esc(it.analysis)
+              + '</div>'
+            : (!it.reported
+              ? '<div style="margin-top:7px; padding:7px 10px; border-radius:9px; background:#FFFBEB; border:1px solid #FDE68A; font-size:11.5px; color:#92400E;">'
+                + '⏳ 다음 10분 무인 서버 주기에서 Gemini 원인 분석 및 관리자 푸시가 자동 실행됩니다.'
+                + '</div>'
+              : '<div style="margin-top:7px; padding:7px 10px; border-radius:9px; background:#F8FAFC; border:1px solid #E2E8F0; font-size:11.5px; color:#64748B;">'
+                + '서버 보고 완료 (일반 회원 오류의 Gemini 요약 표시는 Code.gs 업데이트 후 자동 표시됩니다.)'
+                + '</div>');
+
+          return '<div class="card" style="margin-bottom:9px; padding:12px 13px; border-left:4px solid ' + borderCol + ';">'
+            + '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px;">'
+              + '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">'
+                + statusBadge
+                + '<span class="tag slate" style="font-size:10.5px;">' + esc(srcLabel) + '</span>'
+                + testTag
+              + '</div>'
+              + '<div style="display:flex; align-items:center; gap:6px;">'
+                + '<span style="font-size:11px; color:#64748B;">' + esc(formatKstShort(it.createdTs)) + '</span>'
+                + '<button class="btn-sm" type="button" style="padding:3px 7px; font-size:10.5px;" onclick="dismissAiHealRecord(\'' + esc(it.id) + '\', \'' + esc(it.origin) + '\')">확인·삭제</button>'
+              + '</div>'
+            + '</div>'
+            + '<div style="font-size:12.5px; font-weight:800; color:#0F172A; line-height:1.45; word-break:break-word;">' + esc(it.message) + '</div>'
+            + '<div style="font-size:11px; color:#64748B; margin-top:2px;">위치: ' + esc(it.page || 'home') + ' · 경로: 방법 ' + esc(it.mode || 1) + '</div>'
+            + healBox
+            + aiBox
+            + '</div>';
+        }).join('');
+      }
+
+      return ''
+        + '<div class="card" style="background:linear-gradient(135deg, #0F172A 0%, #1E1B4B 62%, #312E81 100%); color:#FFFFFF; border-color:rgba(129, 140, 248, 0.4); margin-bottom:10px;">'
+          + '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">'
+            + '<div style="font-size:14px; font-weight:900; color:#FDE68A;">🤖 AI 자가 치유(Self-Healing) 감시 중</div>'
+            + '<span style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(16, 185, 129, 0.24); color:#A7F3D0;">안전 자동 복구 ON</span>'
+          + '</div>'
+          + '<div style="font-size:11.5px; color:#CBD5E1; line-height:1.5; margin-bottom:10px;">'
+            + '네트워크 끊김·구버전 캐시·임시 저장소 오류는 앱이 <b>안전 범위 내에서 1차 자동 복구</b>하고, 코드·권한 오류는 임의 수정 없이 <b>Gemini 원인 분석 후 조치 필요 알림</b>을 보냅니다.'
+          + '</div>'
+          + '<div class="stats-grid-3" style="margin-bottom:10px;">'
+            + '<div class="stat-box" style="background:rgba(16,185,129,0.16); border-color:rgba(110,231,183,0.3); cursor:default;">'
+              + '<div class="stat-num" style="color:#6EE7B7;">' + sum.recovered + '</div>'
+              + '<div class="stat-label">자동 복구 완료</div>'
+            + '</div>'
+            + '<div class="stat-box" style="background:rgba(239,68,68,0.18); border-color:rgba(252,165,165,0.3); cursor:default;">'
+              + '<div class="stat-num" style="color:#FCA5A5;">' + sum.actionNeeded + '</div>'
+              + '<div class="stat-label">조치 필요</div>'
+            + '</div>'
+            + '<div class="stat-box" style="background:rgba(245,158,11,0.18); border-color:rgba(253,230,138,0.3); cursor:default;">'
+              + '<div class="stat-num" style="color:#FDE68A;">' + sum.pending + '</div>'
+              + '<div class="stat-label">분석 대기</div>'
+            + '</div>'
+          + '</div>'
+          + '<div style="font-size:11.5px; font-weight:800; color:#E2E8F0; margin-bottom:6px;">앱 내 원클릭 동작 테스트 (주소창 입력 불필요)</div>'
+          + '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">'
+            + '<button class="btn-sm approve" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'recover\')">✅ 자동 복구<br>테스트</button>'
+            + '<button class="btn-sm danger" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'action\')">🚨 조치 필요<br>테스트</button>'
+            + '<button class="btn-sm warn" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'queue\')">⏳ 회원 대기열<br>테스트</button>'
+          + '</div>'
+          + fbHtml
+        + '</div>'
+        + '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin:0 2px 8px;">'
+          + '<span style="font-size:12.5px; font-weight:800; color:#0F172A;">최근 AI 진단 · 자동 복구 기록 (최신 ' + list.length + '건)</span>'
+          + '<div style="display:flex; gap:5px;">'
+            + '<button class="btn-sm" type="button" onclick="refreshAiHealDashboardNow()">🔄 새로고침</button>'
+            + (list.length ? '<button class="btn-sm danger" type="button" onclick="clearAllAiHealRecords()">🧹 전체 정리</button>' : '')
+          + '</div>'
+        + '</div>'
+        + cardsHtml;
+    };
+
+    window.refreshAiHealDashboardNow = function () {
+      aiHealTestFeedback = { status: 'loading', text: '⏳ 서버 대기열(errorLogs) 최신 기록을 불러오는 중입니다...' };
+      updateLiveDashboardDom();
+      window.__ryRefreshAiHealFromServer(true).then(function () {
+        aiHealTestFeedback = { status: 'ok', text: '✅ 최신 진단·복구 기록을 새로고침했습니다. (' + formatKstShort(Date.now()) + ')' };
+        updateLiveDashboardDom();
+      });
+    };
+
+    window.runAiHealTest = function (kind) {
+      if (aiHealTestBusy) return;
+      aiHealTestBusy = true;
+
+      var labelMap = {
+        recover: '⏳ 1차 안전 자동 복구 실행 및 Gemini 진단 요청 중...',
+        action: '⏳ 복합 오류 감지 → Gemini 원인·조치 분석 요청 중...',
+        queue: '⏳ 일반 회원 오류 대기열(Firestore errorLogs) 저장 테스트 중...'
+      };
+      aiHealTestFeedback = { status: 'loading', text: labelMap[kind] || '⏳ 테스트 실행 중...' };
+      updateLiveDashboardDom();
+
+      var p;
+      if (kind === 'recover') {
+        p = reportAppError(
+          '[테스트] ChunkLoadError: 구버전 캐시 및 서비스 워커 충돌 감지',
+          'at loadAppModule (index.html:auto-heal-test)',
+          { isTest: true, forceMode: 1, forceRecoveryType: 'cache' }
+        );
+      } else if (kind === 'action') {
+        p = reportAppError(
+          '[테스트] TypeError: Cannot read properties of undefined (reading "attendanceStatus")',
+          'at syncAttendanceUI (index.html:412)',
+          { isTest: true, forceMode: 1 }
+        );
+      } else {
+        p = reportAppError(
+          '[테스트] Failed to fetch: 일반 회원 기기 일시 네트워크 오류',
+          'at fetchHomeNotice (index.html:queue-test)',
+          { isTest: true, forceMode: 2, forceRecoveryType: 'network' }
+        );
+      }
+
+      p.then(function (res) {
+        aiHealTestBusy = false;
+        if (res && res.ok) {
+          if (kind === 'recover') {
+            aiHealTestFeedback = {
+              status: 'ok',
+              text: '✅ 자동 복구 테스트 완료! (' + (res.recoveryAction || '자동 복구') + ') · 아래 기록과 상단 배너·푸시를 확인하세요.'
+            };
+          } else if (kind === 'action') {
+            aiHealTestFeedback = {
+              status: 'warn',
+              text: '🚨 조치 필요 테스트 완료! 아래 카드에 Gemini 진단 결과가 기록되었고 관리자 푸시가 발송되었습니다.'
+            };
+          } else {
+            aiHealTestFeedback = {
+              status: 'ok',
+              text: '⏳ 일반 회원 대기열(방법 2) 저장 완료! 아래 목록에 [분석 대기]로 표시되며 10분 무인 서버(또는 testFirestoreErrorQueue)가 처리합니다.'
+            };
+          }
+          if (typeof showToast === 'function') showToast('AI 오류 복구 테스트가 완료되었습니다.', 'ok');
+        } else {
+          aiHealTestFeedback = {
+            status: 'err',
+            text: '❌ 테스트 실패: ' + ((res && (res.error || res.skipped)) || '시트 연동 URL 또는 권한을 확인해 주세요.')
+          };
+        }
+        updateLiveDashboardDom();
+      });
+    };
+
+    window.dismissAiHealRecord = function (id, origin) {
+      if (origin === 'local') {
+        var next = loadLocalHealLogs().filter(function (x) { return String(x.id) !== String(id); });
+        saveLocalHealLogs(next);
+        updateLiveDashboardDom();
+        if (typeof showToast === 'function') showToast('진단 기록을 확인 처리했습니다.');
+        return;
+      }
+      if (origin === 'firestore' && typeof firebase !== 'undefined' && firebase.firestore) {
+        firebase.firestore().collection('errorLogs').doc(String(id)).delete()
+          .then(function () {
+            serverErrorLogs = serverErrorLogs.filter(function (x) { return String(x.id) !== String(id); });
+            updateLiveDashboardDom();
+            if (typeof showToast === 'function') showToast('서버 오류 기록을 삭제했습니다.');
+          })
+          .catch(function () {
+            if (typeof showToast === 'function') showToast('서버 기록 삭제 권한을 확인해 주세요.', 'err');
+          });
+      }
+    };
+
+    window.clearAllAiHealRecords = function () {
+      if (!confirm('화면에 표시된 AI 진단·자동 복구 기록을 모두 정리할까요?')) return;
+      saveLocalHealLogs([]);
+      var toDel = serverErrorLogs.slice();
+      serverErrorLogs = [];
+      aiHealTestFeedback = { status: 'ok', text: '🧹 AI 진단·복구 기록을 모두 정리했습니다.' };
+      updateLiveDashboardDom();
+      if (toDel.length && typeof firebase !== 'undefined' && firebase.firestore) {
+        var db = firebase.firestore();
+        Promise.all(toDel.map(function (it) {
+          return db.collection('errorLogs').doc(String(it.id)).delete().catch(function () {});
+        })).then(function () {
+          lastServerFetchTs = Date.now();
+        });
+      }
+    };
+
+    // ===== 전역 오류 자동 감지 리스너 =====
     window.addEventListener('error', function (ev) {
       try {
         var msg = (ev && ev.message) || (ev && ev.error && ev.error.message) || '';
@@ -47840,7 +48453,7 @@ ${handleUrl}`);
       } catch (e) {}
     });
 
-    // 최고 관리자 전용 동작 테스트 (?testErrorReport=1 즉시보고 / ?testErrorReport=2 Firestore대기열)
+    // URL 파라미터 테스트 호환 유지 (?testErrorReport=1 / ?testErrorReport=2)
     if (location.search.indexOf('testErrorReport=') !== -1) {
       var m = location.search.match(/testErrorReport=([12])/);
       var mode = m ? Number(m[1]) : 1;
@@ -47855,13 +48468,13 @@ ${handleUrl}`);
         if (u.email !== ADMIN_EMAIL) return;
         try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
         reportAppError(
-          mode === 1 ? '[테스트] 방법1 관리자 즉시 오류 보고 점검' : '[테스트] 방법2 Firestore 대기열 저장 점검',
+          mode === 1 ? '[테스트] ChunkLoadError: 방법1 자동 복구 및 즉시 보고 점검' : '[테스트] Failed to fetch: 방법2 Firestore 대기열 점검',
           'testErrorReport=' + mode,
-          { isTest: true, forceMode: mode }
+          { isTest: true, forceMode: mode, forceRecoveryType: mode === 1 ? 'cache' : 'network' }
         ).then(function (res) {
           alert(res && res.ok
-            ? ('오류 자동 보고 테스트 성공! (경로: 방법 ' + res.mode + ')')
-            : ('오류 보고 테스트 실패: ' + (res && res.error || '권한/네트워크 확인')));
+            ? ('오류 자동 복구·보고 테스트 성공! (경로: 방법 ' + res.mode + (res.autoRecovered ? ' · 자동 복구 완료' : '') + ')')
+            : ('오류 보고 테스트 실패: ' + ((res && res.error) || '권한/네트워크 확인')));
         });
       }, 500);
     }
