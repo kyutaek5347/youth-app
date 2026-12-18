@@ -8408,8 +8408,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 335;
-    const APP_CACHE_NAME = 'right-youth-app-v10.235';
+    const APP_CLIENT_BUILD = 336;
+    const APP_CACHE_NAME = 'right-youth-app-v10.236';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -13045,7 +13045,12 @@
 
     function handleDbError(err, actionLabel) {
       console.error(err);
-      if (err && err.code === 'permission-denied') {
+      const code = String((err && err.code) || '').toLowerCase();
+      const rawMsg = String((err && err.message) || err || '');
+      const isAuthExpired = /unauthenticated|id-token-expired|user-token-expired|token-expired/.test(code + ' ' + rawMsg.toLowerCase());
+      if (isAuthExpired) {
+        showToast('인증 세션을 자동으로 갱신하고 있습니다. 잠시 후 다시 시도해 주세요.');
+      } else if (err && err.code === 'permission-denied') {
         const u = getCurrentUser();
         if (u && u.isSuperAdmin) {
           showToast('Firebase Firestore 규칙 게시가 필요합니다. (규칙을 최신 버전으로 게시해 주세요)');
@@ -13054,6 +13059,9 @@
         }
       } else {
         showToast(`${actionLabel || '처리'} 중 오류가 발생했습니다. 네트워크를 확인해 주세요.`);
+      }
+      if (typeof window.__ryHandleInternalDbError === 'function') {
+        try { window.__ryHandleInternalDbError(err, actionLabel); } catch (e) {}
       }
     }
 
@@ -27093,11 +27101,13 @@
     }
 
     // --- Google Sheet Apps Script POST Helper (관리자 전용 격리 URL 사용 · 출석부 전용 시트 자동 분기 · busy_lock_timeout 자동 재시도) ---
-    async function postToGoogleSheet(payload, overrideUrl = '', returnDetail = false, timeoutMs = 20000, _lockRetry = 0) {
+    async function postToGoogleSheet(payload, overrideUrl = '', returnDetail = false, timeoutMs = 20000, _lockRetry = 0, _netRetry = 0) {
       const url = String(overrideUrl || getAdminSheetUrl() || '').trim();
       if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) {
         return returnDetail ? { ok: false, reason: 'invalid_url' } : false;
       }
+      const actionName = String((payload && payload.action) || 'unknown');
+      const isSelfReport = (actionName === 'report_client_error');
       const sendPayload = (payload && typeof payload === 'object' && !Array.isArray(payload))
         ? Object.assign(
             { attendanceSheetUrl: getAdminAttendanceSheetUrl(), annualAttendanceSheetUrl: getAdminAnnualAttendanceSheetUrl(), attendanceExclusive: true, logArchiveSheetUrl: getAdminLogArchiveSheetUrl() },
@@ -27127,16 +27137,41 @@
             if (String(data.error || '') === 'busy_lock_timeout' && _lockRetry < 2) {
               const waitMs = _lockRetry === 0 ? 2500 : 4000;
               await new Promise(r => setTimeout(r, waitMs));
-              return await postToGoogleSheet(payload, overrideUrl, returnDetail, timeoutMs, _lockRetry + 1);
+              return await postToGoogleSheet(payload, overrideUrl, returnDetail, timeoutMs, _lockRetry + 1, _netRetry);
+            }
+            if (!isSelfReport && typeof window.__ryReportSheetFailure === 'function') {
+              try { window.__ryReportSheetFailure(actionName, 'script_error', String(data.error || data.message || '시트 스크립트 오류')); } catch {}
             }
             return returnDetail ? { ok: false, readable: true, data, reason: 'script_error' } : false;
           }
+          if (!isSelfReport && (_lockRetry > 0 || _netRetry > 0) && typeof window.__ryRecordSheetRecovery === 'function') {
+            try {
+              window.__ryRecordSheetRecovery(
+                actionName,
+                _lockRetry > 0 ? '시트 동시성 잠금(busy_lock) 대기 후 자동 재전송 성공' : '구글 시트 통신 일시 오류 자동 재전송 성공'
+              );
+            } catch {}
+          }
           return returnDetail ? { ok: true, readable: true, data } : true;
+        }
+        if (!isSelfReport && (res.status === 429 || res.status >= 500) && _netRetry < 1) {
+          await new Promise(r => setTimeout(r, 2500));
+          return await postToGoogleSheet(payload, overrideUrl, returnDetail, timeoutMs, _lockRetry, _netRetry + 1);
+        }
+        if (!isSelfReport && typeof window.__ryReportSheetFailure === 'function') {
+          try { window.__ryReportSheetFailure(actionName, `http_${res.status}`, `구글 시트 서버 응답 오류 (HTTP ${res.status})`); } catch {}
         }
         return returnDetail ? { ok: false, reason: `http_${res.status}` } : false;
       } catch (corsErr) {
         if (timerId) { clearTimeout(timerId); timerId = null; }
         if (corsErr && corsErr.name === 'AbortError') {
+          if (!isSelfReport && _netRetry < 1) {
+            await new Promise(r => setTimeout(r, 2500));
+            return await postToGoogleSheet(payload, overrideUrl, returnDetail, timeoutMs, _lockRetry, _netRetry + 1);
+          }
+          if (!isSelfReport && typeof window.__ryReportSheetFailure === 'function') {
+            try { window.__ryReportSheetFailure(actionName, 'timeout', '구글 시트 응답 시간 초과 (재시도 1회 후 실패)'); } catch {}
+          }
           return returnDetail ? { ok: false, reason: 'timeout' } : false;
         }
         try {
@@ -27155,10 +27190,21 @@
           if (fbCtrl) fbOpts.signal = fbCtrl.signal;
           await fetch(url, fbOpts);
           if (fbTimer) clearTimeout(fbTimer);
+          if (!isSelfReport && (_lockRetry > 0 || _netRetry > 0) && typeof window.__ryRecordSheetRecovery === 'function') {
+            try { window.__ryRecordSheetRecovery(actionName, '구글 시트 통신 일시 오류 자동 재전송 성공'); } catch {}
+          }
           return returnDetail ? { ok: true, readable: false, data: null } : true;
         } catch (err) {
           console.warn('Google Sheet POST error:', err);
-          return returnDetail ? { ok: false, reason: (err && err.name === 'AbortError') ? 'timeout' : 'network' } : false;
+          const failReason = (err && err.name === 'AbortError') ? 'timeout' : 'network';
+          if (!isSelfReport && _netRetry < 1) {
+            await new Promise(r => setTimeout(r, 2500));
+            return await postToGoogleSheet(payload, overrideUrl, returnDetail, timeoutMs, _lockRetry, _netRetry + 1);
+          }
+          if (!isSelfReport && typeof window.__ryReportSheetFailure === 'function') {
+            try { window.__ryReportSheetFailure(actionName, failReason, `구글 시트 네트워크 전송 실패 (${failReason} · 재시도 1회 후 실패)`); } catch {}
+          }
+          return returnDetail ? { ok: false, reason: failReason } : false;
         }
       }
     }
@@ -47684,7 +47730,7 @@ ${handleUrl}`);
 
   </script>
 
-  <!-- ===== [3~4단계] 앱 전역 오류 감지 · AI 1차 안전 자동 복구(Self-Healing) · 기능 점검 현황판 ===== -->
+  <!-- ===== [3~5단계] 전역·내부(DB/토큰/시트) 오류 감지 · 1차 안전 자동 복구 · 조용한 기록 / 조치 필요 알림 ===== -->
   <script>
   (function () {
     if (window.__ryAutoErrorReporterInstalled) return;
@@ -47694,7 +47740,7 @@ ${handleUrl}`);
     var LOCAL_LOG_KEY = 'ry_ai_heal_logs_v1';
     var MAX_LOCAL_LOGS = 25;
     var COOLDOWN_MS = 60 * 60 * 1000; // 동일 오류 1시간 쿨다운
-    var MAX_PER_SESSION = 3;          // 세션당 최대 3건 자동 전송 제한
+    var MAX_PER_SESSION = 5;          // 세션당 최대 5건 자동 보고 제한
     var sessionCount = 0;
     var isReporting = false;
     var cachedAppsScriptUrl = null;
@@ -47748,6 +47794,7 @@ ${handleUrl}`);
       if (m === 'Script error.' || m === 'Script error') return true;
       if (m.indexOf('ResizeObserver loop') !== -1) return true;
       if (m.indexOf('chrome-extension://') !== -1 || m.indexOf('safari-extension://') !== -1) return true;
+      if (m.indexOf('errorLogs') !== -1 && m.indexOf('[테스트]') === -1) return true;
       return false;
     }
 
@@ -47789,14 +47836,20 @@ ${handleUrl}`);
     }
 
     // ===== 1차 안전 자동 복구(Self-Healing) 엔진 =====
-    // 코드는 절대 임의 수정하지 않고, 안전한 3가지 환경·연결 장애만 복구합니다.
+    // 코드는 절대 임의 수정하지 않고, 안전한 5가지 환경·세션·연결 장애만 1차 자동 복구합니다.
     function attemptSafeAutoRecovery(msg, stack, opts) {
       opts = opts || {};
+      if (opts.skipAutoRecovery === true) {
+        return Promise.resolve({ autoRecovered: false, recoveryAction: '' });
+      }
       var combined = (String(msg || '') + ' ' + String(stack || '')).toLowerCase();
       var forceType = opts.forceRecoveryType || '';
 
+      var isAuthToken = forceType === 'auth' || (
+        /unauthenticated|id-token-expired|user-token-expired|token-expired|auth\/network-request-failed/.test(combined)
+      );
       var isNetwork = forceType === 'network' || (
-        /failed to fetch|networkerror|network request failed|unavailable|client is offline|could not reach cloud firestore|transport errored|deadline-exceeded|load failed|err_network/.test(combined)
+        /failed to fetch|networkerror|network request failed|unavailable|client is offline|could not reach cloud firestore|transport errored|deadline-exceeded|load failed|err_network|resource-exhausted|aborted/.test(combined)
       );
       var isCache = forceType === 'cache' || (
         /chunkloaderror|loading chunk|service\s*worker|cache|unexpected token '<'|dynamically imported module|failed to load resource/.test(combined)
@@ -47805,24 +47858,42 @@ ${handleUrl}`);
         /quotaexceedederror|quota_exceeded|localstorage|unexpected end of json|is not valid json/.test(combined)
       );
 
-      // 1) 네트워크 · Firestore 일시 끊김 -> 실시간 연결 자동 재연결
-      if (isNetwork) {
-        var tasks = [];
+      // 1) 인증 토큰 만료 -> Firebase Auth ID 토큰 강제 갱신 (실패 시 조치 필요로 승격)
+      if (isAuthToken) {
         try {
-          if (typeof firebase !== 'undefined' && firebase.firestore) {
-            tasks.push(firebase.firestore().enableNetwork().catch(function () {}));
+          var curUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+          if (curUser && typeof curUser.getIdToken === 'function') {
+            return curUser.getIdToken(true)
+              .then(function () {
+                return { autoRecovered: true, recoveryAction: 'Firebase 인증 토큰 자동 강제 갱신 완료' };
+              })
+              .catch(function () {
+                return { autoRecovered: false, recoveryAction: '' };
+              });
           }
-        } catch (e) {}
-        return Promise.all(tasks).then(function () {
-          return { autoRecovered: true, recoveryAction: '네트워크·DB 실시간 연결 자동 재연결' };
-        }).catch(function () {
-          return { autoRecovered: true, recoveryAction: '네트워크·DB 재연결 시도 완료' };
-        });
+        } catch (ae) {}
+        return Promise.resolve({ autoRecovered: false, recoveryAction: '' });
       }
 
-      // 2) 구버전 캐시 · 서비스 워커 충돌 -> 만료된 구버전 캐시만 안전 정리 및 SW 갱신
+      // 2) 네트워크 · Firestore 일시 끊김 -> 실시간 DB 연결 자동 재연결 (실패 시 조치 필요로 승격)
+      if (isNetwork) {
+        try {
+          if (typeof firebase !== 'undefined' && firebase.firestore) {
+            return firebase.firestore().enableNetwork()
+              .then(function () {
+                return { autoRecovered: true, recoveryAction: '네트워크·Firestore DB 실시간 연결 자동 재연결' };
+              })
+              .catch(function () {
+                return { autoRecovered: false, recoveryAction: '' };
+              });
+          }
+        } catch (ne) {}
+        return Promise.resolve({ autoRecovered: false, recoveryAction: '' });
+      }
+
+      // 3) 구버전 캐시 · 서비스 워커 충돌 -> 만료된 구버전 캐시만 안전 정리 및 SW 갱신
       if (isCache) {
-        var activeCache = (typeof APP_CACHE_NAME === 'string' && APP_CACHE_NAME) ? APP_CACHE_NAME : 'right-youth-app-v10.235';
+        var activeCache = (typeof APP_CACHE_NAME === 'string' && APP_CACHE_NAME) ? APP_CACHE_NAME : 'right-youth-app-v10.236';
         var cleaned = 0;
         var p1 = (typeof caches !== 'undefined' && caches.keys)
           ? caches.keys().then(function (keys) {
@@ -47848,7 +47919,7 @@ ${handleUrl}`);
         });
       }
 
-      // 3) 저장소 용량 초과 · 깨진 임시 데이터 -> 로그인·설정은 보존하고 만료 임시 키만 정리
+      // 4) 저장소 용량 초과 · 깨진 임시 데이터 -> 로그인·설정은 보존하고 만료 임시 키만 정리
       if (isStorage) {
         var removed = 0;
         try {
@@ -47877,7 +47948,7 @@ ${handleUrl}`);
         });
       }
 
-      // 4) 코드 버그 · 권한 오류 등 복합 장애 -> 자동 수정 보류, 관리자 조치 필요
+      // 5) 코드 버그 · 권한 오류(permission-denied) · 재시도 실패 등 복합 장애 -> 자동 수정 보류, 관리자 조치 필요
       return Promise.resolve({ autoRecovered: false, recoveryAction: '' });
     }
 
@@ -48019,27 +48090,21 @@ ${handleUrl}`);
       } catch (e) {}
     }
 
+    // 자동 복구 완료 건은 상단 알림 배너 없이 조용히 기록, 해결 못 한 [조치 필요] 건만 즉시 상단 알림 표시
     function notifyAdminInApp(entry) {
       try {
+        if (!entry || entry.autoRecovered) return;
         if (typeof showInAppNotif !== 'function') return;
-        var title = entry.autoRecovered
-          ? (entry.isTest ? '[테스트] AI 오류 자동 복구 완료' : 'AI 오류 자동 복구 완료')
-          : (entry.isTest ? '[테스트] AI 오류 진단 · 조치 필요' : 'AI 오류 진단 · 조치 필요');
-        var bodyParts = [];
-        if (entry.autoRecovered && entry.recoveryAction) {
-          bodyParts.push('조치: ' + entry.recoveryAction);
-        }
-        if (entry.analysis) {
-          bodyParts.push(entry.analysis.replace(/\n+/g, ' / '));
-        } else {
-          bodyParts.push(entry.message);
-        }
+        var title = entry.isTest ? '[테스트] AI 해결 불가 · 조치 필요' : 'AI 해결 불가 · 조치 필요';
+        var bodyText = entry.analysis
+          ? entry.analysis.replace(/\n+/g, ' / ')
+          : entry.message;
         showInAppNotif(
           '',
           title,
-          bodyParts.join(' · ').slice(0, 160),
+          bodyText.slice(0, 160),
           openAiHealPanel,
-          entry.autoRecovered ? '' : 'sec-alert'
+          'sec-alert'
         );
       } catch (e) {}
     }
@@ -48081,8 +48146,8 @@ ${handleUrl}`);
         .then(function (heal) {
           var now = Date.now();
           var payload = {
-            source: (forceMode === 2 && isTest) ? 'app-user' : (isAdmin ? 'app-admin' : 'app-user'),
-            page: getCurrentPage(),
+            source: opts.sourceOverride || ((forceMode === 2 && isTest) ? 'app-user' : (isAdmin ? 'app-admin' : 'app-user')),
+            page: opts.pageOverride ? cleanText(opts.pageOverride, 100) : getCurrentPage(),
             message: msg || '알 수 없는 오류',
             stack: stack,
             autoRecovered: !!(heal && heal.autoRecovered),
@@ -48106,6 +48171,7 @@ ${handleUrl}`);
                       stack: payload.stack,
                       autoRecovered: payload.autoRecovered,
                       recoveryAction: payload.recoveryAction,
+                      pushSkipped: !!(r && r.pushSkipped) || payload.autoRecovered,
                       analyzed: !!(r && r.analyzed),
                       analysis: cleanMultiline((r && r.analysis) || (r && r.skippedCooldown ? '동일 오류 1시간 쿨다운으로 중복 분석 생략' : ''), 320),
                       reported: true,
@@ -48121,6 +48187,7 @@ ${handleUrl}`);
                       mode: 1,
                       autoRecovered: payload.autoRecovered,
                       recoveryAction: payload.recoveryAction,
+                      pushSkipped: entry.pushSkipped,
                       analyzed: entry.analyzed,
                       analysis: entry.analysis
                     };
@@ -48158,6 +48225,73 @@ ${handleUrl}`);
           isReporting = false;
         });
     }
+
+    // ===== 앱 내부 오류 자동 연동 훅 (DB 오류 · 인증 토큰 만료 · 구글 시트 통신) =====
+    window.__ryHandleInternalDbError = function (err, actionLabel) {
+      try {
+        var code = String((err && err.code) || '').trim();
+        var rawMsg = String((err && err.message) || err || 'DB 처리 오류');
+        var label = cleanText(actionLabel || 'DB 처리', 40);
+        var msg = '[DB/' + label + '] ' + (code ? ('(' + code + ') ') : '') + rawMsg;
+        var stack = (err && err.stack) ? String(err.stack) : ('handleDbError:' + label + (code ? (':' + code) : ''));
+        var low = (code + ' ' + rawMsg).toLowerCase();
+        var opts = { pageOverride: 'db:' + label };
+        if (/unauthenticated|id-token-expired|user-token-expired|token-expired/.test(low)) {
+          opts.forceRecoveryType = 'auth';
+        } else if (/unavailable|deadline-exceeded|aborted|resource-exhausted|network|offline/.test(low)) {
+          opts.forceRecoveryType = 'network';
+        } else {
+          opts.skipAutoRecovery = true;
+        }
+        reportAppError(msg, stack, opts).then(function (res) {
+          if (opts.forceRecoveryType === 'auth' && res && res.ok && res.autoRecovered) {
+            if (typeof showToast === 'function') {
+              showToast('인증 세션을 자동으로 갱신했습니다. 방금 작업을 한 번 더 눌러 주세요.', 'ok');
+            }
+          }
+        });
+      } catch (e) {}
+    };
+
+    // 구글 시트 자동 재전송 성공 시: 푸시 없이 현황판에 조용히 기록 (추가 서버 호출 0)
+    window.__ryRecordSheetRecovery = function (actionName, recoveryAction) {
+      try {
+        var now = Date.now();
+        var act = cleanText(actionName || 'sync', 40);
+        var entry = {
+          id: 'loc_sh_' + now + '_' + Math.floor(Math.random() * 10000),
+          origin: 'local',
+          mode: 1,
+          source: 'app-admin',
+          page: 'sheet:' + act,
+          message: '[시트/' + act + '] 일시 통신 오류 감지 후 자동 재전송 완료',
+          stack: 'postToGoogleSheet:' + act,
+          autoRecovered: true,
+          recoveryAction: cleanText(recoveryAction || '구글 시트 자동 재전송 성공', 60),
+          pushSkipped: true,
+          analyzed: true,
+          analysis: '원인: 구글 시트 서버의 일시적 응답 지연 또는 동시성 잠금이 발생했습니다.\n조치: 앱이 자동 대기 후 재전송하여 정상 반영했습니다. (별도 조치 불필요)',
+          reported: true,
+          isTest: false,
+          createdTs: now,
+          createdAt: new Date(now).toISOString()
+        };
+        addLocalHealLog(entry);
+        updateLiveDashboardDom();
+      } catch (e) {}
+    };
+
+    // 구글 시트 재시도 후에도 실패하거나 스크립트/권한 오류 발생 시 -> 조치 필요로 Gemini 분석 + 푸시 알림
+    window.__ryReportSheetFailure = function (actionName, reason, detail) {
+      try {
+        var act = cleanText(actionName || 'sync', 40);
+        var msg = '[시트/' + act + '] ' + cleanText(detail || ('시트 연동 실패(' + reason + ')'), 220);
+        reportAppError(msg, 'postToGoogleSheet:' + act + ':' + cleanText(reason, 40), {
+          pageOverride: 'sheet:' + act,
+          skipAutoRecovery: true
+        });
+      } catch (e) {}
+    };
 
     // ===== 관리자 기능 점검 현황판 API =====
     window.__ryGetAiHealSummary = function () {
@@ -48204,6 +48338,7 @@ ${handleUrl}`);
               stack: cleanText(parsed.cleanStack || '', 400),
               autoRecovered: autoRec,
               recoveryAction: recAct,
+              pushSkipped: autoRec,
               analyzed: d.analyzed === true || !!d.analysis,
               analysis: cleanMultiline(d.analysis || '', 320),
               reported: d.reported === true,
@@ -48234,7 +48369,7 @@ ${handleUrl}`);
       if (!list.length) {
         cardsHtml = '<div class="info-box" style="margin-top:0; text-align:center; padding:18px 12px;">'
           + '<b>아직 기록된 오류 진단·자동 복구 내역이 없습니다.</b><br>'
-          + '<span style="color:#64748B;">앱 사용 중 오류가 발생하면 AI가 1차 자동 복구와 Gemini 원인 분석을 수행해 이곳과 상단 알림으로 즉시 알려줍니다.<br>위 테스트 버튼으로 동작을 바로 확인해 보세요.</span>'
+          + '<span style="color:#64748B;">DB·토큰·시트·캐시 오류가 발생하면 앱이 먼저 1차 자동 복구해 이곳에 조용히 기록하고, 해결하지 못한 오류만 Gemini 분석과 푸시 알림으로 즉시 알려줍니다.</span>'
           + '</div>';
       } else {
         cardsHtml = list.map(function (it) {
@@ -48243,6 +48378,9 @@ ${handleUrl}`);
             : (it.autoRecovered
               ? '<span class="tag green">✅ AI 자동 복구 완료</span>'
               : '<span class="tag red">🚨 조치 필요</span>');
+          var silentTag = (it.reported && it.autoRecovered)
+            ? '<span class="tag slate" style="font-size:10px;">🔕 푸시 생략</span>'
+            : '';
           var borderCol = !it.reported ? '#F59E0B' : (it.autoRecovered ? '#16A34A' : '#EF4444');
           var srcLabel = it.source === 'app-admin' ? '관리자 기기' : '일반 회원 기기';
           var testTag = it.isTest ? '<span class="tag slate" style="font-size:10px;">테스트</span>' : '';
@@ -48257,16 +48395,17 @@ ${handleUrl}`);
               + '</div>'
             : (!it.reported
               ? '<div style="margin-top:7px; padding:7px 10px; border-radius:9px; background:#FFFBEB; border:1px solid #FDE68A; font-size:11.5px; color:#92400E;">'
-                + '⏳ 다음 10분 무인 서버 주기에서 Gemini 원인 분석 및 관리자 푸시가 자동 실행됩니다.'
+                + '⏳ 다음 10분 무인 서버 주기에서 Gemini 원인 분석이 자동 실행됩니다. (자동 복구 완료 건은 푸시 생략, 미해결 건만 관리자 푸시 발송)'
                 + '</div>'
               : '<div style="margin-top:7px; padding:7px 10px; border-radius:9px; background:#F8FAFC; border:1px solid #E2E8F0; font-size:11.5px; color:#64748B;">'
-                + '서버 보고 완료 (일반 회원 오류의 Gemini 요약 표시는 Code.gs 업데이트 후 자동 표시됩니다.)'
+                + '서버 보고 완료'
                 + '</div>');
 
           return '<div class="card" style="margin-bottom:9px; padding:12px 13px; border-left:4px solid ' + borderCol + ';">'
             + '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px;">'
               + '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">'
                 + statusBadge
+                + silentTag
                 + '<span class="tag slate" style="font-size:10.5px;">' + esc(srcLabel) + '</span>'
                 + testTag
               + '</div>'
@@ -48286,30 +48425,31 @@ ${handleUrl}`);
       return ''
         + '<div class="card" style="background:linear-gradient(135deg, #0F172A 0%, #1E1B4B 62%, #312E81 100%); color:#FFFFFF; border-color:rgba(129, 140, 248, 0.4); margin-bottom:10px;">'
           + '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">'
-            + '<div style="font-size:14px; font-weight:900; color:#FDE68A;">🤖 AI 자가 치유(Self-Healing) 감시 중</div>'
-            + '<span style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(16, 185, 129, 0.24); color:#A7F3D0;">안전 자동 복구 ON</span>'
+            + '<div style="font-size:14px; font-weight:900; color:#FDE68A;">🤖 AI 자동 복구 감시 중 (24시간 상시 작동)</div>'
+            + '<span style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(16, 185, 129, 0.24); color:#A7F3D0;">미해결 건만 푸시</span>'
           + '</div>'
-          + '<div style="font-size:11.5px; color:#CBD5E1; line-height:1.5; margin-bottom:10px;">'
-            + '네트워크 끊김·구버전 캐시·임시 저장소 오류는 앱이 <b>안전 범위 내에서 1차 자동 복구</b>하고, 코드·권한 오류는 임의 수정 없이 <b>Gemini 원인 분석 후 조치 필요 알림</b>을 보냅니다.'
+          + '<div style="font-size:11.5px; color:#CBD5E1; line-height:1.52; margin-bottom:10px;">'
+            + '<b>1차 자동 해결 (조용히 기록):</b> DB 일시 끊김 · 인증 토큰 만료 · 구글 시트 일시 오류(자동 재전송) · 구버전 캐시 · 임시 저장소 손상<br>'
+            + '<b>관리자 알림 (푸시+배너):</b> 재시도 실패 · DB 권한 오류 · 코드 버그 등 AI가 직접 해결할 수 없는 문제만 Gemini 진단과 함께 알림'
           + '</div>'
           + '<div class="stats-grid-3" style="margin-bottom:10px;">'
             + '<div class="stat-box" style="background:rgba(16,185,129,0.16); border-color:rgba(110,231,183,0.3); cursor:default;">'
               + '<div class="stat-num" style="color:#6EE7B7;">' + sum.recovered + '</div>'
-              + '<div class="stat-label">자동 복구 완료</div>'
+              + '<div class="stat-label">자동 복구 (무음)</div>'
             + '</div>'
             + '<div class="stat-box" style="background:rgba(239,68,68,0.18); border-color:rgba(252,165,165,0.3); cursor:default;">'
               + '<div class="stat-num" style="color:#FCA5A5;">' + sum.actionNeeded + '</div>'
-              + '<div class="stat-label">조치 필요</div>'
+              + '<div class="stat-label">조치 필요 (알림)</div>'
             + '</div>'
             + '<div class="stat-box" style="background:rgba(245,158,11,0.18); border-color:rgba(253,230,138,0.3); cursor:default;">'
               + '<div class="stat-num" style="color:#FDE68A;">' + sum.pending + '</div>'
               + '<div class="stat-label">분석 대기</div>'
             + '</div>'
           + '</div>'
-          + '<div style="font-size:11.5px; font-weight:800; color:#E2E8F0; margin-bottom:6px;">앱 내 원클릭 동작 테스트 (주소창 입력 불필요)</div>'
+          + '<div style="font-size:11.5px; font-weight:800; color:#E2E8F0; margin-bottom:6px;">동작 확인용 테스트 (실전에서는 자동 실행)</div>'
           + '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">'
-            + '<button class="btn-sm approve" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'recover\')">✅ 자동 복구<br>테스트</button>'
-            + '<button class="btn-sm danger" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'action\')">🚨 조치 필요<br>테스트</button>'
+            + '<button class="btn-sm approve" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'recover\')">✅ 자동 복구<br>(무음 기록)</button>'
+            + '<button class="btn-sm danger" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'action\')">🚨 조치 필요<br>(푸시+배너)</button>'
             + '<button class="btn-sm warn" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'queue\')">⏳ 회원 대기열<br>테스트</button>'
           + '</div>'
           + fbHtml
@@ -48338,8 +48478,8 @@ ${handleUrl}`);
       aiHealTestBusy = true;
 
       var labelMap = {
-        recover: '⏳ 1차 안전 자동 복구 실행 및 Gemini 진단 요청 중...',
-        action: '⏳ 복합 오류 감지 → Gemini 원인·조치 분석 요청 중...',
+        recover: '⏳ 인증 토큰 만료 가상 오류 → 1차 자동 갱신 및 무음 기록 테스트 중...',
+        action: '⏳ 해결 불가 코드 오류 → Gemini 진단 및 관리자 푸시·배너 테스트 중...',
         queue: '⏳ 일반 회원 오류 대기열(Firestore errorLogs) 저장 테스트 중...'
       };
       aiHealTestFeedback = { status: 'loading', text: labelMap[kind] || '⏳ 테스트 실행 중...' };
@@ -48348,15 +48488,15 @@ ${handleUrl}`);
       var p;
       if (kind === 'recover') {
         p = reportAppError(
-          '[테스트] ChunkLoadError: 구버전 캐시 및 서비스 워커 충돌 감지',
-          'at loadAppModule (index.html:auto-heal-test)',
-          { isTest: true, forceMode: 1, forceRecoveryType: 'cache' }
+          '[테스트] auth/id-token-expired: 인증 토큰 만료 감지',
+          'at handleDbError (index.html:auth-heal-test)',
+          { isTest: true, forceMode: 1, forceRecoveryType: 'auth', pageOverride: 'auth:session' }
         );
       } else if (kind === 'action') {
         p = reportAppError(
           '[테스트] TypeError: Cannot read properties of undefined (reading "attendanceStatus")',
           'at syncAttendanceUI (index.html:412)',
-          { isTest: true, forceMode: 1 }
+          { isTest: true, forceMode: 1, skipAutoRecovery: true }
         );
       } else {
         p = reportAppError(
@@ -48372,20 +48512,20 @@ ${handleUrl}`);
           if (kind === 'recover') {
             aiHealTestFeedback = {
               status: 'ok',
-              text: '✅ 자동 복구 테스트 완료! (' + (res.recoveryAction || '자동 복구') + ') · 아래 기록과 상단 배너·푸시를 확인하세요.'
+              text: '✅ 1차 자동 복구 완료! (' + (res.recoveryAction || '자동 복구') + ') · 푸시 없이 현황판에만 조용히 기록되었습니다.'
             };
           } else if (kind === 'action') {
             aiHealTestFeedback = {
               status: 'warn',
-              text: '🚨 조치 필요 테스트 완료! 아래 카드에 Gemini 진단 결과가 기록되었고 관리자 푸시가 발송되었습니다.'
+              text: '🚨 조치 필요 테스트 완료! 상단 배너·관리자 푸시 알림과 아래 Gemini 진단 결과를 확인하세요.'
             };
           } else {
             aiHealTestFeedback = {
               status: 'ok',
-              text: '⏳ 일반 회원 대기열(방법 2) 저장 완료! 아래 목록에 [분석 대기]로 표시되며 10분 무인 서버(또는 testFirestoreErrorQueue)가 처리합니다.'
+              text: '⏳ 일반 회원 대기열(방법 2) 저장 완료! 10분 무인 서버(또는 testFirestoreErrorQueue)가 분석 후 결과를 반영합니다.'
             };
           }
-          if (typeof showToast === 'function') showToast('AI 오류 복구 테스트가 완료되었습니다.', 'ok');
+          if (typeof showToast === 'function') showToast('테스트가 완료되었습니다.', 'ok');
         } else {
           aiHealTestFeedback = {
             status: 'err',
@@ -48468,12 +48608,12 @@ ${handleUrl}`);
         if (u.email !== ADMIN_EMAIL) return;
         try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
         reportAppError(
-          mode === 1 ? '[테스트] ChunkLoadError: 방법1 자동 복구 및 즉시 보고 점검' : '[테스트] Failed to fetch: 방법2 Firestore 대기열 점검',
+          mode === 1 ? '[테스트] TypeError: 방법1 조치 필요 오류 점검' : '[테스트] Failed to fetch: 방법2 Firestore 대기열 점검',
           'testErrorReport=' + mode,
-          { isTest: true, forceMode: mode, forceRecoveryType: mode === 1 ? 'cache' : 'network' }
+          { isTest: true, forceMode: mode, skipAutoRecovery: mode === 1, forceRecoveryType: mode === 2 ? 'network' : '' }
         ).then(function (res) {
           alert(res && res.ok
-            ? ('오류 자동 복구·보고 테스트 성공! (경로: 방법 ' + res.mode + (res.autoRecovered ? ' · 자동 복구 완료' : '') + ')')
+            ? ('오류 자동 복구·보고 테스트 성공! (경로: 방법 ' + res.mode + (res.autoRecovered ? ' · 자동 복구 완료' : ' · 조치 필요') + ')')
             : ('오류 보고 테스트 실패: ' + ((res && res.error) || '권한/네트워크 확인')));
         });
       }, 500);
