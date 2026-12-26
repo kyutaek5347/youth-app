@@ -10,6 +10,22 @@
   <!-- PWA 필수 설정 -->
   <link rel="manifest" href="./manifest.json?v=333" />
   <meta name="theme-color" content="#0B0F19" />
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('right_youth_app_theme_v1') || 'minimal';
+        if (['minimal', 'pastel', 'dark', 'auto'].indexOf(mode) === -1) mode = 'minimal';
+        var autoLight = localStorage.getItem('right_youth_app_theme_auto_light_v1') || 'minimal';
+        if (autoLight !== 'minimal' && autoLight !== 'pastel') autoLight = 'minimal';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var eff = mode === 'auto' ? (prefersDark ? 'dark' : autoLight) : mode;
+        document.documentElement.setAttribute('data-app-theme', eff);
+        document.documentElement.setAttribute('data-app-theme-mode', mode);
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute('content', eff === 'dark' ? '#090D16' : (eff === 'pastel' ? '#FAF8F3' : '#F2F4F6'));
+      } catch (e) {}
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="라이트 청년부" />
@@ -6118,6 +6134,1083 @@
       padding-top: 10px;
     }
 
+
+    /* ==================== v10.237 3종 모던 화면 테마 (미니멀 라이트 · 파스텔 라이트 · 골드 다크) ==================== */
+    /* ----- AI 오류 복구 현황판 공통 컴포넌트 (테마 반응형) ----- */
+    .ai-heal-hero {
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .ai-heal-hero-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .ai-heal-hero-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.25px;
+    }
+    .ai-heal-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+    .ai-heal-hero-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.54;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .ai-heal-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .ai-heal-kpi {
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .ai-heal-kpi-num {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    .ai-heal-kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+    .ai-heal-kpi.ok .ai-heal-kpi-num { color: #059669; }
+    .ai-heal-kpi.err .ai-heal-kpi-num { color: #DC2626; }
+    .ai-heal-kpi.wait .ai-heal-kpi-num { color: #D97706; }
+
+    .ai-heal-list-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 2px 2px 9px;
+    }
+    .ai-heal-list-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .ai-heal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .ai-heal-card.is-recovered { border-left: 4px solid #16A34A; }
+    .ai-heal-card.is-action { border-left: 4px solid #EF4444; }
+    .ai-heal-card.is-pending { border-left: 4px solid #F59E0B; }
+    .ai-heal-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .ai-heal-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+    .ai-heal-healbox {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      font-size: 12px;
+      color: #14532D;
+      line-height: 1.48;
+    }
+    .ai-heal-aibox {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      font-size: 12px;
+      color: #1E1B4B;
+      line-height: 1.52;
+      white-space: pre-line;
+    }
+    .ai-heal-waitbox {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      font-size: 11.5px;
+      color: #92400E;
+      line-height: 1.48;
+    }
+    .ai-heal-empty {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.58;
+    }
+
+    /* ----- 최초 화면 테마 선택 모달 & 설정 테마 그리드 ----- */
+    .theme-seg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .theme-seg-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.09s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .theme-seg-btn:active { transform: scale(0.97); }
+    .theme-seg-btn.active {
+      border-color: #3182F6;
+      box-shadow: 0 0 0 2px rgba(49, 130, 246, 0.18);
+    }
+    .theme-seg-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    .theme-seg-swatch.sw-minimal { background: linear-gradient(135deg, #FFFFFF 55%, #3182F6 55%); }
+    .theme-seg-swatch.sw-pastel { background: linear-gradient(135deg, #FAF8F3 50%, #F59E0B 50%); }
+    .theme-seg-swatch.sw-dark { background: linear-gradient(135deg, #0F172A 55%, #F59E0B 55%); border-color: rgba(255,255,255,0.2); }
+    .theme-seg-swatch.sw-auto { background: linear-gradient(135deg, #F2F4F6 50%, #0F172A 50%); }
+    .theme-seg-name { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+    .theme-seg-sub { font-size: 10.5px; color: var(--text-sub); margin-top: 1px; line-height: 1.25; }
+
+    .theme-onboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .theme-onboard-card {
+      border: 2px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 11px;
+      background: #FFFFFF;
+      color: #0F172A;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .theme-onboard-card:active { transform: scale(0.975); }
+    .theme-onboard-card.selected {
+      border-color: #3182F6;
+      box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.2), 0 8px 20px rgba(15, 23, 42, 0.1);
+    }
+    .theme-onboard-check {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #3182F6;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .theme-onboard-card.selected .theme-onboard-check { display: inline-flex; }
+    .theme-mini-mock {
+      border-radius: 12px;
+      padding: 8px;
+      height: 86px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .theme-mini-mock.m-minimal { background: #F2F4F6; }
+    .theme-mini-mock.m-pastel { background: #FAF8F3; border-color: rgba(180, 148, 108, 0.28); }
+    .theme-mini-mock.m-dark { background: #0B1120; border-color: rgba(148, 163, 184, 0.22); }
+    .theme-mini-mock.m-auto { background: linear-gradient(125deg, #F2F4F6 49%, #0B1120 51%); }
+    .theme-mini-bar {
+      height: 8px;
+      border-radius: 999px;
+      width: 54%;
+    }
+    .theme-mini-card-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .theme-mini-tile {
+      height: 24px;
+      border-radius: 7px;
+    }
+    .theme-mini-nav {
+      height: 11px;
+      border-radius: 999px;
+      width: 100%;
+    }
+    .theme-onboard-card-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: -0.2px;
+    }
+    .theme-onboard-card-desc {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.38;
+      word-break: keep-all;
+    }
+    .theme-onboard-subrow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 13px;
+    }
+    .theme-onboard-compact {
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 10px 11px;
+      background: #FFFFFF;
+      color: #0F172A;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      position: relative;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .theme-onboard-compact:active { transform: scale(0.975); }
+    .theme-onboard-compact.selected {
+      border-color: #3182F6;
+      box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.18);
+    }
+
+    /* =========================================================================
+       1) 미니멀 라이트 테마 (Toss-inspired clean white & cool gray + blue accent)
+       ========================================================================= */
+    html[data-app-theme="minimal"] {
+      --primary: #191F28;
+      --primary-light: #3182F6;
+      --primary-soft: #EBF3FE;
+      --bg: #F2F4F6;
+      --surface: #FFFFFF;
+      --text: #191F28;
+      --text-sub: #6B7684;
+      --border: #E5E8EB;
+    }
+    html[data-app-theme="minimal"] body {
+      background: #E8ECEF;
+    }
+    html[data-app-theme="minimal"] .app-shell {
+      background: #F2F4F6;
+      box-shadow: 0 0 32px rgba(15, 23, 42, 0.08);
+    }
+    html[data-app-theme="minimal"] .header.light {
+      background: rgba(255, 255, 255, 0.9);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.03);
+    }
+    html[data-app-theme="minimal"] .icon-btn.light {
+      background: #F2F4F6;
+      border-color: transparent;
+      box-shadow: none;
+      border-radius: 12px;
+    }
+    html[data-app-theme="minimal"] .card,
+    html[data-app-theme="minimal"] .video-card,
+    html[data-app-theme="minimal"] .bylaw-article-card,
+    html[data-app-theme="minimal"] .guide-card,
+    html[data-app-theme="minimal"] .settings-group-card,
+    html[data-app-theme="minimal"] .diag-card,
+    html[data-app-theme="minimal"] .cell-box-card,
+    html[data-app-theme="minimal"] .admin-chat-shell,
+    html[data-app-theme="minimal"] .home-section-panel,
+    html[data-app-theme="minimal"] #viewHome .home-cal-card,
+    html[data-app-theme="minimal"] .today-worship-card,
+    html[data-app-theme="minimal"] .acc-section-bar {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+    }
+    html[data-app-theme="minimal"] .home-notice-card,
+    html[data-app-theme="minimal"] .today-worship-notice-card,
+    html[data-app-theme="minimal"] .ai-heal-card {
+      border: 1px solid #EDF0F3;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    html[data-app-theme="minimal"] .ai-heal-card.is-recovered { border-left: 4px solid #16A34A; }
+    html[data-app-theme="minimal"] .ai-heal-card.is-action { border-left: 4px solid #EF4444; }
+    html[data-app-theme="minimal"] .ai-heal-card.is-pending { border-left: 4px solid #F59E0B; }
+    html[data-app-theme="minimal"] .today-worship-head {
+      background: #FFFFFF;
+      color: #191F28;
+      border-bottom: 1px solid #F2F4F6;
+    }
+    html[data-app-theme="minimal"] .today-worship-title-wrap .ui-svg-icon svg { color: #3182F6; }
+    html[data-app-theme="minimal"] .today-worship-date-pill {
+      background: #EBF3FE;
+      color: #1B64DA;
+    }
+    html[data-app-theme="minimal"] .today-worship-head .home-cal-action-btn {
+      background: #F2F4F6;
+      color: #333D4B;
+      border-color: transparent;
+    }
+    html[data-app-theme="minimal"] .today-worship-tabs {
+      background: #F9FAFB;
+      border-bottom-color: #EDF0F3;
+    }
+    html[data-app-theme="minimal"] .today-worship-tab.active {
+      background: #3182F6;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(49, 130, 246, 0.25);
+    }
+    html[data-app-theme="minimal"] .home-cal-head {
+      background: #FFFFFF;
+      color: #191F28;
+      border-bottom: 1px solid #F2F4F6;
+    }
+    html[data-app-theme="minimal"] .home-cal-title-wrap .ui-svg-icon svg { color: #3182F6; }
+    html[data-app-theme="minimal"] .home-cal-head .home-cal-action-btn {
+      background: #F2F4F6;
+      color: #333D4B;
+      border-color: transparent;
+    }
+    html[data-app-theme="minimal"] .home-cal-day.today .home-cal-day-num {
+      background: #3182F6;
+      color: #FFFFFF !important;
+    }
+    html[data-app-theme="minimal"] .filter-chip,
+    html[data-app-theme="minimal"] .sub-tab-btn,
+    html[data-app-theme="minimal"] .role-member-tab {
+      border-color: #E5E8EB;
+      box-shadow: none;
+    }
+    html[data-app-theme="minimal"] .filter-chip.active,
+    html[data-app-theme="minimal"] .sub-tab-btn.active,
+    html[data-app-theme="minimal"] .role-member-tab.active,
+    html[data-app-theme="minimal"] .font-scale-btn.active {
+      background: #3182F6;
+      border-color: #3182F6;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(49, 130, 246, 0.25);
+    }
+    html[data-app-theme="minimal"] .tabbar.light {
+      background: rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
+    }
+    html[data-app-theme="minimal"] .tabbar.light .tab-btn { color: #8B95A1; }
+    html[data-app-theme="minimal"] .tabbar.light .tab-btn.active { color: #3182F6; }
+    html[data-app-theme="minimal"] .settings-profile-card {
+      background: linear-gradient(135deg, #191F28 0%, #2B3544 100%);
+      border: none;
+      box-shadow: 0 8px 22px rgba(25, 31, 40, 0.14);
+    }
+    html[data-app-theme="minimal"] .search-input {
+      background: #FFFFFF;
+      border: 1px solid #E5E8EB;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    /* =========================================================================
+       2) 파스텔 라이트 테마 (Warm ivory + pastel cards + floating pill bottom bar)
+       ========================================================================= */
+    html[data-app-theme="pastel"] {
+      --primary: #3D2E1E;
+      --primary-light: #D97706;
+      --primary-soft: #FEF3C7;
+      --bg: #FAF8F3;
+      --surface: #FFFDF9;
+      --text: #2C2217;
+      --text-sub: #7A6B5A;
+      --border: #EAE2D3;
+    }
+    html[data-app-theme="pastel"] body {
+      background: #EFEAE0;
+    }
+    html[data-app-theme="pastel"] .app-shell {
+      background: #FAF8F3;
+      box-shadow: 0 0 36px rgba(100, 72, 40, 0.1);
+    }
+    html[data-app-theme="pastel"] .header.light {
+      background: rgba(250, 248, 243, 0.9);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(180, 148, 108, 0.18);
+      box-shadow: none;
+    }
+    html[data-app-theme="pastel"] .icon-btn.light {
+      background: #F4EFE4;
+      color: #5C4934;
+      border: 1px solid rgba(180, 148, 108, 0.22);
+      border-radius: 13px;
+      box-shadow: none;
+    }
+    html[data-app-theme="pastel"] .card,
+    html[data-app-theme="pastel"] .video-card,
+    html[data-app-theme="pastel"] .bylaw-article-card,
+    html[data-app-theme="pastel"] .guide-card,
+    html[data-app-theme="pastel"] .settings-group-card,
+    html[data-app-theme="pastel"] .diag-card,
+    html[data-app-theme="pastel"] .cell-box-card,
+    html[data-app-theme="pastel"] .admin-chat-shell,
+    html[data-app-theme="pastel"] .home-section-panel,
+    html[data-app-theme="pastel"] #viewHome .home-cal-card,
+    html[data-app-theme="pastel"] .today-worship-card,
+    html[data-app-theme="pastel"] .acc-section-bar {
+      background: #FFFDF9;
+      border: 1px solid rgba(180, 148, 108, 0.22);
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(138, 104, 62, 0.07);
+    }
+    html[data-app-theme="pastel"] .today-worship-head {
+      background: linear-gradient(135deg, #FDE68A 0%, #FDBA74 52%, #F59E0B 100%);
+      color: #3D2408;
+    }
+    html[data-app-theme="pastel"] .today-worship-title-wrap .ui-svg-icon svg { color: #78350F; }
+    html[data-app-theme="pastel"] .today-worship-date-pill {
+      background: rgba(120, 53, 15, 0.14);
+      color: #451A03;
+    }
+    html[data-app-theme="pastel"] .today-worship-head .home-cal-action-btn {
+      background: rgba(255, 255, 255, 0.55);
+      color: #451A03;
+      border-color: rgba(120, 53, 15, 0.2);
+    }
+    html[data-app-theme="pastel"] .today-worship-tabs {
+      background: #FBF7EE;
+      border-bottom-color: #EFE6D5;
+    }
+    html[data-app-theme="pastel"] .today-worship-tab.active {
+      background: #D97706;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.26);
+    }
+    html[data-app-theme="pastel"] .today-worship-scripture-box {
+      background: #FEF6E4;
+      border-left-color: #D97706;
+      color: #451A03;
+    }
+    html[data-app-theme="pastel"] .today-worship-scripture-kicker { color: #B45309; }
+    html[data-app-theme="pastel"] .today-worship-foot {
+      background: #FBF7EE;
+      border-top-color: #EFE6D5;
+    }
+    html[data-app-theme="pastel"] .home-cal-head {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      color: #451A03;
+    }
+    html[data-app-theme="pastel"] .home-cal-title-wrap .ui-svg-icon svg { color: #B45309; }
+    html[data-app-theme="pastel"] .home-cal-head .home-cal-action-btn {
+      background: rgba(255, 255, 255, 0.6);
+      color: #451A03;
+      border-color: rgba(120, 53, 15, 0.2);
+    }
+    html[data-app-theme="pastel"] .home-cal-nav-bar,
+    html[data-app-theme="pastel"] .home-cal-day { background: #FFFDF9; }
+    html[data-app-theme="pastel"] .home-cal-weekdays,
+    html[data-app-theme="pastel"] .home-cal-foot-bar { background: #FBF7EE; }
+    html[data-app-theme="pastel"] .home-cal-grid { background: #EFE6D5; }
+    html[data-app-theme="pastel"] .home-cal-day.today .home-cal-day-num {
+      background: #D97706;
+      color: #FFFFFF !important;
+    }
+    html[data-app-theme="pastel"] .settings-profile-card {
+      background: linear-gradient(135deg, #5C4033 0%, #8B5E3C 100%);
+      border: none;
+      box-shadow: 0 10px 24px rgba(100, 66, 38, 0.18);
+    }
+    html[data-app-theme="pastel"] .settings-row-icon {
+      background: #F5EFE2;
+      color: #6B4F33;
+    }
+    html[data-app-theme="pastel"] .filter-chip,
+    html[data-app-theme="pastel"] .sub-tab-btn,
+    html[data-app-theme="pastel"] .role-member-tab {
+      background: #FFFDF9;
+      border-color: #E7DEC9;
+      color: #6B5B47;
+      box-shadow: 0 2px 6px rgba(138, 104, 62, 0.05);
+    }
+    html[data-app-theme="pastel"] .filter-chip.active,
+    html[data-app-theme="pastel"] .sub-tab-btn.active,
+    html[data-app-theme="pastel"] .role-member-tab.active,
+    html[data-app-theme="pastel"] .font-scale-btn.active {
+      background: #D97706;
+      border-color: #D97706;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+    }
+    html[data-app-theme="pastel"] .theme-onboard-card.selected,
+    html[data-app-theme="pastel"] .theme-onboard-compact.selected,
+    html[data-app-theme="pastel"] .theme-seg-btn.active {
+      border-color: #D97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+    html[data-app-theme="pastel"] .theme-onboard-check,
+    html[data-app-theme="pastel"] #confirmThemeOnboardingBtn {
+      background: #D97706;
+      color: #FFFFFF;
+    }
+    html[data-app-theme="pastel"] .ai-heal-hero {
+      background: #FFFDF9;
+      border-color: rgba(180, 148, 108, 0.24);
+    }
+    html[data-app-theme="pastel"] .ai-heal-kpi.ok { background: #ECFDF5; border-color: #A7F3D0; }
+    html[data-app-theme="pastel"] .ai-heal-kpi.err { background: #FEF2F2; border-color: #FECACA; }
+    html[data-app-theme="pastel"] .ai-heal-kpi.wait { background: #FFFBEB; border-color: #FDE68A; }
+    html[data-app-theme="pastel"] .ai-heal-card.is-recovered { background: #F0FDF4; border-color: #BBF7D0; }
+    html[data-app-theme="pastel"] .ai-heal-card.is-action { background: #FEF2F2; border-color: #FECACA; }
+    html[data-app-theme="pastel"] .ai-heal-card.is-pending { background: #FFFBEB; border-color: #FDE68A; }
+    html[data-app-theme="pastel"] .ai-heal-card .ai-heal-healbox,
+    html[data-app-theme="pastel"] .ai-heal-card .ai-heal-aibox {
+      background: rgba(255, 255, 255, 0.72);
+    }
+    /* 파스텔 플로팅 알약 하단 탭바 */
+    html[data-app-theme="pastel"] .main {
+      padding-bottom: calc(116px + var(--safe-bottom)) !important;
+    }
+    html[data-app-theme="pastel"] .tabbar.light {
+      bottom: calc(10px + var(--safe-bottom));
+      width: calc(100% - 22px);
+      max-width: calc(var(--shell-max) - 22px);
+      border-radius: 26px;
+      padding: 6px 8px;
+      background: rgba(255, 253, 248, 0.93);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(180, 148, 108, 0.26);
+      box-shadow: 0 12px 30px rgba(100, 72, 40, 0.14), 0 2px 6px rgba(100, 72, 40, 0.06);
+    }
+    html[data-app-theme="pastel"] .tabbar.light .tab-btn {
+      border-radius: 18px;
+      min-height: 48px;
+      color: #8C7A65;
+    }
+    html[data-app-theme="pastel"] .tabbar.light .tab-btn.active {
+      background: rgba(217, 119, 6, 0.13);
+      color: #B45309;
+    }
+    html[data-app-theme="pastel"] .toast {
+      bottom: calc(108px + var(--safe-bottom));
+    }
+
+    /* =========================================================================
+       3) 골드 다크 테마 (Deep obsidian slate + warm lantern gold + glass floating bar)
+       ========================================================================= */
+    html[data-app-theme="dark"] {
+      --primary: #F8FAFC;
+      --primary-light: #60A5FA;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --bg: #090D16;
+      --surface: #131C2E;
+      --text: #F1F5F9;
+      --text-sub: #94A3B8;
+      --border: rgba(148, 163, 184, 0.2);
+      --success: #34D399;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --danger: #F87171;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      color-scheme: dark;
+    }
+    html[data-app-theme="dark"] body {
+      background: #050810;
+      color: #F1F5F9;
+    }
+    html[data-app-theme="dark"] .app-shell {
+      background: #0B1120;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.55);
+    }
+    html[data-app-theme="dark"] .header.light {
+      background: rgba(11, 17, 32, 0.88);
+      color: #F8FAFC;
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+    }
+    html[data-app-theme="dark"] .brand-logo {
+      border-color: rgba(245, 158, 11, 0.42);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+    }
+    html[data-app-theme="dark"] .brand-title { color: #F8FAFC; }
+    html[data-app-theme="dark"] .brand-sub { color: #CBD5E1; }
+    html[data-app-theme="dark"] .icon-btn.light,
+    html[data-app-theme="dark"] .exit-btn.light {
+      background: #1A253A;
+      color: #E2E8F0;
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: none;
+    }
+    html[data-app-theme="dark"] .icon-btn.light .notif-dot { border-color: #1A253A; }
+    html[data-app-theme="dark"] .icon-btn.cell-link-accent {
+      background: rgba(13, 148, 136, 0.22);
+      color: #5EEAD4;
+      border-color: rgba(45, 212, 191, 0.35);
+    }
+    /* 다크 플로팅 글래스 하단 탭바 */
+    html[data-app-theme="dark"] .main {
+      padding-bottom: calc(116px + var(--safe-bottom)) !important;
+    }
+    html[data-app-theme="dark"] .tabbar.light {
+      bottom: calc(10px + var(--safe-bottom));
+      width: calc(100% - 22px);
+      max-width: calc(var(--shell-max) - 22px);
+      border-radius: 26px;
+      padding: 6px 8px;
+      background: rgba(19, 28, 46, 0.92);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+    html[data-app-theme="dark"] .tabbar.light .tab-btn {
+      border-radius: 18px;
+      min-height: 48px;
+      color: #94A3B8;
+    }
+    html[data-app-theme="dark"] .tabbar.light .tab-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FBBF24;
+    }
+    html[data-app-theme="dark"] .toast {
+      bottom: calc(108px + var(--safe-bottom));
+    }
+
+    /* 다크모드 카드 · 패널 · 컨테이너 일괄 전환 */
+    html[data-app-theme="dark"] .card,
+    html[data-app-theme="dark"] .video-card,
+    html[data-app-theme="dark"] .bylaw-article-card,
+    html[data-app-theme="dark"] .guide-card,
+    html[data-app-theme="dark"] .settings-group-card,
+    html[data-app-theme="dark"] .diag-card,
+    html[data-app-theme="dark"] .cell-box-card,
+    html[data-app-theme="dark"] .admin-chat-shell,
+    html[data-app-theme="dark"] .cell-link-card,
+    html[data-app-theme="dark"] .home-section-panel,
+    html[data-app-theme="dark"] .home-section-panel-body,
+    html[data-app-theme="dark"] #viewHome .home-cal-card,
+    html[data-app-theme="dark"] .today-worship-card,
+    html[data-app-theme="dark"] .today-worship-track,
+    html[data-app-theme="dark"] .acc-section-bar,
+    html[data-app-theme="dark"] .ai-heal-hero,
+    html[data-app-theme="dark"] .ai-heal-card,
+    html[data-app-theme="dark"] .ai-heal-empty {
+      background: #131C2E;
+      color: #F1F5F9;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+    html[data-app-theme="dark"] .card.highlight-pending {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    html[data-app-theme="dark"] .diag-card.ok,
+    html[data-app-theme="dark"] .ai-heal-card.is-recovered { border-left: 4px solid #34D399; }
+    html[data-app-theme="dark"] .diag-card.warn,
+    html[data-app-theme="dark"] .ai-heal-card.is-pending { border-left: 4px solid #FBBF24; }
+    html[data-app-theme="dark"] .diag-card.err,
+    html[data-app-theme="dark"] .ai-heal-card.is-action { border-left: 4px solid #F87171; }
+    html[data-app-theme="dark"] .ai-heal-card.is-recovered { background: rgba(16, 185, 129, 0.08); }
+    html[data-app-theme="dark"] .ai-heal-card.is-action { background: rgba(239, 68, 68, 0.09); }
+    html[data-app-theme="dark"] .ai-heal-card.is-pending { background: rgba(245, 158, 11, 0.08); }
+    html[data-app-theme="dark"] .ai-heal-kpi {
+      background: #1A253A;
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+    html[data-app-theme="dark"] .ai-heal-live-pill {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    html[data-app-theme="dark"] .ai-heal-healbox {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.32);
+      color: #A7F3D0;
+    }
+    html[data-app-theme="dark"] .ai-heal-aibox {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #E0E7FF;
+    }
+    html[data-app-theme="dark"] .ai-heal-waitbox {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #FDE68A;
+    }
+    html[data-app-theme="dark"] .home-section-panel-head,
+    html[data-app-theme="dark"] .today-worship-tabs,
+    html[data-app-theme="dark"] .today-worship-foot,
+    html[data-app-theme="dark"] .home-cal-weekdays,
+    html[data-app-theme="dark"] .home-cal-foot-bar,
+    html[data-app-theme="dark"] .settings-font-body,
+    html[data-app-theme="dark"] .acc-section-bar.open,
+    html[data-app-theme="dark"] .acc-sub-bar {
+      background: #0F172A;
+      border-color: rgba(148, 163, 184, 0.16);
+    }
+    html[data-app-theme="dark"] .today-worship-head {
+      background: linear-gradient(135deg, #1E293B 0%, #272017 100%);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    html[data-app-theme="dark"] .today-worship-tab { color: #94A3B8; }
+    html[data-app-theme="dark"] .today-worship-tab.active {
+      background: #F59E0B;
+      color: #0F172A;
+    }
+    html[data-app-theme="dark"] .today-worship-sermon-title,
+    html[data-app-theme="dark"] .today-worship-notice-title,
+    html[data-app-theme="dark"] .today-worship-list-item,
+    html[data-app-theme="dark"] .bylaw-article-title,
+    html[data-app-theme="dark"] .guide-card-title,
+    html[data-app-theme="dark"] .settings-row-title,
+    html[data-app-theme="dark"] .acc-section-title,
+    html[data-app-theme="dark"] .home-cal-month-label,
+    html[data-app-theme="dark"] .manage-tab-intro-title,
+    html[data-app-theme="dark"] .cal-day-event-title,
+    html[data-app-theme="dark"] .cell-link-title,
+    html[data-app-theme="dark"] .modal-title,
+    html[data-app-theme="dark"] .section-title,
+    html[data-app-theme="dark"] .card-title {
+      color: #F8FAFC;
+    }
+    html[data-app-theme="dark"] .card-body,
+    html[data-app-theme="dark"] .bylaw-article-body,
+    html[data-app-theme="dark"] .guide-card-body,
+    html[data-app-theme="dark"] .diag-msg,
+    html[data-app-theme="dark"] .notice-preview-one-line,
+    html[data-app-theme="dark"] .manage-tab-intro-desc,
+    html[data-app-theme="dark"] .cal-day-event-desc,
+    html[data-app-theme="dark"] .cal-day-event-meta,
+    html[data-app-theme="dark"] .form-label,
+    html[data-app-theme="dark"] .log-meta-lines {
+      color: #CBD5E1;
+    }
+    html[data-app-theme="dark"] .today-worship-scripture-box {
+      background: rgba(245, 158, 11, 0.1);
+      border-left-color: #F59E0B;
+      color: #FEF3C7;
+    }
+    html[data-app-theme="dark"] .today-worship-scripture-kicker,
+    html[data-app-theme="dark"] .today-worship-slide-kicker { color: #FBBF24; }
+    html[data-app-theme="dark"] .today-worship-empty,
+    html[data-app-theme="dark"] .home-cal-empty,
+    html[data-app-theme="dark"] .home-notice-card,
+    html[data-app-theme="dark"] .today-worship-notice-card,
+    html[data-app-theme="dark"] .info-box,
+    html[data-app-theme="dark"] .sp-cal-wrap,
+    html[data-app-theme="dark"] .worship-regular-box,
+    html[data-app-theme="dark"] .newcomer-mgr-box,
+    html[data-app-theme="dark"] .qr-canvas-card,
+    html[data-app-theme="dark"] .role-target-box,
+    html[data-app-theme="dark"] .date-order-bar,
+    html[data-app-theme="dark"] .cal-day-event-card,
+    html[data-app-theme="dark"] .status-meta,
+    html[data-app-theme="dark"] .copyright-footnote,
+    html[data-app-theme="dark"] .video-note-box,
+    html[data-app-theme="dark"] .guide-tip-box,
+    html[data-app-theme="dark"] .diag-sim-btn,
+    html[data-app-theme="dark"] .cell-edit-card,
+    html[data-app-theme="dark"] .tab-order-row,
+    html[data-app-theme="dark"] .secret-code-row,
+    html[data-app-theme="dark"] .att-quick-jump-list,
+    html[data-app-theme="dark"] .att-quick-jump-item {
+      background: #1A253A;
+      border-color: rgba(148, 163, 184, 0.2);
+      color: #CBD5E1;
+    }
+    html[data-app-theme="dark"] .info-box.warn,
+    html[data-app-theme="dark"] .guide-tip-box.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.36);
+      color: #FDE68A;
+    }
+    html[data-app-theme="dark"] .home-cal-head {
+      background: #1A253A;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    html[data-app-theme="dark"] .home-cal-nav-bar {
+      background: #131C2E;
+      border-bottom-color: rgba(148, 163, 184, 0.15);
+    }
+    html[data-app-theme="dark"] .home-cal-grid { background: rgba(148, 163, 184, 0.14); }
+    html[data-app-theme="dark"] .home-cal-day { background: #131C2E; }
+    html[data-app-theme="dark"] .home-cal-day.empty { background: #0E1525; }
+    html[data-app-theme="dark"] .home-cal-day.has-event { background: #192640; }
+    html[data-app-theme="dark"] .home-cal-day.selected { background: #1E3254; box-shadow: inset 0 0 0 1.8px #F59E0B; }
+    html[data-app-theme="dark"] .home-cal-day-num { color: #E2E8F0; }
+    html[data-app-theme="dark"] .home-cal-day.sun .home-cal-day-num { color: #F87171; }
+    html[data-app-theme="dark"] .home-cal-day.sat .home-cal-day-num { color: #60A5FA; }
+    html[data-app-theme="dark"] .home-cal-day.today .home-cal-day-num {
+      background: #F59E0B;
+      color: #0F172A !important;
+    }
+    html[data-app-theme="dark"] .home-cal-nav-btn,
+    html[data-app-theme="dark"] .home-cal-today-btn,
+    html[data-app-theme="dark"] .sp-cal-nav-btn,
+    html[data-app-theme="dark"] .top-banner-arrow,
+    html[data-app-theme="dark"] .tab-slide-arrow,
+    html[data-app-theme="dark"] .top-banner-pause-btn {
+      background: #1A253A;
+      color: #E2E8F0;
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    html[data-app-theme="dark"] .settings-row-btn,
+    html[data-app-theme="dark"] .settings-row-static,
+    html[data-app-theme="dark"] .setting-row,
+    html[data-app-theme="dark"] .member-row,
+    html[data-app-theme="dark"] .att-record-row,
+    html[data-app-theme="dark"] .card-footer {
+      border-color: rgba(148, 163, 184, 0.14);
+    }
+    html[data-app-theme="dark"] .settings-row-btn:active { background: #1A253A; }
+    html[data-app-theme="dark"] .settings-row-icon {
+      background: #1E293B;
+      color: #FBBF24;
+    }
+    html[data-app-theme="dark"] .settings-row-icon.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #F87171;
+    }
+    html[data-app-theme="dark"] .settings-profile-card {
+      background: linear-gradient(135deg, #1E293B 0%, #131C2E 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    html[data-app-theme="dark"] .modal {
+      background: #131C2E;
+      color: #F1F5F9;
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+    html[data-app-theme="dark"] .modal-title .ui-svg-icon svg,
+    html[data-app-theme="dark"] .section-title-with-icon .ui-svg-icon svg { color: #FBBF24; }
+    html[data-app-theme="dark"] .close-btn {
+      background: #1E293B;
+      color: #CBD5E1;
+    }
+    html[data-app-theme="dark"] .form-input,
+    html[data-app-theme="dark"] .form-select,
+    html[data-app-theme="dark"] .form-textarea,
+    html[data-app-theme="dark"] .search-input,
+    html[data-app-theme="dark"] .role-select,
+    html[data-app-theme="dark"] .admin-chat-input,
+    html[data-app-theme="dark"] .emoji-input {
+      background: #0F172A;
+      color: #F1F5F9;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+    html[data-app-theme="dark"] .form-input::placeholder,
+    html[data-app-theme="dark"] .form-textarea::placeholder,
+    html[data-app-theme="dark"] .search-input::placeholder { color: #64748B; }
+    html[data-app-theme="dark"] .btn-outline,
+    html[data-app-theme="dark"] .btn-sm,
+    html[data-app-theme="dark"] .subview-back-btn,
+    html[data-app-theme="dark"] .order-btn,
+    html[data-app-theme="dark"] .combo-picker-btn,
+    html[data-app-theme="dark"] .font-scale-btn,
+    html[data-app-theme="dark"] .qr-mode-btn,
+    html[data-app-theme="dark"] .date-order-chip,
+    html[data-app-theme="dark"] .quick-preset-chip,
+    html[data-app-theme="dark"] .sec-title-edit-btn {
+      background: #1A253A;
+      color: #E2E8F0;
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+    html[data-app-theme="dark"] .btn-sm.primary,
+    html[data-app-theme="dark"] .btn-dark,
+    html[data-app-theme="dark"] .btn-admin,
+    html[data-app-theme="dark"] .font-scale-btn.active,
+    html[data-app-theme="dark"] .qr-mode-btn.active,
+    html[data-app-theme="dark"] .date-order-chip.active,
+    html[data-app-theme="dark"] #confirmThemeOnboardingBtn {
+      background: #F59E0B;
+      color: #0F172A;
+      border-color: #F59E0B;
+    }
+    html[data-app-theme="dark"] .btn-sm.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    html[data-app-theme="dark"] .btn-sm.warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FDE68A;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    html[data-app-theme="dark"] .filter-chip,
+    html[data-app-theme="dark"] .sub-tab-btn,
+    html[data-app-theme="dark"] .role-member-tab,
+    html[data-app-theme="dark"] .sermon-subtab-chip,
+    html[data-app-theme="dark"] .ccm-subtab-chip,
+    html[data-app-theme="dark"] .cell-member-chip {
+      background: #1A253A;
+      color: #CBD5E1;
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    html[data-app-theme="dark"] .filter-chip.active,
+    html[data-app-theme="dark"] .sub-tab-btn.active,
+    html[data-app-theme="dark"] .role-member-tab.active,
+    html[data-app-theme="dark"] .sermon-subtab-chip.active,
+    html[data-app-theme="dark"] .ccm-subtab-chip.active {
+      background: #F59E0B;
+      border-color: #F59E0B;
+      color: #0F172A;
+    }
+    html[data-app-theme="dark"] .sermon-subtabs-box,
+    html[data-app-theme="dark"] .ccm-subtabs-box,
+    html[data-app-theme="dark"] .manage-tab-intro,
+    html[data-app-theme="dark"] .sermon-week-banner,
+    html[data-app-theme="dark"] .conti-week-banner {
+      background: #131C2E;
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    html[data-app-theme="dark"] .sermon-week-title,
+    html[data-app-theme="dark"] .conti-week-title { color: #FDE68A; }
+    html[data-app-theme="dark"] .sermon-week-sub,
+    html[data-app-theme="dark"] .conti-week-sub,
+    html[data-app-theme="dark"] .sermon-subtabs-label,
+    html[data-app-theme="dark"] .ccm-subtabs-label { color: #94A3B8; }
+    html[data-app-theme="dark"] .tag.slate { background: #1E293B; color: #CBD5E1; }
+    html[data-app-theme="dark"] .tag.green { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
+    html[data-app-theme="dark"] .tag.warm { background: rgba(245, 158, 11, 0.22); color: #FDE68A; }
+    html[data-app-theme="dark"] .tag.red { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; }
+    html[data-app-theme="dark"] .acc-toggle-pill {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #FDE68A;
+    }
+    html[data-app-theme="dark"] .acc-section-bar.open .acc-toggle-pill {
+      background: #F59E0B;
+      border-color: #F59E0B;
+      color: #0F172A;
+    }
+    html[data-app-theme="dark"] .admin-chat-feed { background: #0B1120; }
+    html[data-app-theme="dark"] .admin-chat-bubble {
+      background: #1A253A;
+      color: #F1F5F9;
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+    html[data-app-theme="dark"] .admin-chat-row.mine .admin-chat-bubble {
+      background: #F59E0B;
+      color: #0F172A;
+      border-color: #F59E0B;
+    }
+    html[data-app-theme="dark"] .admin-chat-composer {
+      background: #131C2E;
+      border-top-color: rgba(148, 163, 184, 0.16);
+    }
+    html[data-app-theme="dark"] .admin-chat-send-btn {
+      background: #F59E0B;
+      color: #0F172A;
+    }
+    html[data-app-theme="dark"] .modal-tabs-2 { background: #0F172A; }
+    html[data-app-theme="dark"] .modal-tab-btn { color: #94A3B8; }
+    html[data-app-theme="dark"] .modal-tab-btn.active { background: #1E293B; color: #FDE68A; }
+    html[data-app-theme="dark"] .sp-cal-cell,
+    html[data-app-theme="dark"] .att-cal-cell { color: #E2E8F0; }
+    html[data-app-theme="dark"] .sp-cal-month-title { color: #F8FAFC; }
+    html[data-app-theme="dark"] .att-roster-stat-card.present { background: rgba(16,185,129,0.16); border-color: rgba(52,211,153,0.35); color: #6EE7B7; }
+    html[data-app-theme="dark"] .att-roster-stat-card.absent { background: rgba(239,68,68,0.16); border-color: rgba(248,113,113,0.35); color: #FCA5A5; }
+    html[data-app-theme="dark"] .att-roster-stat-card.none { background: #1A253A; border-color: rgba(148,163,184,0.25); color: #CBD5E1; }
+    html[data-app-theme="dark"] .theme-onboard-card,
+    html[data-app-theme="dark"] .theme-onboard-compact,
+    html[data-app-theme="dark"] .theme-seg-btn {
+      background: #1A253A;
+      color: #F1F5F9;
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    html[data-app-theme="dark"] .theme-onboard-card.selected,
+    html[data-app-theme="dark"] .theme-onboard-compact.selected,
+    html[data-app-theme="dark"] .theme-seg-btn.active {
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
+    }
+    html[data-app-theme="dark"] .theme-onboard-check { background: #F59E0B; color: #0F172A; }
+    html[data-app-theme="dark"] .theme-onboard-card-desc { color: #94A3B8; }
+    /* 다크모드 인라인 밝은 배경/어두운 글자 자동 보정 (로그인 화면 제외) */
+    html[data-app-theme="dark"] #mainApp [style*="color:#0F172A"],
+    html[data-app-theme="dark"] #mainApp [style*="color: #0F172A"],
+    html[data-app-theme="dark"] .modal [style*="color:#0F172A"] { color: #F8FAFC !important; }
+    html[data-app-theme="dark"] #mainApp [style*="color:#334155"],
+    html[data-app-theme="dark"] #mainApp [style*="color:#1E293B"],
+    html[data-app-theme="dark"] .modal [style*="color:#334155"] { color: #CBD5E1 !important; }
+    html[data-app-theme="dark"] #mainApp [style*="color:#475569"] { color: #94A3B8 !important; }
+    html[data-app-theme="dark"] #mainApp [style*="background:#FFFFFF"],
+    html[data-app-theme="dark"] #mainApp [style*="background:#fff"],
+    html[data-app-theme="dark"] #mainApp [style*="background:#F8FAFC"],
+    html[data-app-theme="dark"] #mainApp [style*="background:#F1F5F9"],
+    html[data-app-theme="dark"] .modal [style*="background:#F8FAFC"],
+    html[data-app-theme="dark"] .modal [style*="background:#fff"] { background: #1A253A !important; }
+    html[data-app-theme="dark"] #mainApp [style*="background:#ECFDF5"] { background: rgba(16, 185, 129, 0.14) !important; border-color: rgba(52, 211, 153, 0.35) !important; color: #A7F3D0 !important; }
+    html[data-app-theme="dark"] #mainApp [style*="color:#065F46"] { color: #A7F3D0 !important; }
+    html[data-app-theme="dark"] #mainApp [style*="background:#EFF6FF"],
+    html[data-app-theme="dark"] .modal [style*="background:#EFF6FF"] { background: rgba(59, 130, 246, 0.15) !important; border-color: rgba(96, 165, 250, 0.35) !important; color: #BFDBFE !important; }
+    html[data-app-theme="dark"] #mainApp [style*="background:#FFFBEB"],
+    html[data-app-theme="dark"] .modal [style*="background:#FFFBEB"] { background: rgba(245, 158, 11, 0.14) !important; border-color: rgba(251, 191, 36, 0.35) !important; color: #FDE68A !important; }
+    html[data-app-theme="dark"] #mainApp [style*="background:#FEF2F2"],
+    html[data-app-theme="dark"] .modal [style*="background:#FEF2F2"] { background: rgba(239, 68, 68, 0.15) !important; border-color: rgba(248, 113, 113, 0.35) !important; color: #FECACA !important; }
+
   </style>
 </head>
 <body>
@@ -8355,6 +9448,73 @@
     </div>
   </div>
 
+
+  <!-- 최초 실행 화면 테마 선택 모달 (1회 자동 표시 · 설정에서 언제든 재변경 가능) -->
+  <div id="themeOnboardingModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head" style="margin-bottom:8px;">
+        <h3 class="modal-title"><span class="ui-svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2.2 2.2 0 0 0 2.2-2.2c0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5a2 2 0 0 1 2-2h2.3A3.7 3.7 0 0 0 21 10.1C21 6.2 17 3 12 3z"/></svg></span><span>원하는 화면 테마를 골라보세요</span></h3>
+        <button class="close-btn" type="button" onclick="confirmAppThemeOnboarding()">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-sub); margin:0 0 13px; line-height:1.5;">
+        누르면 뒤쪽 화면에 바로 미리보기 됩니다. 선택한 테마는 내 기기에만 저장되며, 언제든 <b>설정 → 화면 테마</b>에서 바꿀 수 있습니다.
+      </p>
+
+      <div class="theme-onboard-grid">
+        <button id="obThemeMinimal" class="theme-onboard-card" type="button" onclick="previewAppThemeInOnboarding('minimal')">
+          <span class="theme-onboard-check">✓</span>
+          <div class="theme-mini-mock m-minimal">
+            <div class="theme-mini-bar" style="background:#3182F6;"></div>
+            <div class="theme-mini-card-row">
+              <div class="theme-mini-tile" style="background:#FFFFFF; border:1px solid #E5E8EB;"></div>
+              <div class="theme-mini-tile" style="background:#FFFFFF; border:1px solid #E5E8EB;"></div>
+            </div>
+            <div class="theme-mini-nav" style="background:#FFFFFF; border:1px solid #E5E8EB;"></div>
+          </div>
+          <div>
+            <div class="theme-onboard-card-title">미니멀 라이트</div>
+            <div class="theme-onboard-card-desc">화이트 · 블루 포인트<br>깔끔하고 또렷한 화면</div>
+          </div>
+        </button>
+
+        <button id="obThemePastel" class="theme-onboard-card" type="button" onclick="previewAppThemeInOnboarding('pastel')">
+          <span class="theme-onboard-check">✓</span>
+          <div class="theme-mini-mock m-pastel">
+            <div class="theme-mini-bar" style="background:#F59E0B;"></div>
+            <div class="theme-mini-card-row">
+              <div class="theme-mini-tile" style="background:#E0F2FE;"></div>
+              <div class="theme-mini-tile" style="background:#FCE7F3;"></div>
+            </div>
+            <div class="theme-mini-nav" style="background:#FFFDF9; border:1px solid rgba(180,148,108,0.3); width:88%; margin:0 auto;"></div>
+          </div>
+          <div>
+            <div class="theme-onboard-card-title">파스텔 라이트</div>
+            <div class="theme-onboard-card-desc">아이보리 · 파스텔 톤<br>부드러운 플로팅 바</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="theme-onboard-subrow">
+        <button id="obThemeDark" class="theme-onboard-compact" type="button" onclick="previewAppThemeInOnboarding('dark')">
+          <span class="theme-seg-swatch sw-dark"></span>
+          <div style="min-width:0;">
+            <div class="theme-seg-name">골드 다크</div>
+            <div class="theme-seg-sub">어두운 화면 · 골드 포인트</div>
+          </div>
+        </button>
+        <button id="obThemeAuto" class="theme-onboard-compact" type="button" onclick="previewAppThemeInOnboarding('auto')">
+          <span class="theme-seg-swatch sw-auto"></span>
+          <div style="min-width:0;">
+            <div class="theme-seg-name">기기 자동</div>
+            <div class="theme-seg-sub">폰 다크모드 자동 연동</div>
+          </div>
+        </button>
+      </div>
+
+      <button id="confirmThemeOnboardingBtn" class="btn-full btn-blue" type="button" onclick="confirmAppThemeOnboarding()">이 테마로 시작하기</button>
+    </div>
+  </div>
+
   <label id="__iosHapticBridge" for="__iosHapticSwitch" aria-hidden="true" style="position:fixed; top:0; left:0; width:1px; height:1px; opacity:0.001; pointer-events:none; overflow:hidden; z-index:-1;"><input id="__iosHapticSwitch" type="checkbox" switch tabindex="-1" /></label>
   <div id="toast" class="toast" onclick="this.classList.remove('show')"></div>
 
@@ -8408,8 +9568,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 336;
-    const APP_CACHE_NAME = 'right-youth-app-v10.236';
+    const APP_CLIENT_BUILD = 337;
+    const APP_CACHE_NAME = 'right-youth-app-v10.237';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -8698,6 +9858,9 @@
     const KEY_REMOVAL_NOTICE = 'right_youth_removal_notice_v1';
     const KEY_READ_ITEMS = 'right_youth_read_items_v1';
     const KEY_APP_FONT_SCALE = 'right_youth_app_font_scale_v1';
+    const KEY_APP_THEME = 'right_youth_app_theme_v1';
+    const KEY_APP_THEME_CHOSEN = 'right_youth_app_theme_chosen_v1';
+    const KEY_APP_THEME_AUTO_LIGHT = 'right_youth_app_theme_auto_light_v1';
     const KEY_HAPTIC_ENABLED = 'right_youth_haptic_v1';
     const KEY_HAPTIC_LEVEL = 'right_youth_haptic_level_v1';
     const KEY_HEADER_SHORTCUTS_LOCAL = 'right_youth_header_shortcuts_v1';
@@ -8939,6 +10102,7 @@
       { key: 'setAccount', group: '내 정보 · 화면', defaultIcon: '👤', defaultLabel: '내 계정 관리', roleHint: '설정 · 내 정보/비밀번호' },
       { key: 'setNotif', group: '내 정보 · 화면', defaultIcon: '🔔', defaultLabel: '알림 설정', roleHint: '설정 · 알림 켜기/끄기' },
       { key: 'setFont', group: '내 정보 · 화면', defaultIcon: '🔤', defaultLabel: '전체 글자 크기', roleHint: '설정 · 글자 크기 조절' },
+      { key: 'setTheme', group: '내 정보 · 화면', defaultIcon: '🎨', defaultLabel: '화면 테마', roleHint: '설정 · 미니멀·파스텔·다크·자동' },
       { key: 'setQr', group: '청년부 안내 · 소통', defaultIcon: '📲', defaultLabel: '오늘의 초대 QR', roleHint: '설정 · 초대 QR 공유' },
       { key: 'bylaws', group: '청년부 안내 · 소통', defaultIcon: '📜', defaultLabel: '회칙', roleHint: '설정 · 청년부 회칙' },
       { key: 'guide', group: '청년부 안내 · 소통', defaultIcon: '📘', defaultLabel: '가이드', roleHint: '설정 · 앱 사용 설명서' },
@@ -9041,6 +10205,10 @@
       setFont: {
         outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9.5 5 15 19"/><line x1="6" y1="14.5" x2="13" y2="14.5"/><path d="M16.5 11.5h5M19 9v5"/></svg>',
         solid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9.5 5 15 19"/><line x1="6" y1="14.5" x2="13" y2="14.5"/><path d="M16.5 11.5h5M19 9v5"/></svg>'
+      },
+      setTheme: {
+        outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2.2 2.2 0 0 0 2.2-2.2c0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5a2 2 0 0 1 2-2h2.3A3.7 3.7 0 0 0 21 10.1C21 6.2 17 3 12 3z"/></svg>',
+        solid: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5A9.5 9.5 0 1 0 12 21.5a2.4 2.4 0 0 0 2.4-2.4c0-.6-.2-1.2-.6-1.6-.3-.3-.5-.8-.5-1.3a1.8 1.8 0 0 1 1.8-1.8h2.2A4.2 4.2 0 0 0 21.5 10.2C21.5 5.9 17.2 2.5 12 2.5zM7.5 11a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm3-3.2a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4.2.4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg>'
       },
       setQr: {
         outline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="6.6" height="6.6" rx="1.2"/><rect x="14.2" y="3.2" width="6.6" height="6.6" rx="1.2"/><rect x="3.2" y="14.2" width="6.6" height="6.6" rx="1.2"/><path d="M14.5 14.5h2.2v2.2h-2.2zM18.6 14.5h2.2M14.5 18.8h6.3M18.6 17v3.8"/></svg>',
@@ -11365,6 +12533,63 @@
     let customBylawsArticles = null;
     let termsSearchQuery = '';
     let settingsFontOpen = false;
+    let settingsThemeOpen = false;
+    let themeOnboardingShownThisSession = false;
+    let appThemeMode = (function () {
+      try {
+        const m = localStorage.getItem(KEY_APP_THEME) || 'minimal';
+        return ['minimal', 'pastel', 'dark', 'auto'].includes(m) ? m : 'minimal';
+      } catch { return 'minimal'; }
+    })();
+    let appAutoLightPref = (function () {
+      try {
+        const p = localStorage.getItem(KEY_APP_THEME_AUTO_LIGHT) || 'minimal';
+        return (p === 'pastel' || p === 'minimal') ? p : 'minimal';
+      } catch { return 'minimal'; }
+    })();
+    function resolveEffectiveAppTheme(mode) {
+      const m = ['minimal', 'pastel', 'dark', 'auto'].includes(mode) ? mode : appThemeMode;
+      if (m === 'auto') {
+        const prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        return prefersDark ? 'dark' : appAutoLightPref;
+      }
+      return m;
+    }
+    function getThemeMetaColorForMainApp() {
+      const eff = resolveEffectiveAppTheme(appThemeMode);
+      return eff === 'dark' ? '#090D16' : (eff === 'pastel' ? '#FAF8F3' : '#F2F4F6');
+    }
+    function applyAppThemeToDom(mode) {
+      const valid = ['minimal', 'pastel', 'dark', 'auto'].includes(mode) ? mode : 'minimal';
+      appThemeMode = valid;
+      if (valid === 'minimal' || valid === 'pastel') {
+        appAutoLightPref = valid;
+        try { localStorage.setItem(KEY_APP_THEME_AUTO_LIGHT, valid); } catch {}
+      }
+      const eff = resolveEffectiveAppTheme(valid);
+      document.documentElement.setAttribute('data-app-theme', eff);
+      document.documentElement.setAttribute('data-app-theme-mode', valid);
+      const mainAppEl = document.getElementById('mainApp');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta && mainAppEl && !mainAppEl.classList.contains('hidden')) {
+        themeMeta.setAttribute('content', getThemeMetaColorForMainApp());
+      }
+    }
+    applyAppThemeToDom(appThemeMode);
+    if (window.matchMedia) {
+      const _mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+      const _onSysThemeChange = () => {
+        if (appThemeMode === 'auto') {
+          applyAppThemeToDom('auto');
+          if (currentMainTab === 'settings') {
+            const u = getCurrentUser();
+            if (u) renderSettingsView(u);
+          }
+        }
+      };
+      if (typeof _mqDark.addEventListener === 'function') _mqDark.addEventListener('change', _onSysThemeChange);
+      else if (typeof _mqDark.addListener === 'function') _mqDark.addListener(_onSysThemeChange);
+    }
     let inquiries = [];
     let myInquiries = [];
     let unsubInquiriesAdmin = null;
@@ -16635,7 +17860,7 @@
       if (currentMainTab === 'bible' || currentMainTab === 'qt') currentMainTab = 'home';
       if (currentMainTab === 'manage' && !canManage) currentMainTab = 'home';
 
-      themeMeta.setAttribute('content', '#FFFFFF');
+      themeMeta.setAttribute('content', getThemeMetaColorForMainApp());
 
       const previewBar = document.getElementById('previewMemberBar');
       const isAnyPreview = previewAsMemberMode || previewAsObserverMode;
@@ -16713,6 +17938,7 @@
       syncAllDynamicLabelsUI();
 
       if (currentMainTab === 'home') renderHomeView(user);
+      if (typeof maybeShowThemeOnboardingModal === 'function') maybeShowThemeOnboardingModal(user);
       else if (currentMainTab === 'sermon') renderSermonView();
       else if (currentMainTab === 'ccm') renderCcmView();
       else if (currentMainTab === 'bylaws') renderBylawsView();
@@ -24498,6 +25724,11 @@
           }
           if (bg.id === 'quickLinksSheet') {
             closeQuickLinksSheet();
+            return;
+          }
+          if (bg.id === 'themeOnboardingModal') {
+            if (typeof confirmAppThemeOnboarding === 'function') confirmAppThemeOnboarding();
+            else bg.classList.remove('open');
             return;
           }
           bg.classList.remove('open');
@@ -36332,7 +37563,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
     ];
 
     window.setManageDiagnosticsFilter = (f) => {
-      manageDiagnosticsFilter = ['all', 'ai_heal', 'maint', 'perf', 'auto', 'sim'].includes(f) ? f : 'all';
+      manageDiagnosticsFilter = ['all', 'ai_heal', 'maint', 'perf', 'auto'].includes(f) ? f : 'all';
       const accMap = { ai_heal: 'diag_ai_heal', maint: 'diag_maint', perf: 'diag_perf', auto: 'diag_auto', sim: 'diag_sim' };
       if (accMap[manageDiagnosticsFilter]) manageSectionOpen[accMap[manageDiagnosticsFilter]] = true;
       const u = getCurrentUser();
@@ -36383,7 +37614,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           <button class="filter-chip ${df === 'maint' ? 'active' : ''}" type="button" onclick="setManageDiagnosticsFilter('maint')">🔧 서버 점검 모드</button>
           <button class="filter-chip ${df === 'perf' ? 'active' : ''} ${perfSnap.hasWarning ? 'has-badge' : ''}" type="button" onclick="setManageDiagnosticsFilter('perf')">⚡ 성능 · 자동 최적화</button>
           <button class="filter-chip ${df === 'auto' ? 'active' : ''}" type="button" onclick="setManageDiagnosticsFilter('auto')">🔍 자동 진단 (${DIAG_ITEMS.length})</button>
-          <button class="filter-chip ${df === 'sim' ? 'active' : ''}" type="button" onclick="setManageDiagnosticsFilter('sim')">🎭 시뮬레이션</button>
+
         </div>
 
         ${showAiHeal ? `
@@ -36579,55 +37810,20 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         ${showSim ? `
           ${buildManageAccordionBar({
             key: 'diag_sim',
-            titleHtml: '🎭 안전 화면 · 흐름 시뮬레이션',
-            badgeHtml: '<span class="tag green">실제 데이터 무영향</span>',
-            defaultOpen: df === 'sim',
+            titleHtml: '👁️ 회원 · 참관자 화면 미리보기',
+            badgeHtml: '<span class="tag slate">실제 시점 확인</span>',
+            defaultOpen: false,
             marginTop: (showMaint || showAuto) ? '10px' : ''
           })}
           <div data-acc-body="diag_sim" class="${simOpen ? '' : 'hidden'}">
-            <div class="info-box" style="margin-top:0; margin-bottom:10px;">
-              아래 체험 테스트는 <b>내 화면에서만 안전하게 실행</b>되며, 실제 청년부원에게 알림이 가거나 DB 기록이 오염되지 않습니다.
-            </div>
             <div class="diag-sim-grid" style="margin-bottom:12px;">
               <button class="diag-sim-btn" type="button" onclick="toggleMemberPreviewMode(true)">
-                <div style="font-size:18px; margin-bottom:4px;">👁️</div>
                 <div style="font-size:13px; font-weight:800;">일반 회원 시점 미리보기</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">관리자 전용 칸·관리 탭 숨김 확인</div>
+                <div style="font-size:11px; color:var(--text-sub); margin-top:3px;">관리자 전용 칸·관리 탭 숨김 확인</div>
               </button>
               <button class="diag-sim-btn" type="button" onclick="toggleObserverPreviewMode(true)">
-                <div style="font-size:18px; margin-bottom:4px;">🧐</div>
                 <div style="font-size:13px; font-weight:800;">참관자(구경) 시점 미리보기</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">읽기 전용 잠금·코드/시트 숨김 확인</div>
-              </button>
-              <button class="diag-sim-btn" type="button" onclick="openDiagSimAttendance()">
-                <div style="font-size:18px; margin-bottom:4px;">✅</div>
-                <div style="font-size:13px; font-weight:800;">출석O·X / 행사 출석 체험</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">주일·평일 행사 출석O/X·중복 차단</div>
-              </button>
-              <button class="diag-sim-btn" type="button" onclick="openDiagSimQrGate()">
-                <div style="font-size:18px; margin-bottom:4px;">📲</div>
-                <div style="font-size:13px; font-weight:800;">QR 가입/변경·만료 체험</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">유효 · 직전 유예 · 변경/만료 화면</div>
-              </button>
-              <button class="diag-sim-btn" type="button" onclick="openDiagSimCelebration()">
-                <div style="font-size:18px; margin-bottom:4px;">💐</div>
-                <div style="font-size:13px; font-weight:800;">새신자 배너 체험</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">환영 배너·팝업 알림 미리보기</div>
-              </button>
-              <button class="diag-sim-btn" type="button" onclick="openDiagSimMaintenance()">
-                <div style="font-size:18px; margin-bottom:4px;">🔧</div>
-                <div style="font-size:13px; font-weight:800;">서버 점검 안내 화면 체험</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">점검 켜지 않고 회원 화면 미리보기</div>
-              </button>
-              <button class="diag-sim-btn" type="button" onclick="openDiagSimAuthStatus()">
-                <div style="font-size:18px; margin-bottom:4px;">⏳</div>
-                <div style="font-size:13px; font-weight:800;">가입 대기·보류·해제 체험</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">승인대기·보류·내보내기 안내 확인</div>
-              </button>
-              <button class="diag-sim-btn" type="button" onclick="openDiagSimVideoInspect()">
-                <div style="font-size:18px; margin-bottom:4px;">🎬</div>
-                <div style="font-size:13px; font-weight:800;">유튜브 4단계 자동 검사 체험</div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">공식 자동게시·검토대기·위험 차단</div>
+                <div style="font-size:11px; color:var(--text-sub); margin-top:3px;">읽기 전용 잠금·코드/시트 숨김 확인</div>
               </button>
             </div>
           </div>
@@ -37827,7 +39023,10 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       KEY_QUICK_LINKS_CACHE,
       KEY_SHEET_NEW_ACK_MAP,
       KEY_NEWCOMER_NOTIFIED,
-      'ry_ai_heal_logs_v1'
+      'ry_ai_heal_logs_v1',
+      KEY_APP_THEME,
+      KEY_APP_THEME_CHOSEN,
+      KEY_APP_THEME_AUTO_LIGHT
     ]);
 
     function estimateLocalStorageBytes() {
@@ -39057,7 +40256,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
     }
 
     window.setManageSecurityFilter = (f) => {
-      manageSecurityFilter = ['all', 'emergency', 'checks', 'defense', 'sim', 'threats'].includes(f) ? f : 'all';
+      manageSecurityFilter = ['all', 'emergency', 'checks', 'defense', 'threats'].includes(f) ? f : 'all';
       const accMap = { emergency: 'sec_emergency', checks: 'sec_check_list', defense: 'sec_defense_cfg', sim: 'sec_sim', threats: 'sec_threat_feed' };
       if (accMap[manageSecurityFilter]) manageSectionOpen[accMap[manageSecurityFilter]] = true;
       const u = getCurrentUser();
@@ -39085,12 +40284,10 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       const showEmergency = secf === 'all' || secf === 'emergency';
       const showChecks = secf === 'all' || secf === 'checks';
       const showDefense = secf === 'all' || secf === 'defense';
-      const showSim = secf === 'all' || secf === 'sim';
       const showThreats = secf === 'all' || secf === 'threats';
       const emergencyOpen = isManageSectionOpen('sec_emergency', true);
       const defenseOpen = isManageSectionOpen('sec_defense_cfg', true);
       const checksOpen = isManageSectionOpen('sec_check_list', true);
-      const simOpen = isManageSectionOpen('sec_sim', true);
       const threatsOpen = isManageSectionOpen('sec_threat_feed', (unackedThreatLogs.length > 0 && unackedThreatLogs.length <= 5) || secf === 'threats');
 
       el.innerHTML = `
@@ -39174,7 +40371,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
           <button class="filter-chip ${secf === 'emergency' ? 'active' : ''} ${emergencyActive ? 'has-badge' : ''}" type="button" onclick="setManageSecurityFilter('emergency')">🚨 긴급 보안 점검</button>
           <button class="filter-chip ${secf === 'checks' ? 'active' : ''}" type="button" onclick="setManageSecurityFilter('checks')">🔍 ${SEC_CHECK_ITEMS.length}개 보안 진단</button>
           <button class="filter-chip ${secf === 'defense' ? 'active' : ''}" type="button" onclick="setManageSecurityFilter('defense')">🚧 실시간 방어</button>
-          <button class="filter-chip ${secf === 'sim' ? 'active' : ''}" type="button" onclick="setManageSecurityFilter('sim')">🎭 공격 시뮬레이션 (7)</button>
+
           <button class="filter-chip ${secf === 'threats' ? 'active' : ''}" type="button" onclick="setManageSecurityFilter('threats')">🚨 위협 기록 (${unackedThreatLogs.length > 0 ? `미확인 ${unackedThreatLogs.length}` : threatLogs.length})</button>
         </div>
 
@@ -39299,7 +40496,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
               <div>
                 <div class="setting-title" style="font-size:13.5px; color:#991B1B;">🚨 보안 문제 발생 시 관리자 실시간 알림</div>
                 <div class="setting-sub" style="font-size:11.5px; color:#7F1D1D;">악성 입력·피싱 링크 차단, 도배 감지, 보안 위험 발견 시 <b>최고 관리자에게만</b> 즉시 알림을 보냅니다.</div>
-                <button class="btn-sm danger" type="button" style="margin-top:7px; padding:4px 9px; font-size:11px;" onclick="sendTestAdminSecurityAlert()">🔔 관리자 보안 알림 테스트</button>
+
               </div>
               <label class="switch">
                 <input type="checkbox" id="cfgSecAdminAlert" ${cfg.alertAdminOnSecurityEvent !== false ? 'checked' : ''} onchange="handleToggleAdminSecurityAlert(this.checked)" />
@@ -39338,64 +40535,6 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
             </div>
             <button id="saveSecCfgBtn" class="btn-full btn-dark" type="button" style="padding:11px; font-size:13.5px;" onclick="handleSaveSecurityConfig()">💾 보안 방어 설정 저장</button>
             ${buildInlineSaveStatusHtml('sec_cfg')}
-          </div>
-        </div>
-
-        ` : ''}
-
-        ${showSim ? `
-        <!-- 3) 해킹 · 피싱 공격 방어 시뮬레이션 -->
-        ${buildManageAccordionBar({
-          key: 'sec_sim',
-          marginTop: (showChecks || showDefense) ? '10px' : '',
-          titleHtml: '🎭 해킹 · 피싱 공격 방어 시뮬레이션',
-          badgeHtml: '<span class="tag green">안전 모의훈련</span>',
-          defaultOpen: true
-        })}
-        <div data-acc-body="sec_sim" class="${simOpen ? '' : 'hidden'}">
-          <div class="info-box" style="margin-top:0; margin-bottom:9px;">
-            실제 해킹·피싱·무단 접근 공격이 들어왔을 때 <b>내 앱의 실제 방어 엔진과 현재 보안 설정</b>이 몇 단계로 어떻게 차단·대처하는지 모의 실행해 볼 수 있습니다.<br>
-            <span style="color:#64748B;">※ 100% 안전한 모의훈련이며 실제 데이터 저장·감사 로그 오염·알림 발송은 발생하지 않습니다.</span>
-          </div>
-          <button class="btn-full btn-dark" type="button" style="padding:11px; font-size:13px; margin-bottom:9px;" onclick="runAllSecSimulations()">
-            🚀 전체 7종 공격 방어 일괄 모의 테스트
-          </button>
-          <div class="diag-sim-grid" style="margin-bottom:4px;">
-            <button class="diag-sim-btn" type="button" onclick="openSecSimModal('xss')">
-              <div style="font-size:18px; margin-bottom:4px;">💉</div>
-              <div style="font-size:13px; font-weight:800;">해킹 스크립트(XSS) 공격</div>
-              <div style="font-size:11px; color:#64748B; margin-top:2px;">&lt;script&gt;·onerror·쿠키 탈취 차단</div>
-            </button>
-            <button class="diag-sim-btn" type="button" onclick="openSecSimModal('phishing')">
-              <div style="font-size:18px; margin-bottom:4px;">🎣</div>
-              <div style="font-size:13px; font-weight:800;">피싱 · 위장 링크 공격</div>
-              <div style="font-size:11px; color:#64748B; margin-top:2px;">@ 위장·IP 직결·단축URL·퓨니코드</div>
-            </button>
-            <button class="diag-sim-btn" type="button" onclick="openSecSimModal('clone')">
-              <div style="font-size:18px; margin-bottom:4px;">🚨</div>
-              <div style="font-size:13px; font-weight:800;">복제 · 가짜 사이트 접속</div>
-              <div style="font-size:11px; color:#64748B; margin-top:2px;">유사 도메인·HTTP 가로채기 경고</div>
-            </button>
-            <button class="diag-sim-btn" type="button" onclick="openSecSimModal('admin_hijack')">
-              <div style="font-size:18px; margin-bottom:4px;">👑</div>
-              <div style="font-size:13px; font-weight:800;">관리자 탈취 · 무단 접근</div>
-              <div style="font-size:11px; color:#64748B; margin-top:2px;">코드 유출·참관자·서버 격리 방어</div>
-            </button>
-            <button class="diag-sim-btn" type="button" onclick="openSecSimModal('qr_brute')">
-              <div style="font-size:18px; margin-bottom:4px;">📲</div>
-              <div style="font-size:13px; font-weight:800;">만료·위조 QR 무단 가입</div>
-              <div style="font-size:11px; color:#64748B; margin-top:2px;">만료 토큰·조작 URL·가입 승인 잠금</div>
-            </button>
-            <button class="diag-sim-btn" type="button" onclick="openSecSimModal('yt_pii')">
-              <div style="font-size:18px; margin-bottom:4px;">🎬</div>
-              <div style="font-size:13px; font-weight:800;">악성 영상 · 개인정보 노출</div>
-              <div style="font-size:11px; color:#64748B; margin-top:2px;">위험 유튜브·주민번호·연락처 탐지</div>
-            </button>
-            <button class="diag-sim-btn" type="button" style="grid-column:1 / -1; background:#FEF2F2; border-color:#FCA5A5;" onclick="openSecSimModal('emergency_breach')">
-              <div style="font-size:18px; margin-bottom:4px;">🚨</div>
-              <div style="font-size:13px; font-weight:800; color:#991B1B;">방어 돌파 침입 → 자동 긴급 보안 점검 체험</div>
-              <div style="font-size:11px; color:#7F1D1D; margin-top:2px;">바이러스 파일(.apk/.exe)·DOM 변조·공격 폭주 시 이용자·타 관리자 전면 차단 체험</div>
-            </button>
           </div>
         </div>
 
@@ -41295,6 +42434,81 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
       if (u && currentMainTab === 'settings') renderSettingsView(u);
     };
 
+    window.toggleSettingsThemeAccordion = () => {
+      settingsThemeOpen = !settingsThemeOpen;
+      const u = getCurrentUser();
+      if (u && currentMainTab === 'settings') renderSettingsView(u);
+    };
+
+    window.setAppThemeMode = (mode, silent = false) => {
+      const valid = ['minimal', 'pastel', 'dark', 'auto'].includes(mode) ? mode : 'minimal';
+      applyAppThemeToDom(valid);
+      try {
+        localStorage.setItem(KEY_APP_THEME, valid);
+        localStorage.setItem(KEY_APP_THEME_CHOSEN, '1');
+      } catch {}
+      const labelMap = { minimal: '미니멀 라이트', pastel: '파스텔 라이트', dark: '골드 다크', auto: '기기 자동' };
+      if (!silent) showToast(`화면 테마를 [${labelMap[valid]}]로 변경했습니다.`);
+      if (currentMainTab === 'settings') {
+        const u = getCurrentUser();
+        if (u) renderSettingsView(u);
+      }
+    };
+
+    function syncThemeOnboardingSelectionUI(mode) {
+      const map = { minimal: 'obThemeMinimal', pastel: 'obThemePastel', dark: 'obThemeDark', auto: 'obThemeAuto' };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (el) el.classList.toggle('selected', k === mode);
+      });
+      const labelMap = { minimal: '미니멀 라이트', pastel: '파스텔 라이트', dark: '골드 다크', auto: '기기 자동' };
+      const btn = document.getElementById('confirmThemeOnboardingBtn');
+      if (btn) btn.textContent = `[${labelMap[mode] || '미니멀 라이트'}] 테마로 시작하기`;
+    }
+
+    window.previewAppThemeInOnboarding = (mode) => {
+      const valid = ['minimal', 'pastel', 'dark', 'auto'].includes(mode) ? mode : 'minimal';
+      applyAppThemeToDom(valid);
+      syncThemeOnboardingSelectionUI(valid);
+    };
+
+    window.confirmAppThemeOnboarding = () => {
+      try {
+        localStorage.setItem(KEY_APP_THEME, appThemeMode);
+        localStorage.setItem(KEY_APP_THEME_CHOSEN, '1');
+      } catch {}
+      const modal = document.getElementById('themeOnboardingModal');
+      if (modal) modal.classList.remove('open');
+      const labelMap = { minimal: '미니멀 라이트', pastel: '파스텔 라이트', dark: '골드 다크', auto: '기기 자동' };
+      showToast(`[${labelMap[appThemeMode] || '미니멀 라이트'}] 테마가 적용되었습니다. 설정에서 언제든 바꿀 수 있어요.`, 'ok');
+      if (currentMainTab === 'settings') {
+        const u = getCurrentUser();
+        if (u) renderSettingsView(u);
+      }
+    };
+
+    window.openThemeOnboardingModal = () => {
+      syncThemeOnboardingSelectionUI(appThemeMode);
+      const modal = document.getElementById('themeOnboardingModal');
+      if (modal) modal.classList.add('open');
+    };
+
+    function maybeShowThemeOnboardingModal(user) {
+      if (!user || themeOnboardingShownThisSession) return;
+      if (previewAsMemberMode || previewAsObserverMode) return;
+      try {
+        if (localStorage.getItem(KEY_APP_THEME_CHOSEN) === '1') return;
+      } catch { return; }
+      themeOnboardingShownThisSession = true;
+      setTimeout(() => {
+        const mainAppEl = document.getElementById('mainApp');
+        if (!mainAppEl || mainAppEl.classList.contains('hidden')) return;
+        const openModals = document.querySelectorAll('.modal-backdrop.open');
+        if (openModals && openModals.length > 0) return;
+        openThemeOnboardingModal();
+      }, 450);
+    }
+
     function renderSettingsView(user) {
       const el = document.getElementById('viewSettings');
       if (!el || !user) return;
@@ -41373,6 +42587,60 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
                   <button class="font-scale-btn ${appFontScale === 'normal' ? 'active' : ''}" type="button" onclick="setAppFontScale('normal')">보통</button>
                   <button class="font-scale-btn ${appFontScale === 'large' ? 'active' : ''}" type="button" onclick="setAppFontScale('large')">크게</button>
                   <button class="font-scale-btn ${appFontScale === 'xlarge' ? 'active' : ''}" type="button" onclick="setAppFontScale('xlarge')">아주 크게</button>
+                </div>
+              </div>
+            ` : ''}
+          `;
+        } else if (key === 'setTheme') {
+          const themeLabelMap = { minimal: '미니멀 라이트', pastel: '파스텔 라이트', dark: '골드 다크', auto: '기기 자동' };
+          rowHtml = `
+            <button class="settings-row-btn" type="button" onclick="toggleSettingsThemeAccordion()">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">${icHtml}</span>
+                <span style="min-width:0;">
+                  <div class="settings-row-title">${escapeHtml(lb)}</div>
+                  <div class="settings-row-sub">미니멀 · 파스텔 · 골드 다크 · 기기 다크모드 자동 연동</div>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="tag slate">${escapeHtml(themeLabelMap[appThemeMode] || '미니멀 라이트')}</span>
+                <span>${settingsThemeOpen ? '▲' : '▼'}</span>
+              </span>
+            </button>
+            ${settingsThemeOpen ? `
+              <div class="settings-font-body">
+                <div class="theme-seg-grid">
+                  <button class="theme-seg-btn ${appThemeMode === 'minimal' ? 'active' : ''}" type="button" onclick="setAppThemeMode('minimal')">
+                    <span class="theme-seg-swatch sw-minimal"></span>
+                    <span style="min-width:0;">
+                      <div class="theme-seg-name">미니멀 라이트</div>
+                      <div class="theme-seg-sub">화이트 · 블루</div>
+                    </span>
+                  </button>
+                  <button class="theme-seg-btn ${appThemeMode === 'pastel' ? 'active' : ''}" type="button" onclick="setAppThemeMode('pastel')">
+                    <span class="theme-seg-swatch sw-pastel"></span>
+                    <span style="min-width:0;">
+                      <div class="theme-seg-name">파스텔 라이트</div>
+                      <div class="theme-seg-sub">아이보리 · 플로팅</div>
+                    </span>
+                  </button>
+                  <button class="theme-seg-btn ${appThemeMode === 'dark' ? 'active' : ''}" type="button" onclick="setAppThemeMode('dark')">
+                    <span class="theme-seg-swatch sw-dark"></span>
+                    <span style="min-width:0;">
+                      <div class="theme-seg-name">골드 다크</div>
+                      <div class="theme-seg-sub">다크 · 골드</div>
+                    </span>
+                  </button>
+                  <button class="theme-seg-btn ${appThemeMode === 'auto' ? 'active' : ''}" type="button" onclick="setAppThemeMode('auto')">
+                    <span class="theme-seg-swatch sw-auto"></span>
+                    <span style="min-width:0;">
+                      <div class="theme-seg-name">기기 자동</div>
+                      <div class="theme-seg-sub">폰 설정 따름</div>
+                    </span>
+                  </button>
+                </div>
+                <div style="margin-top:8px; text-align:right;">
+                  <button class="btn-sm" type="button" onclick="openThemeOnboardingModal()">미리보기 선택 창 열기</button>
                 </div>
               </div>
             ` : ''}
@@ -48361,47 +49629,46 @@ ${handleUrl}`);
       var sum = window.__ryGetAiHealSummary();
       var fbHtml = '';
       if (aiHealTestFeedback) {
-        fbHtml = '<div class="save-feedback-box ' + esc(aiHealTestFeedback.status || 'loading') + '" style="margin-top:8px;">'
+        fbHtml = '<div class="save-feedback-box ' + esc(aiHealTestFeedback.status || 'loading') + '" style="margin-top:10px;">'
           + esc(aiHealTestFeedback.text || '') + '</div>';
       }
 
       var cardsHtml = '';
       if (!list.length) {
-        cardsHtml = '<div class="info-box" style="margin-top:0; text-align:center; padding:18px 12px;">'
-          + '<b>아직 기록된 오류 진단·자동 복구 내역이 없습니다.</b><br>'
-          + '<span style="color:#64748B;">DB·토큰·시트·캐시 오류가 발생하면 앱이 먼저 1차 자동 복구해 이곳에 조용히 기록하고, 해결하지 못한 오류만 Gemini 분석과 푸시 알림으로 즉시 알려줍니다.</span>'
+        cardsHtml = '<div class="ai-heal-empty">'
+          + '<b>최근 기록된 오류 없이 정상 작동 중입니다.</b><br>'
+          + 'DB·토큰·시트·캐시 오류가 발생하면 앱이 먼저 1차 자동 복구해 이곳에 조용히 기록하고,<br>'
+          + '해결하지 못한 문제만 Gemini 진단과 관리자 푸시 알림으로 알려줍니다.'
           + '</div>';
       } else {
         cardsHtml = list.map(function (it) {
           var statusBadge = !it.reported
-            ? '<span class="tag warm">⏳ 10분 분석 대기</span>'
+            ? '<span class="tag warm">10분 분석 대기</span>'
             : (it.autoRecovered
-              ? '<span class="tag green">✅ AI 자동 복구 완료</span>'
-              : '<span class="tag red">🚨 조치 필요</span>');
+              ? '<span class="tag green">AI 자동 복구 완료</span>'
+              : '<span class="tag red">조치 필요</span>');
+          var cardStateCls = !it.reported ? 'is-pending' : (it.autoRecovered ? 'is-recovered' : 'is-action');
           var silentTag = (it.reported && it.autoRecovered)
-            ? '<span class="tag slate" style="font-size:10px;">🔕 푸시 생략</span>'
+            ? '<span class="tag slate" style="font-size:10px;">푸시 생략</span>'
             : '';
-          var borderCol = !it.reported ? '#F59E0B' : (it.autoRecovered ? '#16A34A' : '#EF4444');
           var srcLabel = it.source === 'app-admin' ? '관리자 기기' : '일반 회원 기기';
           var testTag = it.isTest ? '<span class="tag slate" style="font-size:10px;">테스트</span>' : '';
           var healBox = it.autoRecovered
-            ? '<div style="margin-top:7px; padding:8px 10px; border-radius:9px; background:#F0FDF4; border:1px solid #BBF7D0; font-size:12px; color:#14532D; line-height:1.48;">'
-              + '<b>🛠️ 수행한 자동 복구 조치:</b> ' + esc(it.recoveryAction || '자동 복구 완료')
+            ? '<div class="ai-heal-healbox">'
+              + '<b>수행한 자동 복구 조치:</b> ' + esc(it.recoveryAction || '자동 복구 완료')
               + '</div>'
             : '';
           var aiBox = it.analysis
-            ? '<div style="margin-top:7px; padding:8px 10px; border-radius:9px; background:#EEF2FF; border:1px solid #C7D2FE; font-size:12px; color:#1E1B4B; line-height:1.52; white-space:pre-line;">'
-              + '<b>🤖 Gemini 진단 결과</b>\n' + esc(it.analysis)
+            ? '<div class="ai-heal-aibox">'
+              + '<b>Gemini 진단 결과</b>\n' + esc(it.analysis)
               + '</div>'
             : (!it.reported
-              ? '<div style="margin-top:7px; padding:7px 10px; border-radius:9px; background:#FFFBEB; border:1px solid #FDE68A; font-size:11.5px; color:#92400E;">'
-                + '⏳ 다음 10분 무인 서버 주기에서 Gemini 원인 분석이 자동 실행됩니다. (자동 복구 완료 건은 푸시 생략, 미해결 건만 관리자 푸시 발송)'
+              ? '<div class="ai-heal-waitbox">'
+                + '다음 10분 무인 서버 주기에서 Gemini 원인 분석이 자동 실행됩니다. (자동 복구 완료 건은 푸시 생략, 미해결 건만 관리자 푸시 발송)'
                 + '</div>'
-              : '<div style="margin-top:7px; padding:7px 10px; border-radius:9px; background:#F8FAFC; border:1px solid #E2E8F0; font-size:11.5px; color:#64748B;">'
-                + '서버 보고 완료'
-                + '</div>');
+              : '<div class="ai-heal-meta" style="margin-top:7px;">서버 보고 완료</div>');
 
-          return '<div class="card" style="margin-bottom:9px; padding:12px 13px; border-left:4px solid ' + borderCol + ';">'
+          return '<div class="ai-heal-card ' + cardStateCls + '">'
             + '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px;">'
               + '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">'
                 + statusBadge
@@ -48410,12 +49677,12 @@ ${handleUrl}`);
                 + testTag
               + '</div>'
               + '<div style="display:flex; align-items:center; gap:6px;">'
-                + '<span style="font-size:11px; color:#64748B;">' + esc(formatKstShort(it.createdTs)) + '</span>'
-                + '<button class="btn-sm" type="button" style="padding:3px 7px; font-size:10.5px;" onclick="dismissAiHealRecord(\'' + esc(it.id) + '\', \'' + esc(it.origin) + '\')">확인·삭제</button>'
+                + '<span class="ai-heal-meta" style="margin-top:0;">' + esc(formatKstShort(it.createdTs)) + '</span>'
+                + '<button class="btn-sm" type="button" style="padding:3px 8px; font-size:10.5px;" onclick="dismissAiHealRecord(\'' + esc(it.id) + '\', \'' + esc(it.origin) + '\')">확인·삭제</button>'
               + '</div>'
             + '</div>'
-            + '<div style="font-size:12.5px; font-weight:800; color:#0F172A; line-height:1.45; word-break:break-word;">' + esc(it.message) + '</div>'
-            + '<div style="font-size:11px; color:#64748B; margin-top:2px;">위치: ' + esc(it.page || 'home') + ' · 경로: 방법 ' + esc(it.mode || 1) + '</div>'
+            + '<div class="ai-heal-msg">' + esc(it.message) + '</div>'
+            + '<div class="ai-heal-meta">위치: ' + esc(it.page || 'home') + ' · 경로: 방법 ' + esc(it.mode || 1) + '</div>'
             + healBox
             + aiBox
             + '</div>';
@@ -48423,42 +49690,36 @@ ${handleUrl}`);
       }
 
       return ''
-        + '<div class="card" style="background:linear-gradient(135deg, #0F172A 0%, #1E1B4B 62%, #312E81 100%); color:#FFFFFF; border-color:rgba(129, 140, 248, 0.4); margin-bottom:10px;">'
-          + '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">'
-            + '<div style="font-size:14px; font-weight:900; color:#FDE68A;">🤖 AI 자동 복구 감시 중 (24시간 상시 작동)</div>'
-            + '<span style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(16, 185, 129, 0.24); color:#A7F3D0;">미해결 건만 푸시</span>'
+        + '<div class="ai-heal-hero">'
+          + '<div class="ai-heal-hero-head">'
+            + '<div class="ai-heal-hero-title">AI 자동 복구 감시 중 (24시간 상시 작동)</div>'
+            + '<span class="ai-heal-live-pill">미해결 건만 푸시</span>'
           + '</div>'
-          + '<div style="font-size:11.5px; color:#CBD5E1; line-height:1.52; margin-bottom:10px;">'
-            + '<b>1차 자동 해결 (조용히 기록):</b> DB 일시 끊김 · 인증 토큰 만료 · 구글 시트 일시 오류(자동 재전송) · 구버전 캐시 · 임시 저장소 손상<br>'
-            + '<b>관리자 알림 (푸시+배너):</b> 재시도 실패 · DB 권한 오류 · 코드 버그 등 AI가 직접 해결할 수 없는 문제만 Gemini 진단과 함께 알림'
+          + '<div class="ai-heal-hero-desc">'
+            + '<b>1차 자동 해결 (무음 기록):</b> DB 끊김 · 인증 토큰 만료 · 시트 일시 오류(자동 재전송) · 구버전 캐시 · 임시 저장소 손상<br>'
+            + '<b>관리자 알림 (푸시+배너):</b> 재시도 실패 · DB 권한 오류 · 코드 버그 등 직접 확인이 필요한 문제만 알림'
           + '</div>'
-          + '<div class="stats-grid-3" style="margin-bottom:10px;">'
-            + '<div class="stat-box" style="background:rgba(16,185,129,0.16); border-color:rgba(110,231,183,0.3); cursor:default;">'
-              + '<div class="stat-num" style="color:#6EE7B7;">' + sum.recovered + '</div>'
-              + '<div class="stat-label">자동 복구 (무음)</div>'
+          + '<div class="ai-heal-kpi-grid">'
+            + '<div class="ai-heal-kpi ok">'
+              + '<div class="ai-heal-kpi-num">' + sum.recovered + '</div>'
+              + '<div class="ai-heal-kpi-lbl">자동 복구</div>'
             + '</div>'
-            + '<div class="stat-box" style="background:rgba(239,68,68,0.18); border-color:rgba(252,165,165,0.3); cursor:default;">'
-              + '<div class="stat-num" style="color:#FCA5A5;">' + sum.actionNeeded + '</div>'
-              + '<div class="stat-label">조치 필요 (알림)</div>'
+            + '<div class="ai-heal-kpi err">'
+              + '<div class="ai-heal-kpi-num">' + sum.actionNeeded + '</div>'
+              + '<div class="ai-heal-kpi-lbl">조치 필요</div>'
             + '</div>'
-            + '<div class="stat-box" style="background:rgba(245,158,11,0.18); border-color:rgba(253,230,138,0.3); cursor:default;">'
-              + '<div class="stat-num" style="color:#FDE68A;">' + sum.pending + '</div>'
-              + '<div class="stat-label">분석 대기</div>'
+            + '<div class="ai-heal-kpi wait">'
+              + '<div class="ai-heal-kpi-num">' + sum.pending + '</div>'
+              + '<div class="ai-heal-kpi-lbl">분석 대기</div>'
             + '</div>'
-          + '</div>'
-          + '<div style="font-size:11.5px; font-weight:800; color:#E2E8F0; margin-bottom:6px;">동작 확인용 테스트 (실전에서는 자동 실행)</div>'
-          + '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">'
-            + '<button class="btn-sm approve" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'recover\')">✅ 자동 복구<br>(무음 기록)</button>'
-            + '<button class="btn-sm danger" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'action\')">🚨 조치 필요<br>(푸시+배너)</button>'
-            + '<button class="btn-sm warn" type="button" style="padding:8px 4px; font-size:11px; white-space:normal; line-height:1.3;" ' + (aiHealTestBusy ? 'disabled' : '') + ' onclick="runAiHealTest(\'queue\')">⏳ 회원 대기열<br>테스트</button>'
           + '</div>'
           + fbHtml
         + '</div>'
-        + '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin:0 2px 8px;">'
-          + '<span style="font-size:12.5px; font-weight:800; color:#0F172A;">최근 AI 진단 · 자동 복구 기록 (최신 ' + list.length + '건)</span>'
+        + '<div class="ai-heal-list-bar">'
+          + '<span class="ai-heal-list-title">최근 AI 진단 · 자동 복구 기록 (' + list.length + '건)</span>'
           + '<div style="display:flex; gap:5px;">'
-            + '<button class="btn-sm" type="button" onclick="refreshAiHealDashboardNow()">🔄 새로고침</button>'
-            + (list.length ? '<button class="btn-sm danger" type="button" onclick="clearAllAiHealRecords()">🧹 전체 정리</button>' : '')
+            + '<button class="btn-sm" type="button" onclick="refreshAiHealDashboardNow()">새로고침</button>'
+            + (list.length ? '<button class="btn-sm danger" type="button" onclick="clearAllAiHealRecords()">전체 정리</button>' : '')
           + '</div>'
         + '</div>'
         + cardsHtml;
