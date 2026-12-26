@@ -9568,8 +9568,8 @@
 
     const ADMIN_EMAIL = 'admin@right-youth.app';
     const CURRENT_SCHEMA_VERSION = 35;
-    const APP_CLIENT_BUILD = 337;
-    const APP_CACHE_NAME = 'right-youth-app-v10.237';
+    const APP_CLIENT_BUILD = 338;
+    const APP_CACHE_NAME = 'right-youth-app-v10.238';
     const APP_BOOT_TS = Date.now();
     try {
       const _bootUrl = new URL(window.location.href);
@@ -17938,7 +17938,6 @@
       syncAllDynamicLabelsUI();
 
       if (currentMainTab === 'home') renderHomeView(user);
-      if (typeof maybeShowThemeOnboardingModal === 'function') maybeShowThemeOnboardingModal(user);
       else if (currentMainTab === 'sermon') renderSermonView();
       else if (currentMainTab === 'ccm') renderCcmView();
       else if (currentMainTab === 'bylaws') renderBylawsView();
@@ -17946,6 +17945,8 @@
       else if (currentMainTab === 'terms') renderTermsView();
       else if (currentMainTab === 'settings') renderSettingsView(user);
       else if (currentMainTab === 'manage') renderManageView(user);
+
+      if (typeof maybeShowThemeOnboardingModal === 'function') maybeShowThemeOnboardingModal(user);
     }
 
     const MAIN_VIEW_ID_MAP = {
@@ -40257,7 +40258,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
 
     window.setManageSecurityFilter = (f) => {
       manageSecurityFilter = ['all', 'emergency', 'checks', 'defense', 'threats'].includes(f) ? f : 'all';
-      const accMap = { emergency: 'sec_emergency', checks: 'sec_check_list', defense: 'sec_defense_cfg', sim: 'sec_sim', threats: 'sec_threat_feed' };
+      const accMap = { emergency: 'sec_emergency', checks: 'sec_check_list', defense: 'sec_defense_cfg', threats: 'sec_threat_feed' };
       if (accMap[manageSecurityFilter]) manageSectionOpen[accMap[manageSecurityFilter]] = true;
       const u = getCurrentUser();
       if (u && currentMainTab === 'manage' && currentManageSubTab === 'security') {
@@ -40544,7 +40545,7 @@ ${defaultVenue}`, '주일 예배 설정', true)) return;
         <!-- 4) 최근 보안 위협 · 차단 이벤트 -->
         ${buildManageAccordionBar({
           key: 'sec_threat_feed',
-          marginTop: (showChecks || showDefense || showSim) ? '10px' : '',
+          marginTop: (showChecks || showDefense) ? '10px' : '',
           titleHtml: '🚨 최근 보안 위협 · 차단 기록',
           badgeHtml: `<span class="tag ${unackedThreatLogs.length > 0 ? 'red' : 'green'}">${unackedThreatLogs.length > 0 ? `미확인 ${unackedThreatLogs.length}건` : (threatLogs.length > 0 ? `모두 확인됨 (${threatLogs.length}건)` : '0건')}</span>`,
           actionHtml: `${unackedThreatLogs.length > 0 ? '<button class="btn-sm approve" type="button" onclick="handleAcknowledgeSecurityThreats()">✅ 모두 확인 완료</button> ' : ''}<button class="btn-sm primary" type="button" onclick="switchManageSubTab('logs')">${escapeHtml(getTabLabel('manageLogs'))} 보기</button>`,
@@ -49161,7 +49162,7 @@ ${handleUrl}`);
 
       // 3) 구버전 캐시 · 서비스 워커 충돌 -> 만료된 구버전 캐시만 안전 정리 및 SW 갱신
       if (isCache) {
-        var activeCache = (typeof APP_CACHE_NAME === 'string' && APP_CACHE_NAME) ? APP_CACHE_NAME : 'right-youth-app-v10.236';
+        var activeCache = (typeof APP_CACHE_NAME === 'string' && APP_CACHE_NAME) ? APP_CACHE_NAME : 'right-youth-app-v10.238';
         var cleaned = 0;
         var p1 = (typeof caches !== 'undefined' && caches.keys)
           ? caches.keys().then(function (keys) {
